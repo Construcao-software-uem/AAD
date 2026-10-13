@@ -14,17 +14,69 @@ export default function CadastroPage() {
     const [curso, setCurso] = useState("");
     function handleCadastro(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (senha !== senhaConfirmada) {
-            setErro({
-                titulo: "As senhas não coincidem",
-                mensagem: "Verifique se as senhas digitadas são iguais e tente novamente."
-            });
+
+        const formData = new FormData(event.currentTarget);
+
+        const nome = String(formData.get("nome") ?? "").trim();
+        const email = String(formData.get("email") ?? "").trim();
+        const outroCurso = String(formData.get("outroCurso") ?? "").trim();
+        const nomeEntidade = String(formData.get("nomeEntidade") ?? "").trim();
+
+        function mostrarErro(titulo: string, mensagem: string) {
+            setErro({ titulo, mensagem });
+        }
+
+        if (!nome) {
+            mostrarErro("Nome inválido", "Informe seu nome completo.");
             return;
         }
-        setErro({
-            titulo: "",
-            mensagem: ""
-        });
+
+        if (!email) {
+            mostrarErro("E-mail inválido", "Informe um e-mail válido.");
+            return;
+        }
+
+        if (curso === "outro" && !outroCurso) {
+            mostrarErro("Curso inválido", "Informe o nome do seu curso.");
+            return;
+        }
+
+        if (perfil === "organizador" && !nomeEntidade) {
+            mostrarErro("Entidade inválida", "Informe o nome da entidade.");
+            return;
+        }
+
+        if (senha !== senhaConfirmada) {
+            mostrarErro(
+                "As senhas não coincidem",
+                "Verifique se as senhas digitadas são iguais e tente novamente."
+            );
+            return;
+
+        }
+
+        if (!curso) {
+            mostrarErro("Curso obrigatório", "Selecione seu curso universitário.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            mostrarErro("E-mail inválido", "Digite um endereço de e-mail válido.");
+            return;
+        }
+
+        if (!senha.trim()) {
+            mostrarErro("Senha obrigatória", "Digite uma senha.");
+            return;
+        }
+
+        if (!senhaConfirmada) {
+            mostrarErro("Confirmação obrigatória", "Confirme sua senha.");
+            return;
+        }
+
+        setErro({ titulo: "", mensagem: "" });
+
     }
     return (
         <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
@@ -73,7 +125,7 @@ export default function CadastroPage() {
                         <p className="mt-2 text-sm text-gray-600">
                             Cadastre-se para descobrir e participar de eventos universitários em Maringá!
                         </p>
-                        <form className="mt-8 space-y-4" onSubmit={handleCadastro}>
+                        <form className="mt-8 space-y-4" onSubmit={handleCadastro} noValidate>
                             {erro.titulo && (
                                 <div
                                     role="alert"
@@ -198,6 +250,7 @@ export default function CadastroPage() {
                                         />
                                         <input
                                             id="email"
+                                            name="email"
                                             type="email"
                                             placeholder="exemplo@uem.br"
                                             required
