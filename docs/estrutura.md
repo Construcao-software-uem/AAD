@@ -8,6 +8,7 @@ AAD/
 │   └── eventos/  → coisas mais específicoas de eventos: EventoCard, EventoForm
 ├── services/     → os métodos/regras do sistema (criarEvento, realizarInscricao...), um arquivo por módulo
 ├── lib/          → conexão com o banco e funções auxiliares
+├── database/     → scripts do banco: criação das tabelas e dados de teste
 ├── types/        → os atributos das classes do diagrama (Usuario, Evento...)
 ├── public/       → imagens e ícones
 └── docs/         → pra colocarmos os diagramas e documentação (ajuda a nossa comunicação e fica bnt no git dps)
@@ -51,6 +52,19 @@ Um arquivo para cada módulo do diagrama de componentes.
 | `social.ts` | Social (amigos e seguir organizadores) |
 | `recomendacao.ts` | Recomendação |
 | `estatisticas.ts` | Estatísticas |
+
+## Banco de dados (`database/`)
+
+Scripts rodados pelo dev com `npm run db:setup`. O site nunca importa esses arquivos (quem conecta o site ao banco é o `lib/db.ts`).
+
+```
+database/
+├── schema.sql   → cria as tabelas (apaga e recria tudo a cada execução)
+├── seed.sql     → dados de teste
+└── setup.mjs    → cria o banco "aad" e roda os dois arquivos acima
+```
+
+Se mudar o banco, tem que alterar o `schema.sql` (e o `seed.sql`, se precisar) e avise o time para rodar `npm run db:setup` de novo.
 
 ## Convenções
 

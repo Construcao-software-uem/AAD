@@ -1,0 +1,44 @@
+-- Apaga e recria as tabelas (rodar de novo = banco limpo)
+DROP TABLE IF EXISTS inscricao, evento, usuario CASCADE;
+
+CREATE TABLE usuario (
+    id                     SERIAL PRIMARY KEY,
+    nome                   VARCHAR(100) NOT NULL,
+    email                  VARCHAR(255) NOT NULL UNIQUE,
+    senha_hash             VARCHAR(255) NOT NULL,
+    curso                  VARCHAR(100),
+    foto_perfil            VARCHAR(255),
+    status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado
+    perfil                 VARCHAR(20)  NOT NULL DEFAULT 'comum',   -- comum | organizador | administrador
+    tipo_organizador       VARCHAR(20),                             -- professor | entidade | coordenador (só organizador)
+    nome_entidade          VARCHAR(150),                            -- só organizador de entidade
+    solicitou_organizador  BOOLEAN      NOT NULL DEFAULT FALSE,     -- H007
+    criado_em              TIMESTAMP    NOT NULL DEFAULT NOW()      -- H015
+);
+
+CREATE TABLE evento (
+    id                   SERIAL PRIMARY KEY,
+    titulo               VARCHAR(150) NOT NULL,
+    descricao            TEXT         NOT NULL,
+    data_hora_inicio     TIMESTAMP    NOT NULL,
+    data_hora_fim        TIMESTAMP    NOT NULL,
+    local                VARCHAR(150) NOT NULL,
+    categoria            VARCHAR(50)  NOT NULL,
+    imagem_capa          VARCHAR(255) NOT NULL,                     -- H010: obrigatória
+    capacidade_maxima    INTEGER      NOT NULL CHECK (capacidade_maxima > 0),
+    total_visualizacoes  INTEGER      NOT NULL DEFAULT 0,           -- H011
+    status               VARCHAR(20)  NOT NULL DEFAULT 'pendente',  -- pendente | aprovado | rejeitado | cancelado
+    organizador_id       INTEGER      NOT NULL REFERENCES usuario(id),
+    criado_em            TIMESTAMP    NOT NULL DEFAULT NOW(),
+    CHECK (data_hora_fim > data_hora_inicio)                        -- H010
+);
+
+CREATE TABLE inscricao (
+    id                   SERIAL PRIMARY KEY,
+    usuario_id           INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    evento_id            INTEGER     NOT NULL REFERENCES evento(id)  ON DELETE CASCADE,
+    data_inscricao       TIMESTAMP   NOT NULL DEFAULT NOW(),
+    status               VARCHAR(20) NOT NULL DEFAULT 'confirmada', -- confirmada | cancelada
+    presenca_confirmada  BOOLEAN     NOT NULL DEFAULT FALSE,
+    UNIQUE (usuario_id, evento_id)                                  -- H012: sem inscrição duplicada
+);

@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agenda Acadêmica Digital (AAD)
 
-## Getting Started
+Projeto desenvolvido na disciplina de Construção de Software da Universidade Estadual de Maringá (UEM).
 
-First, run the development server:
+A Agenda Acadêmica Digital tem como objetivo centralizar a divulgação e a consulta de eventos acadêmicos, como palestras, cursos, workshops e semanas acadêmicas. A plataforma permitirá que a comunidade universitária acompanhe eventos de interesse e que organizadores gerenciem suas atividades.
+
+## Equipe
+
+- Isadora Dantas Bruchmam
+- Jennifer Caroline Karoleski Borges
+- Julia de Araújo Pires
+- Leticia Akemi Vieira
+- Pedro Henrique Pereira da Silva
+
+## Tecnologias
+
+- Next.js e React
+- TypeScript
+- Tailwind CSS
+- PostgreSQL 
+
+## Como executar
+
+É necessário ter Node.js e npm instalados. O projeto foi executado inicialmente com Node.js 24.21.0 e npm 11.19.0.
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/isadantasb/AAD.git
+cd AAD
+```
+
+### 2. Instalar as dependências
+
+```bash
+npm ci
+```
+
+### 3. Iniciar a aplicação
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse http://localhost:3000 no navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Para encerrar a execução, pressione `Ctrl+C` no terminal.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configuração do banco de dados
 
-## Learn More
+O projeto usa PostgreSQL. Cada pessoa roda o banco na própria máquina.
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Instalar o PostgreSQL 17
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Baixe o instalador em https://www.postgresql.org/download/windows/ 
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Durante a instalação, manter a porta **5432** e definir a senha.
 
-## Deploy on Vercel
+### 2. Configurar a conexão
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Copie o arquivo `.env.example` para `.env.local` e troque `SUA_SENHA` pela senha do `postgres`:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:5432/aad
+```
+
+O `.env.local` é ignorado pelo Git, então a senha não vai para o repositório. Se a senha tiver caracteres especiais, substitua-os na URL (`@` → `%40`, `#` → `%23`, `/` → `%2F`, `:` → `%3A`).
+
+### 3. Criar o banco, as tabelas e os dados de teste
+
+```bash
+npm run db:setup
+```
+
+O comando cria o banco `aad` (se ainda não existir) e executa os arquivos da pasta `database/`:
+
+- `schema.sql`: cria as tabelas;
+- `seed.sql`: insere dados de teste (um administrador, um organizador, um aluno e dois eventos).
+
+Rode o mesmo comando sempre que alguém alterar o `schema.sql`. Ele apaga e recria as tabelas, então os dados locais são perdidos.
