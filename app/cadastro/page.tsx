@@ -70,6 +70,14 @@ export default function CadastroPage() {
             return;
         }
 
+        if (senha.length < 8) {
+            mostrarErro(
+                "Senha muito curta",
+                "Sua senha deve conter ao menos 8 caracteres."
+            );
+            return;
+        }
+
         if (!senhaConfirmada) {
             mostrarErro("Confirmação obrigatória", "Confirme sua senha.");
             return;
@@ -416,6 +424,9 @@ export default function CadastroPage() {
                                             />
                                         </button>
                                     </div>
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        A senha deve conter pelo menos 8 caracteres
+                                    </p>
                                 </div>
                                 <div>
                                     <label htmlFor="senhaConfirmada" className="block mb-2">
