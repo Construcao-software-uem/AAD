@@ -7,6 +7,16 @@ export default function LoginPage() {
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
 
+    function limparErro(campo: string) {
+        if (erro.campo === campo) {
+            setErro({ campo: "", titulo: "", mensagem: "" });
+        }
+    }
+
+    function bordaCampo(campo: string) {
+        return erro.campo === campo ? "border-red-600" : "border-gray-300";
+    }
+
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
@@ -152,8 +162,11 @@ export default function LoginPage() {
                                         id="email"
                                         name="email"
                                         type="email"
-                                        className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 shadow-sm"
+                                        required
+                                        className={`w-full border rounded-md p-3 bg-white pl-10 shadow-sm ${bordaCampo("email")}`}
+                                        aria-invalid={erro.campo === "email"}
                                         autoComplete="username"
+                                        onChange={() => limparErro("email")}
                                     />
                                 </div>
                             </div>
@@ -176,8 +189,11 @@ export default function LoginPage() {
                                         id="senha"
                                         name="senha"
                                         type={mostrarSenha ? "text" : "password"}
-                                        className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 pr-10 shadow-sm"
+                                        required
+                                        className={`w-full border rounded-md p-3 bg-white pl-10 pr-10 shadow-sm ${bordaCampo("senha")}`}
+                                        aria-invalid={erro.campo === "senha"}
                                         autoComplete="current-password"
+                                        onChange={() => limparErro("senha")}
                                     />
 
                                     <button
