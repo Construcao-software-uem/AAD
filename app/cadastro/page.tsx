@@ -7,24 +7,73 @@ export default function CadastroPage() {
     const [perfil, setPerfil] = useState("participante");
     const [senha, setSenha] = useState("");
     const [senhaConfirmada, setSenhaConfirmada] = useState("");
-    const [erro, setErro] = useState({
-        titulo: "",
-        mensagem: ""
-    });
+    const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
     const [curso, setCurso] = useState("");
-    function handleCadastro(event: React.FormEvent<HTMLFormElement>) {
+    function limparErro(campo: string) {
+        if (erro.campo === campo) {
+            setErro({ campo: "", titulo: "", mensagem: "" });
+        }
+    }
+    function bordaCampo(campo: string) {
+        return erro.campo === campo ? "border-red-600" : "border-gray-300";
+    }
+    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (senha !== senhaConfirmada) {
-            setErro({
-                titulo: "As senhas não coincidem",
-                mensagem: "Verifique se as senhas digitadas são iguais e tente novamente."
-            });
+        const formData = new FormData(event.currentTarget);
+        const nome = String(formData.get("nome") ?? "").trim();
+        const email = String(formData.get("email") ?? "").trim();
+        const outroCurso = String(formData.get("outroCurso") ?? "").trim();
+        const nomeEntidade = String(formData.get("nomeEntidade") ?? "").trim();
+        const tipo = String(formData.get("tipo") ?? "");
+        function mostrarErro(campo: string, titulo: string, mensagem: string) {
+            setErro({ campo, titulo, mensagem });
+            document.getElementById(campo)?.focus();
+        }
+        if (!nome) {
+            mostrarErro("nome", "Nome inválido", "Informe seu nome completo.");
             return;
         }
-        setErro({
-            titulo: "",
-            mensagem: ""
-        });
+        if (!email) {
+            mostrarErro("email", "E-mail inválido", "Informe um e-mail válido.");
+            return;
+        }
+        if (curso === "outro" && !outroCurso) {
+            mostrarErro("outroCurso", "Curso inválido", "Informe o nome do seu curso.");
+            return;
+        }
+        if (perfil === "organizador" && !nomeEntidade) {
+            mostrarErro("nomeEntidade", "Entidade inválida", "Informe o nome da entidade.");
+            return;
+        }
+        if (perfil === "organizador" && !tipo) {
+            mostrarErro("tipo", "Tipo obrigatório", "Selecione o tipo de organização.");
+            return;
+        }
+        if (senha !== senhaConfirmada) {
+            mostrarErro("senhaConfirmada", "As senhas não coincidem", "Verifique se as senhas digitadas são iguais e tente novamente.");
+            return;
+        }
+        if (!curso) {
+            mostrarErro("curso", "Curso obrigatório", "Selecione seu curso universitário.");
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            mostrarErro("email", "E-mail inválido", "Digite um endereço de e-mail válido.");
+            return;
+        }
+        if (!senha.trim()) {
+            mostrarErro("senha", "Senha obrigatória", "Digite uma senha.");
+            return;
+        }
+        if (senha.length < 8) {
+            mostrarErro("senha", "Senha muito curta", "Sua senha deve conter ao menos 8 caracteres.");
+            return;
+        }
+        if (!senhaConfirmada) {
+            mostrarErro("senhaConfirmada", "Confirmação obrigatória", "Confirme sua senha.");
+            return;
+        }
+        setErro({ campo: "", titulo: "", mensagem: "" });
     }
     return (
         <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
@@ -57,7 +106,6 @@ export default function CadastroPage() {
                     />
                 </section>
                 <section className="bg-slate-50 px-10 py-6 flex flex-col">
-                    {/* Deixa alinhado os dois títulos principais*/}
                     <div className="md:mt-10">
                         <div className="flex items-center gap-2">
                             <span className="bg-blue-300 p-2 rounded shrink-0">
@@ -73,7 +121,7 @@ export default function CadastroPage() {
                         <p className="mt-2 text-sm text-gray-600">
                             Cadastre-se para descobrir e participar de eventos universitários em Maringá!
                         </p>
-                        <form className="mt-8 space-y-4" onSubmit={handleCadastro}>
+                        <form className="mt-8 space-y-4" onSubmit={handleSubmit} noValidate>
                             {erro.titulo && (
                                 <div
                                     role="alert"
@@ -99,7 +147,7 @@ export default function CadastroPage() {
                                     <button
                                         type="button"
                                         aria-label="Fechar alerta"
-                                        onClick={() => setErro({ titulo: "", mensagem: "" })}
+                                        onClick={() => setErro({ campo: "", titulo: "", mensagem: "" })}
                                         className="cursor-pointer shrink-0"
                                     >
                                         <Image
@@ -124,7 +172,7 @@ export default function CadastroPage() {
                                     >
                                         <div className="flex items-center gap-2">
                                             <span className="text-xl">
-                                                {perfil === "participante" ? "◉" : "○"}
+                                                {perfil === "participante" ? "◉" : "O"}
                                             </span>
                                             <div className="text-left">
                                                 <p className="text-sm font-semibold">
@@ -146,7 +194,7 @@ export default function CadastroPage() {
                                     >
                                         <div className="flex items-center gap-2">
                                             <span className="text-xl">
-                                                {perfil === "organizador" ? "◉" : "○"}
+                                                {perfil === "organizador" ? "◉" : "O"}
                                             </span>
                                             <div className="text-left">
                                                 <p className="text-sm font-semibold">
@@ -179,9 +227,11 @@ export default function CadastroPage() {
                                             type="text"
                                             placeholder="Digite seu nome completo"
                                             required
-                                            className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400"
+                                            className={`w-full border rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400 ${bordaCampo("nome")}`}
+                                            aria-invalid={erro.campo === "nome"}
                                             autoComplete="name"
-                                        />
+                                            onChange={() => limparErro("nome")}
+                                            />
                                     </div>
                                 </div>
                                 <div>
@@ -198,12 +248,15 @@ export default function CadastroPage() {
                                         />
                                         <input
                                             id="email"
+                                            name="email"
                                             type="email"
                                             placeholder="exemplo@uem.br"
                                             required
-                                            className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400"
+                                            className={`w-full border ${bordaCampo("email")} rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400`}
+                                            aria-invalid={erro.campo === "email"}
                                             autoComplete="email"
-                                        />
+                                            onChange={() => limparErro("email")}
+                                            />
                                     </div>
                                 </div>
                             </div>
@@ -224,8 +277,9 @@ export default function CadastroPage() {
                                         name="curso"
                                         required
                                         value={curso}
-                                        onChange={(e) => setCurso(e.target.value)}
-                                        className={`w-full border border-gray-300 rounded-md p-3 bg-white pl-10 shadow-sm ${curso === "" ? "text-gray-400" : "text-black"}`}
+                                        onChange={(e) => { setCurso(e.target.value); limparErro("curso"); }}
+                                        className={`w-full border rounded-md p-3 bg-white pl-10 shadow-sm ${bordaCampo("curso")} ${curso === "" ? "text-gray-400" : "text-black"}`}
+                                    aria-invalid={erro.campo === "curso"}
                                     >
                                         <option value="" disabled>Selecione seu curso</option>
                                         <option value="ciencia-computacao">Ciência da Computação</option>
@@ -255,7 +309,9 @@ export default function CadastroPage() {
                                                 placeholder="Digite o nome do seu curso"
                                                 type="text"
                                                 required
-                                                className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400"
+                                                className={`w-full border ${bordaCampo("outroCurso")} rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400`}
+                                            aria-invalid={erro.campo === "outroCurso"}
+                                            onChange={() => limparErro("outroCurso")}
                                             />
                                         </div>
                                     </div>
@@ -281,8 +337,10 @@ export default function CadastroPage() {
                                                 type="text"
                                                 required
                                                 placeholder="Exemplo: Conectadas"
-                                                className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400"
-                                            />
+                                                className={`w-full border ${bordaCampo("nomeEntidade")} rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400`}
+                                            aria-invalid={erro.campo === "nomeEntidade"}
+                                            onChange={() => limparErro("nomeEntidade")}
+                                        />
                                         </div>
                                     </div>
                                     <div>
@@ -302,7 +360,9 @@ export default function CadastroPage() {
                                                 name="tipo"
                                                 required
                                                 defaultValue=""
-                                                className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 pr-8 shadow-sm"
+                                                className={`w-full border rounded-md p-3 bg-white pl-10 pr-8 shadow-sm ${bordaCampo("tipo")}`}
+                                                aria-invalid={erro.campo === "tipo"}
+                                                onChange={() => limparErro("tipo")}
                                             >
                                                 <option value="" disabled>
                                                     Selecione o tipo de organizador
@@ -340,10 +400,14 @@ export default function CadastroPage() {
                                             type={mostrarSenha ? "text" : "password"}
                                             placeholder="Digite sua senha"
                                             required
-                                            className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 pr-10 shadow-sm placeholder:text-gray-400"
+                                            className={`w-full border ${bordaCampo("senha")} rounded-md p-3 bg-white pl-10 pr-10 shadow-sm placeholder:text-gray-400`}
+                                            aria-invalid={erro.campo === "senha"}
                                             autoComplete="new-password"
                                             value={senha}
-                                            onChange={(e) => setSenha(e.target.value)}
+                                            onChange={(e) => {
+                                                setSenha(e.target.value);
+                                                limparErro("senha");
+                                            }}
                                         />
                                         <button
                                             type="button"
@@ -363,6 +427,9 @@ export default function CadastroPage() {
                                             />
                                         </button>
                                     </div>
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        A senha deve conter pelo menos 8 caracteres
+                                    </p>
                                 </div>
                                 <div>
                                     <label htmlFor="senhaConfirmada" className="block mb-2">
@@ -382,10 +449,14 @@ export default function CadastroPage() {
                                             type={mostrarSenhaConfirmada ? "text" : "password"}
                                             placeholder="Confirme sua senha"
                                             required
-                                            className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 pr-10 shadow-sm placeholder:text-gray-400"
+                                            className={`w-full border ${bordaCampo("senhaConfirmada")} rounded-md p-3 bg-white pl-10 pr-10 shadow-sm placeholder:text-gray-400`}
+                                            aria-invalid={erro.campo === "senhaConfirmada"}
                                             autoComplete="new-password"
                                             value={senhaConfirmada}
-                                            onChange={(e) => setSenhaConfirmada(e.target.value)}
+                                            onChange={(e) => {
+                                                setSenhaConfirmada(e.target.value);
+                                                limparErro("senhaConfirmada");
+                                            }}
                                         />
                                         <button
                                             type="button"
