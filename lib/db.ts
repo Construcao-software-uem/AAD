@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import { Pool, type QueryResultRow } from "pg";
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -17,6 +17,9 @@ if (!globalThis.aadPool) {
 
 export const pool = globalThis.aadPool;
 
-export function consultar(texto: string, parametros?: unknown[]) {
-  return pool.query(texto, parametros);
+export function consultar<T extends QueryResultRow = QueryResultRow>(
+  texto: string,
+  parametros?: unknown[]
+) {
+  return pool.query<T>(texto, parametros);
 }
