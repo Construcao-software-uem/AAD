@@ -111,3 +111,31 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
     throw erro;
   }
 }
+
+export async function autenticar(
+  email: string,
+  senha: string
+): Promise<Usuario | null> {
+  const resultado = await consultar<
+    Usuario & { senha_hash: string; status: string }
+  >(
+    `SELECT id, nome, email, curso, perfil, senha_hash, status
+       FROM usuario
+      WHERE email = $1`,
+    [limpar(email).toLowerCase()]
+  );
+
+  const registro = resultado.rows[0];
+  if (!registro || registro.status !== "ativo") return null;
+
+  const senhaCorreta = await bcrypt.compare(senha, registro.senha_hash);
+  if (!senhaCorreta) return null;
+
+  return {
+    id: registro.id,
+    nome: registro.nome,
+    email: registro.email,
+    curso: registro.curso,
+    perfil: registro.perfil,
+  };
+}

@@ -2,9 +2,9 @@
 -- senha_hash é provisório: trocar pelos hashes reais quando o login (H002) for implementado
 
 INSERT INTO usuario (nome, email, senha_hash, curso, perfil, tipo_organizador, nome_entidade) VALUES
-    ('Admin Teste',       'admin@aad.test',       'trocar-quando-login-existir', NULL,                    'administrador', NULL,       NULL),
-    ('Organizador Teste', 'organizador@aad.test', 'trocar-quando-login-existir', 'Ciência da Computação', 'organizador',   'entidade', 'Centro Acadêmico de Informática'),
-    ('Aluno Teste',       'aluno@aad.test',       'trocar-quando-login-existir', 'Informática',           'comum',         NULL,       NULL);
+    ('Admin Teste',       'admin@aad.test',       '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', NULL,                    'administrador', NULL,       NULL),
+    ('Organizador Teste', 'organizador@aad.test', '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Ciência da Computação', 'organizador',   'entidade', 'Centro Acadêmico de Informática'),
+    ('Aluno Teste',       'aluno@aad.test',       '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Informática',           'comum',         NULL,       NULL);
 
 INSERT INTO evento (titulo, descricao, data_hora_inicio, data_hora_fim, local, categoria, imagem_capa, capacidade_maxima, status, organizador_id) VALUES
     ('Semana Acadêmica de Informática', 'Palestras e minicursos.',     '2026-11-10 08:00', '2026-11-14 18:00', 'Bloco C56',     'Semana acadêmica', '/images/eventos-academicos.svg', 200, 'aprovado', 2),
