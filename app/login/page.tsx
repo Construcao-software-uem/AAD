@@ -5,6 +5,48 @@ import Image from "next/image";
 
 export default function LoginPage() {
     const [mostrarSenha, setMostrarSenha] = useState(false);
+    const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
+
+    function limparErro(campo: string) {
+        if (erro.campo === campo) {
+            setErro({ campo: "", titulo: "", mensagem: "" });
+        }
+    }
+
+    function bordaCampo(campo: string) {
+        return erro.campo === campo ? "border-red-600" : "border-gray-300";
+    }
+
+    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        const formData = new FormData(event.currentTarget);
+
+        const email = String(formData.get("email") ?? "").trim();
+        const senha = String(formData.get("senha") ?? "");
+
+        function mostrarErro(campo: string, titulo: string, mensagem: string) {
+            setErro({ campo, titulo, mensagem });
+            document.getElementById(campo)?.focus();
+        }
+
+        if (!email) {
+            mostrarErro("email", "E-mail obrigatório", "Informe seu e-mail.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            mostrarErro("email", "E-mail inválido", "Digite um endereço de e-mail válido.");
+            return;
+        }
+
+        if (!senha.trim()) {
+            mostrarErro("senha", "Senha obrigatória", "Informe sua senha.");
+            return;
+        }
+
+        setErro({ campo: "", titulo: "", mensagem: "" });
+    }
 
     return (
         <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
@@ -60,7 +102,48 @@ export default function LoginPage() {
                             Descubra e participe de eventos universitários em Maringá!
                         </p>
 
-                        <form className="mt-12 space-y-4">
+                        <form className="mt-12 space-y-4" onSubmit={handleSubmit} noValidate>
+                            {erro.titulo && (
+                                <div
+                                    role="alert"
+                                    className="flex items-start gap-4 bg-red-200 rounded-xl p-4"
+                                >
+                                    <div className="bg-red-700 rounded-full p-2 shrink-0">
+                                        <Image
+                                            src="/icons/circle-alert.svg"
+                                            alt=""
+                                            width={24}
+                                            height={24}
+                                            className="brightness-0 invert"
+                                        />
+                                    </div>
+
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold">
+                                            {erro.titulo}
+                                        </h3>
+                                        <p className="text-sm text-gray-800">
+                                            {erro.mensagem}
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        aria-label="Fechar alerta"
+                                        onClick={() =>
+                                            setErro({ campo: "", titulo: "", mensagem: "" })
+                                        }
+                                        className="cursor-pointer shrink-0"
+                                    >
+                                        <Image
+                                            src="/icons/x.svg"
+                                            alt=""
+                                            width={20}
+                                            height={20}
+                                        />
+                                    </button>
+                                </div>
+                            )}
                             <div>
                                 <label htmlFor="email" className="block mb-2">
                                     Email institucional ou pessoal
@@ -77,9 +160,13 @@ export default function LoginPage() {
 
                                     <input
                                         id="email"
+                                        name="email"
                                         type="email"
-                                        className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 shadow-sm"
+                                        required
+                                        className={`w-full border rounded-md p-3 bg-white pl-10 shadow-sm ${bordaCampo("email")}`}
+                                        aria-invalid={erro.campo === "email"}
                                         autoComplete="username"
+                                        onChange={() => limparErro("email")}
                                     />
                                 </div>
                             </div>
@@ -100,9 +187,13 @@ export default function LoginPage() {
 
                                     <input
                                         id="senha"
+                                        name="senha"
                                         type={mostrarSenha ? "text" : "password"}
-                                        className="w-full border border-gray-300 rounded-md p-3 bg-white pl-10 pr-10 shadow-sm"
+                                        required
+                                        className={`w-full border rounded-md p-3 bg-white pl-10 pr-10 shadow-sm ${bordaCampo("senha")}`}
+                                        aria-invalid={erro.campo === "senha"}
                                         autoComplete="current-password"
+                                        onChange={() => limparErro("senha")}
                                     />
 
                                     <button
@@ -140,7 +231,7 @@ export default function LoginPage() {
                             </div>
 
                             <button
-                                type="button"
+                                type="submit"
                                 className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold"
                             >
                                 <Image
