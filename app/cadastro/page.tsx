@@ -9,6 +9,8 @@ export default function CadastroPage() {
     const [senhaConfirmada, setSenhaConfirmada] = useState("");
     const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
     const [curso, setCurso] = useState("");
+    const [sucesso, setSucesso] = useState("");
+    const [enviando, setEnviando] = useState(false);
     function limparErro(campo: string) {
         if (erro.campo === campo) {
             setErro({ campo: "", titulo: "", mensagem: "" });
@@ -17,9 +19,11 @@ export default function CadastroPage() {
     function bordaCampo(campo: string) {
         return erro.campo === campo ? "border-red-600" : "border-gray-300";
     }
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();        
+        setSucesso("");
+        const form = event.currentTarget;
+        const formData = new FormData(form);
         const nome = String(formData.get("nome") ?? "").trim();
         const email = String(formData.get("email") ?? "").trim();
         const outroCurso = String(formData.get("outroCurso") ?? "").trim();
@@ -74,7 +78,61 @@ export default function CadastroPage() {
             return;
         }
         setErro({ campo: "", titulo: "", mensagem: "" });
+        setSucesso("");
+        setEnviando(true);
+
+        try {
+            const resposta = await fetch("/api/cadastro", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    perfil,
+                    nome,
+                    email,
+                    curso,
+                    outroCurso,
+                    senha,
+                    senhaConfirmada,
+                    nomeEntidade,
+                    tipo,
+                }),
+            });
+
+            const corpo = await resposta.json().catch(() => null);
+
+            if (!resposta.ok) {
+                const primeiro = corpo?.campos?.[0];
+                mostrarErro(
+                    primeiro?.campo ?? "",
+                    corpo?.titulo ?? "Erro ao cadastrar",
+                    primeiro?.mensagem ??
+                        corpo?.mensagem ??
+                        "Não foi possível concluir o cadastro. Tente novamente."
+                );
+                return;
+            }
+
+            setSucesso(
+                perfil === "organizador"
+                    ? "Sua conta foi criada. A solicitação para ser organizador foi enviada e aguarda a aprovação de um administrador. Enquanto isso, você pode entrar como participante."
+                    : "Sua conta foi criada com sucesso. Agora você já pode entrar."
+            );
+            form.reset();
+            setSenha("");
+            setSenhaConfirmada("");
+            setCurso("");
+            setPerfil("participante");
+        } catch {
+            mostrarErro(
+                "",
+                "Sem conexão com o servidor",
+                "Não foi possível concluir o cadastro. Verifique sua conexão e tente novamente."
+            );
+        } finally {
+            setEnviando(false);
+        }
     }
+
     return (
         <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
             <div className="grid w-full max-w-7xl grid-cols-1 overflow-hidden rounded-2xl lg:grid-cols-[2fr_3fr] shadow-md">
@@ -156,6 +214,25 @@ export default function CadastroPage() {
                                             width={20}
                                             height={20}
                                         />
+                                    </button>
+                                </div>
+                            )}
+                            {sucesso && (
+                                <div
+                                    role="status"
+                                    className="flex items-start gap-4 bg-green-200 rounded-xl p-4"
+                                >
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold">Cadastro realizado!</h3>
+                                        <p className="text-sm text-gray-800">{sucesso}</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        aria-label="Fechar aviso"
+                                        onClick={() => setSucesso("")}
+                                        className="cursor-pointer shrink-0"
+                                    >
+                                        <Image src="/icons/x.svg" alt="" width={20} height={20} />
                                     </button>
                                 </div>
                             )}
@@ -480,7 +557,8 @@ export default function CadastroPage() {
                             </div>
                             <button
                                 type="submit"
-                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold"
+                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+                                disabled={enviando}
                             >
                                 <Image
                                     src="/icons/check.svg"
@@ -488,7 +566,7 @@ export default function CadastroPage() {
                                     width={20}
                                     height={20}
                                 />
-                                Criar minha conta
+                                {enviando ? "Criando conta..." : "Criar minha conta"}
                             </button>
                         </form>
                         <p className="mt-4 text-center text-sm">
@@ -504,5 +582,5 @@ export default function CadastroPage() {
                 </section>
             </div>
         </main>
-    );
+);
 }

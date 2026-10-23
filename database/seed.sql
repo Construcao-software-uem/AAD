@@ -3,7 +3,7 @@
 
 INSERT INTO usuario (nome, email, senha_hash, curso, perfil, tipo_organizador, nome_entidade) VALUES
     ('Admin Teste',       'admin@aad.test',       '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', NULL,                    'administrador', NULL,       NULL),
-    ('Organizador Teste', 'organizador@aad.test', '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Ciência da Computação', 'organizador',   'entidade', 'Centro Acadêmico de Informática'),
+    ('Organizador Teste', 'organizador@aad.test', '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Ciência da Computação', 'organizador',   'centro_academico', 'Centro Acadêmico de Informática'),
     ('Aluno Teste',       'aluno@aad.test',       '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Informática',           'comum',         NULL,       NULL);
 
 INSERT INTO evento (titulo, descricao, data_hora_inicio, data_hora_fim, local, categoria, imagem_capa, capacidade_maxima, status, organizador_id) VALUES

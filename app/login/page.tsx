@@ -6,7 +6,8 @@ import Image from "next/image";
 export default function LoginPage() {
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
-
+    const [sucesso, setSucesso] = useState("");
+    const [enviando, setEnviando] = useState(false);
     function limparErro(campo: string) {
         if (erro.campo === campo) {
             setErro({ campo: "", titulo: "", mensagem: "" });
@@ -17,10 +18,12 @@ export default function LoginPage() {
         return erro.campo === campo ? "border-red-600" : "border-gray-300";
     }
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        setSucesso("");
 
-        const formData = new FormData(event.currentTarget);
+        const form = event.currentTarget;
+        const formData = new FormData(form);
 
         const email = String(formData.get("email") ?? "").trim();
         const senha = String(formData.get("senha") ?? "");
@@ -45,7 +48,43 @@ export default function LoginPage() {
             return;
         }
 
-        setErro({ campo: "", titulo: "", mensagem: "" });
+                setErro({ campo: "", titulo: "", mensagem: "" });
+        setEnviando(true);
+
+        try {
+            const resposta = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, senha }),
+            });
+
+            const corpo = await resposta.json().catch(() => null);
+
+            if (!resposta.ok) {
+                mostrarErro(
+                    "",
+                    corpo?.titulo ?? "Erro ao entrar",
+                    corpo?.mensagem ?? "Não foi possível entrar. Tente novamente."
+                );
+                return;
+            }
+
+            const nomeUsuario = corpo?.usuario?.nome;
+            setSucesso(
+                nomeUsuario
+                    ? `Bem-vindo(a), ${nomeUsuario}! Seu login foi realizado com sucesso.`
+                    : "Seu login foi realizado com sucesso."
+            );
+            form.reset();
+        } catch {
+            mostrarErro(
+                "",
+                "Sem conexão com o servidor",
+                "Não foi possível entrar. Verifique sua conexão e tente novamente."
+            );
+        } finally {
+            setEnviando(false);
+        }
     }
 
     return (
@@ -144,6 +183,26 @@ export default function LoginPage() {
                                     </button>
                                 </div>
                             )}
+                            {sucesso && (
+                                <div
+                                    role="status"
+                                    className="flex items-start gap-4 bg-green-200 rounded-xl p-4"
+                                >
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold">Login realizado!</h3>
+                                        <p className="text-sm text-gray-800">{sucesso}</p>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        aria-label="Fechar aviso"
+                                        onClick={() => setSucesso("")}
+                                        className="cursor-pointer shrink-0"
+                                    >
+                                        <Image src="/icons/x.svg" alt="" width={20} height={20} />
+                                    </button>
+                                </div>
+                            )}
                             <div>
                                 <label htmlFor="email" className="block mb-2">
                                     Email institucional ou pessoal
@@ -232,7 +291,8 @@ export default function LoginPage() {
 
                             <button
                                 type="submit"
-                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold"
+                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+                                disabled={enviando}
                             >
                                 <Image
                                     src="/icons/log-in.svg"
@@ -240,7 +300,7 @@ export default function LoginPage() {
                                     width={20}
                                     height={20}
                                 />
-                                Entrar na minha conta
+                                {enviando ? "Entrando..." : "Entrar na minha conta"}
                             </button>
                         </form>
 
