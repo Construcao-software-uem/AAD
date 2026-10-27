@@ -28,6 +28,12 @@ export class EmailJaCadastradoError extends Error {
     this.name = "EmailJaCadastradoError";
   }
 }
+export class ContaDesativadaError extends Error {
+  constructor() {
+    super("Conta desativada.");
+    this.name = "ContaDesativadaError";
+  }
+}
 
 export class ErroValidacao extends Error {
   readonly campos: ErroCampo[];
@@ -159,10 +165,12 @@ export async function autenticar(
   );
 
   const registro = resultado.rows[0];
-  if (!registro || registro.status !== "ativo") return null;
+  if (!registro) return null;
 
   const senhaCorreta = await bcrypt.compare(senha, registro.senha_hash);
   if (!senhaCorreta) return null;
+
+  if (registro.status !== "ativo") throw new ContaDesativadaError();
 
   return {
     id: registro.id,
