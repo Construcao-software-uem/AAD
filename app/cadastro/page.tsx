@@ -582,5 +582,5 @@ export default function CadastroPage() {
                 </section>
             </div>
         </main>
-);
+    );
 }
