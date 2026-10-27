@@ -10,7 +10,7 @@ CREATE TABLE usuario (
     foto_perfil            VARCHAR(255),
     status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado
     perfil                 VARCHAR(20)  NOT NULL DEFAULT 'comum',   -- comum | organizador | administrador
-    tipo_organizador       VARCHAR(20),                             -- professor | entidade | coordenador (só organizador)
+    tipo_organizador       VARCHAR(30),                             -- professor | entidade | coordenador (só organizador)
     nome_entidade          VARCHAR(150),                            -- só organizador de entidade
     solicitou_organizador  BOOLEAN      NOT NULL DEFAULT FALSE,     -- H007
     criado_em              TIMESTAMP    NOT NULL DEFAULT NOW()      -- H015
