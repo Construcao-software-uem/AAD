@@ -13,6 +13,7 @@ CREATE TABLE usuario (
     tipo_organizador       VARCHAR(30),                             -- professor | entidade | coordenador (só organizador)
     nome_entidade          VARCHAR(150),                            -- só organizador de entidade
     solicitou_organizador  BOOLEAN      NOT NULL DEFAULT FALSE,     -- H007
+    status_solicitacao     VARCHAR(20) CHECK (status_solicitacao IN ('pendente', 'aprovada', 'recusada')),  -- H007: NULL = nunca solicitou
     criado_em              TIMESTAMP    NOT NULL DEFAULT NOW()      -- H015
 );
 
