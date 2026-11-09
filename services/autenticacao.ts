@@ -125,8 +125,8 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
   try {
     const resultado = await consultar<Usuario>(
       `INSERT INTO usuario
-         (nome, email, senha_hash, curso, perfil, tipo_organizador, nome_entidade, solicitou_organizador)
-       VALUES ($1, $2, $3, $4, 'comum', $5, $6, $7)
+         (nome, email, senha_hash, curso, perfil, tipo_organizador, nome_entidade, solicitou_organizador, status_solicitacao)
+       VALUES ($1, $2, $3, $4, 'comum', $5, $6, $7, $8)
        RETURNING id, nome, email, curso, perfil`,
       [
         nome,
@@ -136,6 +136,7 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
         solicitaOrganizador ? tipo : null,
         solicitaOrganizador ? nomeEntidade : null,
         solicitaOrganizador,
+        solicitaOrganizador ? "pendente" : null,
       ]
     );
     return resultado.rows[0];

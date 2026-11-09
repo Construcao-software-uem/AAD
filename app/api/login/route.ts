@@ -62,8 +62,7 @@ export async function POST(request: Request) {
     return Response.json({
       mensagem: "Login realizado com sucesso!",
       usuario,
-      redirecionarPara: "/inicio",
-    });
+      redirecionarPara: "/inicio",});
   } catch (erro) {
     if (erro instanceof ContaDesativadaError) {
       return Response.json(
