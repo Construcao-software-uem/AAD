@@ -1,17 +1,25 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import Link from "next/link";
 import { exigirPagina } from "@/lib/sessao";
 import BotaoSair from "./botao-sair";
 
 export default function InicioPage() {
   return (
-    <Suspense fallback={<p role="status" className="p-6">Carregando início...</p>}>
-      <InicioAutenticado />
+    <Suspense fallback={<Carregando />}>
+      <ConteudoInicio />
     </Suspense>
   );
 }
 
-async function InicioAutenticado() {
+function Carregando() {
+  return (
+    <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
+      <p className="text-sm text-gray-600">Carregando...</p>
+    </main>
+  );
+}
+
+async function ConteudoInicio() {
   const usuario = await exigirPagina();
 
   return (
@@ -22,15 +30,28 @@ async function InicioAutenticado() {
         <p className="text-sm">
           Página provisória. A listagem de eventos vai substituir esta tela.
         </p>
-        {usuario.perfil === "organizador" && (
-          <Link
-            href="/organizador/eventos/novo"
-            className="inline-block rounded-md bg-[#05479A] px-4 py-2 font-semibold text-white hover:brightness-90"
-          >
-            Criar evento
-          </Link>
-        )}
-        <BotaoSair />
+
+        <div className="flex flex-wrap items-center gap-3">
+          
+          {usuario.perfil === "organizador" && (
+              <Link
+                href="/organizador/eventos/novo"
+                className="inline-block rounded-md bg-[#05479A] px-4 py-2 font-semibold text-white hover:brightness-90"
+              >
+                Criar evento
+              </Link>
+            )}
+          
+          {usuario.perfil === "administrador" && (
+            <Link
+              href="/admin/organizadores"
+              className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
+            >
+              Aprovar organizadores
+            </Link>
+          )}
+          <BotaoSair />
+        </div>
       </div>
     </main>
   );
