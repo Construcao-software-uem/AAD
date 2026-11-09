@@ -1,7 +1,17 @@
+import Link from "next/link";
+import { Suspense } from "react";
 import { exigirPagina } from "@/lib/sessao";
 import BotaoSair from "./botao-sair";
 
-export default async function InicioPage() {
+export default function InicioPage() {
+  return (
+    <Suspense fallback={<p role="status" className="p-6">Carregando início...</p>}>
+      <InicioAutenticado />
+    </Suspense>
+  );
+}
+
+async function InicioAutenticado() {
   const usuario = await exigirPagina();
 
   return (
@@ -12,6 +22,14 @@ export default async function InicioPage() {
         <p className="text-sm">
           Página provisória. A listagem de eventos vai substituir esta tela.
         </p>
+        {usuario.perfil === "organizador" && (
+          <Link
+            href="/organizador/eventos/novo"
+            className="inline-block rounded-md bg-[#05479A] px-4 py-2 font-semibold text-white hover:brightness-90"
+          >
+            Criar evento
+          </Link>
+        )}
         <BotaoSair />
       </div>
     </main>

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getIronSession, type SessionOptions } from "iron-session";
 import { consultar } from "@/lib/db";
 import type { PerfilUsuario, Usuario } from "@/types/usuario";
@@ -110,6 +111,7 @@ export async function verificarAcesso(
 export async function exigirPagina(
   perfisPermitidos?: PerfilUsuario[]
 ): Promise<Usuario> {
+  await connection();
   const usuario = await obterUsuarioLogado();
   if (!usuario) redirect("/login");
 
