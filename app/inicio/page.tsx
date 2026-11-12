@@ -1,9 +1,11 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { exigirPagina } from "@/lib/sessao";
 import BotaoSair from "./botao-sair";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import EventoCard from "@/components/eventos/EventoCard";
+import FiltroEventos from "@/components/eventos/FiltroEventos";
+import CategoriaEventos from "@/components/eventos/CategoriaEventos";
 
 export default function InicioPage() {
   return (
@@ -29,39 +31,38 @@ async function ConteudoInicio() {
 
   return (
     <>
-    <Header usuario={usuario} />
-    <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
-      <div className="w-full max-w-lg rounded-2xl bg-slate-50 p-8 shadow-md space-y-4">
-        <h1 className="text-2xl font-bold">Olá, {usuario.nome}!</h1>
-        <p className="text-sm text-gray-600">Perfil: {usuario.perfil}</p>
-        <p className="text-sm">
-          Página provisória. A listagem de eventos vai substituir esta tela.
-        </p>
+      <Header usuario={usuario} />
+      <main className="flex-1 bg-linear-to-b from-blue-200 to-white px-6 py-10 text-black">
+        <section className="mx-auto max-w-7xl">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-3xl font-bold">
+              Eventos em destaque
+            </h1>
 
-        <div className="flex flex-wrap items-center gap-3">
-          
-          {usuario.perfil === "organizador" && (
-              <Link
-                href="/organizador/eventos/novo"
-                className="inline-block rounded-md bg-[#05479A] px-4 py-2 font-semibold text-white hover:brightness-90"
-              >
-                Criar evento
-              </Link>
-            )}
-          
-          {usuario.perfil === "administrador" && (
-            <Link
-              href="/admin/organizadores"
-              className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
-            >
-              Aprovar organizadores
-            </Link>
-          )}
-          <BotaoSair />
-        </div>
-      </div>
-    </main>
-    <Footer />
+            <FiltroEventos />
+          </div>
+            <CategoriaEventos />
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((numero) => (
+              <EventoCard
+                key={numero}
+                titulo={`Evento ${numero}`}
+                categoria="Tecnologia"
+                data="20/11/2026"
+                horario="19h às 21h"
+                local="Auditório Principal"
+                imagem="/images/exemplo.jpg"
+              />
+            ))}
+          </div>
+
+          <div className="mt-8">
+            <BotaoSair />
+          </div>
+        </section>
+      </main>
+      <Footer />
     </>
   );
 }
