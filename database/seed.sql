@@ -8,6 +8,8 @@ INSERT INTO usuario (nome, email, senha_hash, curso, perfil, tipo_organizador, n
 
 INSERT INTO evento (titulo, descricao, data_hora_inicio, data_hora_fim, local, categoria, imagem_capa, capacidade_maxima, status, organizador_id) VALUES
     ('Semana Acadêmica de Informática', 'Palestras e minicursos.',     '2026-11-10 08:00', '2026-11-14 18:00', 'Bloco C56',     'Semana acadêmica', '/images/eventos-academicos.svg', 200, 'aprovado', 2),
-    ('Workshop de Git',                 'Introdução ao Git e GitHub.', '2026-11-20 14:00', '2026-11-20 17:00', 'Laboratório 3', 'Workshop',         '/images/eventos-academicos.svg',  30, 'pendente', 2);
+    ('Workshop de Git',                 'Introdução ao Git e GitHub.', '2026-11-20 14:00', '2026-11-20 17:00', 'Laboratório 3', 'Workshop',         '/images/eventos-academicos.svg',  30, 'pendente', 2),
+    ('Palestra de Carreira em TI',      'Conversa com profissionais da área.', '2026-12-02 19:00', '2026-12-02 21:00', 'Auditório', 'Palestra', '/images/eventos-academicos.svg', 100, 'pendente', 2),
+    ('Hackathon AAD',                   'Maratona de programação de 24h.',     '2026-12-10 09:00', '2026-12-11 09:00', 'Bloco C56',  'Competição', '/images/eventos-academicos.svg', 60, 'pendente', 2);
 
 INSERT INTO inscricao (usuario_id, evento_id) VALUES (3, 1);
