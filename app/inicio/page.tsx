@@ -2,12 +2,16 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { exigirPagina } from "@/lib/sessao";
 import BotaoSair from "./botao-sair";
+import Header from "@/components/Header";
 
 export default function InicioPage() {
   return (
-    <Suspense fallback={<Carregando />}>
-      <ConteudoInicio />
-    </Suspense>
+    <div className="min-h-screen flex flex-col">
+
+      <Suspense fallback={<Carregando />}>
+        <ConteudoInicio />
+      </Suspense>
+    </div>
   );
 }
 
@@ -23,6 +27,8 @@ async function ConteudoInicio() {
   const usuario = await exigirPagina();
 
   return (
+    <>
+    <Header usuario={usuario} />
     <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
       <div className="w-full max-w-lg rounded-2xl bg-slate-50 p-8 shadow-md space-y-4">
         <h1 className="text-2xl font-bold">Olá, {usuario.nome}!</h1>
@@ -54,5 +60,6 @@ async function ConteudoInicio() {
         </div>
       </div>
     </main>
+    </>
   );
 }
