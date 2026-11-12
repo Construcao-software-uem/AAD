@@ -3,6 +3,7 @@ import Link from "next/link";
 import { exigirPagina } from "@/lib/sessao";
 import BotaoSair from "./botao-sair";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export default function InicioPage() {
   return (
@@ -60,6 +61,7 @@ async function ConteudoInicio() {
         </div>
       </div>
     </main>
+    <Footer />
     </>
   );
 }
