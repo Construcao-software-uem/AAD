@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getIronSession, type SessionOptions } from "iron-session";
 import { consultar } from "@/lib/db";
+import { connection } from "next/server";
 import type { PerfilUsuario, Usuario } from "@/types/usuario";
 
 // O cookie guarda só o id do usuário (criptografado). Perfil e status são
@@ -35,6 +37,7 @@ function opcoesSessao(manterConectado: boolean): SessionOptions {
 }
 
 async function abrirSessao(manterConectado = true) {
+  await connection();
   return getIronSession<DadosSessao>(await cookies(), opcoesSessao(manterConectado));
 }
 
@@ -110,6 +113,7 @@ export async function verificarAcesso(
 export async function exigirPagina(
   perfisPermitidos?: PerfilUsuario[]
 ): Promise<Usuario> {
+  await connection();
   const usuario = await obterUsuarioLogado();
   if (!usuario) redirect("/login");
 

@@ -1,0 +1,136 @@
+import { pool } from "@/lib/db";
+import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
+import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
+import {
+  dataAtualEvento,
+  dataHoraValida,
+  DESCRICAO_MAXIMA,
+  DESCRICAO_MINIMA,
+  MESES_DE_DURACAO,
+  MESES_PARA_INICIO,
+  somarMeses,
+} from "@/lib/limites-evento";
+import type { ErroCampo } from "@/types/usuario";
+
+const CAMPOS_TEXTO = [
+  { campo: "titulo", rotulo: "Nome", limite: 150 },
+  { campo: "descricao", rotulo: "Descrição" },
+  { campo: "local", rotulo: "Local", limite: 150 },
+] as const;
+
+type EventoCriado = { id: number; status: "pendente" };
+
+type ResultadoCriacao =
+  | { tipo: "invalido"; campos: ErroCampo[] }
+  | { tipo: "acesso-negado" }
+  | { tipo: "duplicado" }
+  | { tipo: "criado"; evento: EventoCriado };
+
+export async function criarEvento(
+  dados: Record<string, unknown>,
+  organizadorId: number
+): Promise<ResultadoCriacao> {
+  const campos: ErroCampo[] = [];
+  const textos = CAMPOS_TEXTO.map((definicao) => {
+    const { campo, rotulo } = definicao;
+    const valor = dados[campo];
+    const texto = typeof valor === "string" ? valor.trim() : "";
+
+    if (!texto || texto.includes("\0")) {
+      campos.push({ campo, mensagem: `${rotulo} deve ser preenchido corretamente.` });
+    } else if (campo === "descricao") {
+      const tamanho = texto.replace(/\r\n/g, "\n").length;
+      if (tamanho < DESCRICAO_MINIMA || tamanho > DESCRICAO_MAXIMA) {
+        campos.push({
+          campo,
+          mensagem: `A descrição deve ter de ${DESCRICAO_MINIMA} a ${DESCRICAO_MAXIMA.toLocaleString("pt-BR")} caracteres.`,
+        });
+      }
+    } else if ("limite" in definicao && [...texto].length > definicao.limite) {
+      campos.push({ campo, mensagem: `${rotulo}: máximo de ${definicao.limite} caracteres.` });
+    }
+
+    return texto;
+  });
+
+  const { dataHoraInicio, dataHoraFim, capacidadeMaxima } = dados;
+  const categoria = typeof dados.categoria === "string" ? dados.categoria.trim() : "";
+  if (!CATEGORIAS_EVENTO.includes(categoria)) {
+    campos.push({ campo: "categoria", mensagem: "Selecione uma categoria da lista." });
+  }
+  const inicioValido = dataHoraValida(dataHoraInicio);
+  const fimValido = dataHoraValida(dataHoraFim);
+  const hoje = dataAtualEvento();
+  const inicioMinimo = `${hoje}T00:00`;
+  const inicioMaximo = somarMeses(`${hoje}T23:59`, MESES_PARA_INICIO);
+
+  if (!inicioValido) {
+    campos.push({ campo: "dataHoraInicio", mensagem: "Informe uma data e horário de início válidos." });
+  } else if (dataHoraInicio < inicioMinimo || dataHoraInicio > inicioMaximo) {
+    campos.push({ campo: "dataHoraInicio", mensagem: `O início deve ser entre hoje e os próximos ${MESES_PARA_INICIO} meses.` });
+  }
+  if (!fimValido) {
+    campos.push({ campo: "dataHoraFim", mensagem: "Informe uma data e horário de término válidos." });
+  } else if (inicioValido) {
+    if (dataHoraFim <= dataHoraInicio) {
+      campos.push({ campo: "dataHoraFim", mensagem: "O término deve ser posterior ao início." });
+    } else if (dataHoraInicio <= inicioMaximo && dataHoraFim > somarMeses(dataHoraInicio, MESES_DE_DURACAO)) {
+      campos.push({ campo: "dataHoraFim", mensagem: `O evento deve durar no máximo ${MESES_DE_DURACAO} meses.` });
+    }
+  }
+
+  if (typeof capacidadeMaxima !== "number" || !Number.isInteger(capacidadeMaxima) ||
+      capacidadeMaxima < 1 || capacidadeMaxima > 2_147_483_647) {
+    campos.push({ campo: "capacidadeMaxima", mensagem: "Informe um número inteiro de vagas entre 1 e 2.147.483.647." });
+  }
+
+  const capa = await validarCapa(dados.imagemCapa);
+  if (capa.erro) campos.push({ campo: "imagemCapa", mensagem: capa.erro });
+  if (campos.length > 0 || capa.erro) return { tipo: "invalido", campos };
+
+  const cliente = await pool.connect();
+  let nomeCapa: string | undefined;
+  let evento: EventoCriado | undefined;
+  try {
+    await cliente.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+    // Serializa os cadastros do mesmo organizador até o fim da transação.
+    const organizador = await cliente.query(
+      `SELECT id FROM usuario
+        WHERE id = $1 AND perfil = 'organizador' AND status = 'ativo'
+        FOR NO KEY UPDATE`,
+      [organizadorId]
+    );
+    if (!organizador.rowCount) return { tipo: "acesso-negado" };
+
+    const [titulo] = textos;
+    const duplicado = await cliente.query(
+      `SELECT 1 FROM evento
+        WHERE organizador_id = $1 AND data_hora_inicio = $2
+          AND lower(btrim(regexp_replace(titulo, '[[:space:]]+', ' ', 'g'))) =
+              lower(btrim(regexp_replace($3, '[[:space:]]+', ' ', 'g')))
+        LIMIT 1`,
+      [organizadorId, dataHoraInicio, titulo]
+    );
+    if (duplicado.rowCount) return { tipo: "duplicado" };
+
+    nomeCapa = await salvarCapa(capa);
+    const { rows } = await cliente.query<EventoCriado>(
+      `INSERT INTO evento
+         (titulo, descricao, local, categoria, imagem_capa,
+          data_hora_inicio, data_hora_fim, capacidade_maxima, organizador_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       RETURNING id, status`,
+      [...textos, categoria, `/api/eventos/capas/${nomeCapa}`, dataHoraInicio, dataHoraFim, capacidadeMaxima, organizadorId]
+    );
+    await cliente.query("COMMIT");
+    evento = rows[0];
+    return { tipo: "criado", evento };
+  } finally {
+    try {
+      if (!evento) await cliente.query("ROLLBACK");
+    } finally {
+      cliente.release();
+      if (!evento && nomeCapa) await removerCapa(nomeCapa);
+    }
+  }
+}
