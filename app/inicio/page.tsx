@@ -43,12 +43,20 @@ async function ConteudoInicio() {
             )}
           
           {usuario.perfil === "administrador" && (
-            <Link
-              href="/admin/organizadores"
-              className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
-            >
-              Aprovar organizadores
-            </Link>
+            <>
+              <Link
+                href="/admin/organizadores"
+                className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
+              >
+                Aprovar organizadores
+              </Link>
+              <Link
+                href="/admin/eventos"
+                className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
+              >
+                Moderar eventos
+              </Link>
+            </>
           )}
           <BotaoSair />
         </div>
