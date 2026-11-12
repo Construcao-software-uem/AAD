@@ -34,13 +34,21 @@ async function ConteudoInicio() {
         <div className="flex flex-wrap items-center gap-3">
           
           {usuario.perfil === "organizador" && (
+            <>
+              <Link
+                href="/organizador/eventos"
+                className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
+              >
+                Meus eventos
+              </Link>
               <Link
                 href="/organizador/eventos/novo"
                 className="inline-block rounded-md bg-[#05479A] px-4 py-2 font-semibold text-white hover:brightness-90"
               >
                 Criar evento
               </Link>
-            )}
+            </>
+          )}
           
           {usuario.perfil === "administrador" && (
             <>

@@ -19,3 +19,8 @@ export interface EventoComOrganizador extends Evento {
   organizadorNome: string;
   organizadorEmail: string;
 }
+
+export type EventoDoOrganizador = Pick<
+  Evento,
+  "id" | "titulo" | "dataHoraInicio" | "local" | "categoria" | "status" | "motivoRejeicao"
+>;
