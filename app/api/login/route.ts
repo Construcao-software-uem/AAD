@@ -1,4 +1,5 @@
-import { autenticar } from "@/services/autenticacao";
+import { autenticar, ContaDesativadaError } from "@/services/autenticacao";
+import { iniciarSessao } from "@/lib/sessao";
 
 export async function POST(request: Request) {
   let corpo: unknown;
@@ -25,7 +26,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, senha } = corpo as { email?: unknown; senha?: unknown };
+  const { email, senha, manterConectado } = corpo as {
+    email?: unknown;
+    senha?: unknown;
+    manterConectado?: unknown;
+  };
 
   if (
     typeof email !== "string" ||
@@ -34,10 +39,7 @@ export async function POST(request: Request) {
     !senha
   ) {
     return Response.json(
-      {
-        titulo: "Dados inválidos",
-        mensagem: "Informe e-mail e senha.",
-      },
+      { titulo: "Dados inválidos", mensagem: "Informe e-mail e senha." },
       { status: 400 }
     );
   }
@@ -55,8 +57,23 @@ export async function POST(request: Request) {
       );
     }
 
-    return Response.json({ mensagem: "Login realizado com sucesso!", usuario });
+    await iniciarSessao(usuario.id, manterConectado === true);
+
+    return Response.json({
+      mensagem: "Login realizado com sucesso!",
+      usuario,
+      redirecionarPara: "/inicio",});
   } catch (erro) {
+    if (erro instanceof ContaDesativadaError) {
+      return Response.json(
+        {
+          titulo: "Conta desativada",
+          mensagem: "Esta conta foi desativada. Entre em contato com a administração.",
+        },
+        { status: 403 }
+      );
+    }
+
     console.error("Erro ao autenticar usuário:", erro);
 
     return Response.json(

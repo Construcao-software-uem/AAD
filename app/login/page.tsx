@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+    const router = useRouter();
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
-
+    const [enviando, setEnviando] = useState(false);
     function limparErro(campo: string) {
         if (erro.campo === campo) {
             setErro({ campo: "", titulo: "", mensagem: "" });
@@ -17,13 +19,15 @@ export default function LoginPage() {
         return erro.campo === campo ? "border-red-600" : "border-gray-300";
     }
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const formData = new FormData(event.currentTarget);
+        const form = event.currentTarget;
+        const formData = new FormData(form);
 
         const email = String(formData.get("email") ?? "").trim();
         const senha = String(formData.get("senha") ?? "");
+        const manterConectado = formData.get("manterConectado") === "on";
 
         function mostrarErro(campo: string, titulo: string, mensagem: string) {
             setErro({ campo, titulo, mensagem });
@@ -45,7 +49,37 @@ export default function LoginPage() {
             return;
         }
 
-        setErro({ campo: "", titulo: "", mensagem: "" });
+                setErro({ campo: "", titulo: "", mensagem: "" });
+        setEnviando(true);
+
+        try {
+            const resposta = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, senha, manterConectado }),
+            });
+
+            const corpo = await resposta.json().catch(() => null);
+
+            if (!resposta.ok) {
+                mostrarErro(
+                    "",
+                    corpo?.titulo ?? "Erro ao entrar",
+                    corpo?.mensagem ?? "Não foi possível entrar. Tente novamente."
+                );
+                return;
+            }
+
+            router.push(corpo?.redirecionarPara ?? "/inicio");
+        } catch {
+            mostrarErro(
+                "",
+                "Sem conexão com o servidor",
+                "Não foi possível entrar. Verifique sua conexão e tente novamente."
+            );
+        } finally {
+            setEnviando(false);
+        }
     }
 
     return (
@@ -144,6 +178,7 @@ export default function LoginPage() {
                                     </button>
                                 </div>
                             )}
+                            
                             <div>
                                 <label htmlFor="email" className="block mb-2">
                                     Email institucional ou pessoal
@@ -218,7 +253,7 @@ export default function LoginPage() {
 
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center gap-2 text-sm">
-                                    <input type="checkbox" />
+                                <input type="checkbox" name="manterConectado" />
                                     Manter conectado
                                 </label>
 
@@ -232,7 +267,8 @@ export default function LoginPage() {
 
                             <button
                                 type="submit"
-                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold"
+                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+                                disabled={enviando}
                             >
                                 <Image
                                     src="/icons/log-in.svg"
@@ -240,7 +276,7 @@ export default function LoginPage() {
                                     width={20}
                                     height={20}
                                 />
-                                Entrar na minha conta
+                                {enviando ? "Entrando..." : "Entrar na minha conta"}
                             </button>
                         </form>
 

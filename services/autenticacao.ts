@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { consultar } from "@/lib/db";
-import type { DadosCadastro, Usuario, ErroCampo } from "@/types/usuario";
+import type { DadosCadastro, Usuario, ErroCampo, TipoOrganizacaoFormulario } from "@/types/usuario";
 
 const CURSOS: Record<string, string> = {
   "ciencia-computacao": "Ciência da Computação",
@@ -9,11 +9,29 @@ const CURSOS: Record<string, string> = {
   direito: "Direito",
   medicina: "Medicina",
 };
+const TIPOS_ORGANIZACAO: TipoOrganizacaoFormulario[] = [
+  "extensao",
+  "pesquisa",
+  "professor",
+  "centro-academico",
+  "empresa-junior",
+  "organizacao-estudantil",
+  "departamento",
+  "instituicao",
+  "outro",
+];
+const LIMITE_ENTIDADE = 150;
 
 export class EmailJaCadastradoError extends Error {
   constructor() {
     super("E-mail já cadastrado.");
     this.name = "EmailJaCadastradoError";
+  }
+}
+export class ContaDesativadaError extends Error {
+  constructor() {
+    super("Conta desativada.");
+    this.name = "ContaDesativadaError";
   }
 }
 
@@ -44,7 +62,9 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
   const senha = typeof dados.senha === "string" ? dados.senha : "";
   const senhaConfirmada =
     typeof dados.senhaConfirmada === "string" ? dados.senhaConfirmada : "";
-
+  const solicitaOrganizador = dados.perfil === "organizador";
+  const nomeEntidade = limpar(dados.nomeEntidade);
+  const tipo = limpar(dados.tipo);
   const erros: ErroCampo[] = [];
 
   if (!nome) erros.push({ campo: "nome", mensagem: "Informe o nome." });
@@ -78,7 +98,17 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
     erros.push({ campo: "senhaConfirmada", mensagem: "Confirme a senha." });
   else if (senha && senha !== senhaConfirmada)
     erros.push({ campo: "senhaConfirmada", mensagem: "As senhas não conferem." });
+  if (solicitaOrganizador) {
+    if (!nomeEntidade)
+      erros.push({ campo: "nomeEntidade", mensagem: "Informe o nome da entidade." });
+    else if (nomeEntidade.length > LIMITE_ENTIDADE)
+      erros.push({ campo: "nomeEntidade", mensagem: `O nome da entidade deve ter no máximo ${LIMITE_ENTIDADE} caracteres.` });
 
+    if (!tipo)
+      erros.push({ campo: "tipo", mensagem: "Selecione o tipo de organização." });
+    else if (!TIPOS_ORGANIZACAO.includes(tipo as TipoOrganizacaoFormulario))
+      erros.push({ campo: "tipo", mensagem: "Tipo de organização inválido." });
+  }
   if (erros.length > 0) throw new ErroValidacao(erros);
 
   let cursoFinal: string;
@@ -94,10 +124,20 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
 
   try {
     const resultado = await consultar<Usuario>(
-      `INSERT INTO usuario (nome, email, senha_hash, curso, perfil)
-       VALUES ($1, $2, $3, $4, 'comum')
+      `INSERT INTO usuario
+         (nome, email, senha_hash, curso, perfil, tipo_organizador, nome_entidade, solicitou_organizador, status_solicitacao)
+       VALUES ($1, $2, $3, $4, 'comum', $5, $6, $7, $8)
        RETURNING id, nome, email, curso, perfil`,
-      [nome, email, senhaHash, cursoFinal]
+      [
+        nome,
+        email,
+        senhaHash,
+        cursoFinal,
+        solicitaOrganizador ? tipo : null,
+        solicitaOrganizador ? nomeEntidade : null,
+        solicitaOrganizador,
+        solicitaOrganizador ? "pendente" : null,
+      ]
     );
     return resultado.rows[0];
   } catch (erro) {
@@ -126,10 +166,12 @@ export async function autenticar(
   );
 
   const registro = resultado.rows[0];
-  if (!registro || registro.status !== "ativo") return null;
+  if (!registro) return null;
 
   const senhaCorreta = await bcrypt.compare(senha, registro.senha_hash);
   if (!senhaCorreta) return null;
+
+  if (registro.status !== "ativo") throw new ContaDesativadaError();
 
   return {
     id: registro.id,

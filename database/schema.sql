@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS inscricao, evento, usuario CASCADE;
+DROP TABLE IF EXISTS log_moderacao, inscricao, evento, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
@@ -10,9 +10,10 @@ CREATE TABLE usuario (
     foto_perfil            VARCHAR(255),
     status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado
     perfil                 VARCHAR(20)  NOT NULL DEFAULT 'comum',   -- comum | organizador | administrador
-    tipo_organizador       VARCHAR(20),                             -- professor | entidade | coordenador (só organizador)
+    tipo_organizador       VARCHAR(30),                             -- professor | entidade | coordenador (só organizador)
     nome_entidade          VARCHAR(150),                            -- só organizador de entidade
     solicitou_organizador  BOOLEAN      NOT NULL DEFAULT FALSE,     -- H007
+    status_solicitacao     VARCHAR(20) CHECK (status_solicitacao IN ('pendente', 'aprovada', 'recusada')),  -- H007: NULL = nunca solicitou
     criado_em              TIMESTAMP    NOT NULL DEFAULT NOW()      -- H015
 );
 
@@ -28,6 +29,7 @@ CREATE TABLE evento (
     capacidade_maxima    INTEGER      NOT NULL CHECK (capacidade_maxima > 0),
     total_visualizacoes  INTEGER      NOT NULL DEFAULT 0,           -- H011
     status               VARCHAR(20)  NOT NULL DEFAULT 'pendente',  -- pendente | aprovado | rejeitado | cancelado
+    motivo_rejeicao      TEXT,
     organizador_id       INTEGER      NOT NULL REFERENCES usuario(id),
     criado_em            TIMESTAMP    NOT NULL DEFAULT NOW(),
     CHECK (data_hora_fim > data_hora_inicio)                        -- H010
@@ -41,4 +43,14 @@ CREATE TABLE inscricao (
     status               VARCHAR(20) NOT NULL DEFAULT 'confirmada', -- confirmada | cancelada
     presenca_confirmada  BOOLEAN     NOT NULL DEFAULT FALSE,
     UNIQUE (usuario_id, evento_id)                                  -- H012: sem inscrição duplicada
+);
+
+CREATE TABLE log_moderacao (
+    id                SERIAL PRIMARY KEY,
+    evento_id         INTEGER,                                      -- H004
+    evento_titulo     VARCHAR(150) NOT NULL,                        
+    administrador_id  INTEGER      NOT NULL REFERENCES usuario(id),
+    acao              VARCHAR(20)  NOT NULL,                        -- aprovado | rejeitado | editado | excluido
+    motivo            TEXT,
+    criado_em         TIMESTAMP    NOT NULL DEFAULT NOW()
 );
