@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:setup": "node --env-file=.env database/setup.mjs"
+    "db:setup": "node --env-file=.env.local database/setup.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -17,7 +17,7 @@ A Agenda Acadêmica Digital tem como objetivo centralizar a divulgação e a con
 - Next.js e React
 - TypeScript
 - Tailwind CSS
-- PostgreSQL
+- PostgreSQL 
 
 ## Como executar
 
@@ -52,19 +52,19 @@ O projeto usa PostgreSQL. Cada pessoa roda o banco na própria máquina.
 
 ### 1. Instalar o PostgreSQL 17
 
-Baixe o instalador em https://www.postgresql.org/download/windows/
+Baixe o instalador em https://www.postgresql.org/download/windows/ 
 
 Durante a instalação, manter a porta **5432** e definir a senha.
 
 ### 2. Configurar a conexão
 
-Copie o arquivo `.env.example` para `.env` e troque `SUA_SENHA` pela senha do `postgres`:
+Copie o arquivo `.env.example` para `.env.local` e troque `SUA_SENHA` pela senha do `postgres`:
 
 ```
-DATABASE_URL=postgres://postgres:SUA_SENHA@localhost:5432/aad
+DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:5432/aad
 ```
 
-O `.env` é ignorado pelo Git, então a senha não vai para o repositório. Se a senha tiver caracteres especiais, substitua-os na URL (`@` → `%40`, `#` → `%23`, `/` → `%2F`, `:` → `%3A`).
+O `.env.local` é ignorado pelo Git, então a senha não vai para o repositório. Se a senha tiver caracteres especiais, substitua-os na URL (`@` → `%40`, `#` → `%23`, `/` → `%2F`, `:` → `%3A`).
 
 ### 3. Criar o banco, as tabelas e os dados de teste
 

@@ -3,7 +3,7 @@ import { Pool, type PoolClient, type QueryResultRow } from "pg";
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL não definida. Crie o .env");
+  throw new Error("DATABASE_URL não definida. Crie o .env.local");
 }
 
 declare global {
