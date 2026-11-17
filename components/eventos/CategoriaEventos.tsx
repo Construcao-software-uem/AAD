@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 
 const categorias = [
   "Todos os eventos",
-  "Saúde e medicina",
-  "Literatura e artes",
-  "Música e cultura",
-  "Tecnologia",
+  ...CATEGORIAS_EVENTO,
 ];
 
 export default function CategoriasEventos() {

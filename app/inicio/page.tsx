@@ -1,11 +1,17 @@
 import { Suspense } from "react";
-import { exigirPagina } from "@/lib/sessao";
+import { obterUsuarioLogado } from "@/lib/sessao";
 import BotaoSair from "./botao-sair";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EventoCard from "@/components/eventos/EventoCard";
 import FiltroEventos from "@/components/eventos/FiltroEventos";
 import CategoriaEventos from "@/components/eventos/CategoriaEventos";
+import CarrosselEventos from "@/components/eventos/CarrosselEventos";
+import { listarEventosPublicos } from "@/services/eventos";
+import {
+  formatarPeriodoEvento,
+  formatarHorarioEvento,
+} from "@/lib/formatacao-evento";
 
 export default function InicioPage() {
   return (
@@ -27,13 +33,15 @@ function Carregando() {
 }
 
 async function ConteudoInicio() {
-  const usuario = await exigirPagina();
+  const usuario = await obterUsuarioLogado();
+  const eventos = await listarEventosPublicos();
 
   return (
     <>
       <Header usuario={usuario} />
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white px-6 py-10 text-black">
-        <section className="mx-auto max-w-7xl">
+      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
+        <CarrosselEventos eventos={eventos} />
+        <section className="mx-auto max-w-7xl px-6 py-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <h1 className="text-3xl font-bold">
               Eventos em destaque
@@ -41,24 +49,40 @@ async function ConteudoInicio() {
 
             <FiltroEventos />
           </div>
-            <CategoriaEventos />
+          <CategoriaEventos />
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((numero) => (
-              <EventoCard
-                key={numero}
-                titulo={`Evento ${numero}`}
-                categoria="Tecnologia"
-                data="20/11/2026"
-                horario="19h às 21h"
-                local="Auditório Principal"
-                imagem="/images/exemplo.jpg"
-              />
-            ))}
+            {eventos.length === 0 ? (
+              <p className="col-span-full text-sm text-gray-600">
+                Nenhum evento disponível no momento.
+              </p>
+            ) : (
+              eventos.map((evento) => (
+                <EventoCard
+                  key={evento.id}
+                  titulo={evento.titulo}
+                  categoria={evento.categoria}
+                  periodo={formatarPeriodoEvento(
+                    evento.dataHoraInicio,
+                    evento.dataHoraFim
+                  )}
+                  horario={formatarHorarioEvento(
+                    evento.dataHoraInicio,
+                    evento.dataHoraFim
+                  )}
+                  local={evento.local}
+                  imagem={evento.imagemCapa}
+                />
+              ))
+            )}
           </div>
 
           <div className="mt-8">
-            <BotaoSair />
+            {usuario && (
+              <div className="mt-8">
+                <BotaoSair />
+              </div>
+            )}
           </div>
         </section>
       </main>

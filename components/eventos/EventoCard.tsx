@@ -4,13 +4,13 @@ import Image from "next/image";
 type EventoCardProps = {
     titulo: string;
     categoria: string;
-    data: string;
+    periodo: string;
     horario: string;
     local: string;
     imagem: string;
 };
 
-export default function EventoCard({ titulo, categoria, data, horario, local, imagem }: EventoCardProps) {
+export default function EventoCard({ titulo, categoria, periodo, horario, local, imagem }: EventoCardProps) {
     return (
         <article className="overflow-hidden rounded-xl bg-white text-black shadow-md">
             <div className="relative aspect-video bg-blue-100">
@@ -40,7 +40,7 @@ export default function EventoCard({ titulo, categoria, data, horario, local, im
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <p className="mb-1 text-xs text-gray-500">Data</p>
+                        <p className="mb-1 text-xs text-gray-500">Período</p>
 
                         <p className="flex items-center gap-1 text-sm text-gray-700">
                             <Image
@@ -50,7 +50,7 @@ export default function EventoCard({ titulo, categoria, data, horario, local, im
                                 height={16}
                                 className="shrink-0"
                             />
-                            <span>{data}</span>
+                            <span>{periodo}</span>
                         </p>
                     </div>
 
