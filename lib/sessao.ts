@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getIronSession, type SessionOptions } from "iron-session";
 import { consultar } from "@/lib/db";
-import { connection } from "next/server";
 import type { PerfilUsuario, Usuario } from "@/types/usuario";
 
 // O cookie guarda só o id do usuário (criptografado). Perfil e status são

@@ -1,13 +1,26 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { exigirPagina } from "@/lib/sessao";
+import { obterUsuarioLogado } from "@/lib/sessao";
 import BotaoSair from "./botao-sair";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import EventoCard from "@/components/eventos/EventoCard";
+import FiltroEventos from "@/components/eventos/FiltroEventos";
+import CategoriaEventos from "@/components/eventos/CategoriaEventos";
+import CarrosselEventos from "@/components/eventos/CarrosselEventos";
+import { listarEventosPublicos } from "@/services/eventos";
+import {
+  formatarPeriodoEvento,
+  formatarHorarioEvento,
+} from "@/lib/formatacao-evento";
 
 export default function InicioPage() {
   return (
-    <Suspense fallback={<Carregando />}>
-      <ConteudoInicio />
-    </Suspense>
+    <div className="min-h-screen flex flex-col">
+
+      <Suspense fallback={<Carregando />}>
+        <ConteudoInicio />
+      </Suspense>
+    </div>
   );
 }
 
@@ -20,39 +33,60 @@ function Carregando() {
 }
 
 async function ConteudoInicio() {
-  const usuario = await exigirPagina();
+  const usuario = await obterUsuarioLogado();
+  const eventos = await listarEventosPublicos();
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
-      <div className="w-full max-w-lg rounded-2xl bg-slate-50 p-8 shadow-md space-y-4">
-        <h1 className="text-2xl font-bold">Olá, {usuario.nome}!</h1>
-        <p className="text-sm text-gray-600">Perfil: {usuario.perfil}</p>
-        <p className="text-sm">
-          Página provisória. A listagem de eventos vai substituir esta tela.
-        </p>
+    <>
+      <Header usuario={usuario} />
+      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
+        <CarrosselEventos eventos={eventos} />
+        <section className="mx-auto max-w-7xl px-6 py-10">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-3xl font-bold">
+              Eventos em destaque
+            </h1>
 
-        <div className="flex flex-wrap items-center gap-3">
-          
-          {usuario.perfil === "organizador" && (
-              <Link
-                href="/organizador/eventos/novo"
-                className="inline-block rounded-md bg-[#05479A] px-4 py-2 font-semibold text-white hover:brightness-90"
-              >
-                Criar evento
-              </Link>
+            <FiltroEventos />
+          </div>
+          <CategoriaEventos />
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {eventos.length === 0 ? (
+              <p className="col-span-full text-sm text-gray-600">
+                Nenhum evento disponível no momento.
+              </p>
+            ) : (
+              eventos.map((evento) => (
+                <EventoCard
+                  key={evento.id}
+                  titulo={evento.titulo}
+                  categoria={evento.categoria}
+                  periodo={formatarPeriodoEvento(
+                    evento.dataHoraInicio,
+                    evento.dataHoraFim
+                  )}
+                  horario={formatarHorarioEvento(
+                    evento.dataHoraInicio,
+                    evento.dataHoraFim
+                  )}
+                  local={evento.local}
+                  imagem={evento.imagemCapa}
+                />
+              ))
             )}
-          
-          {usuario.perfil === "administrador" && (
-            <Link
-              href="/admin/organizadores"
-              className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
-            >
-              Aprovar organizadores
-            </Link>
-          )}
-          <BotaoSair />
-        </div>
-      </div>
-    </main>
+          </div>
+
+          <div className="mt-8">
+            {usuario && (
+              <div className="mt-8">
+                <BotaoSair />
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

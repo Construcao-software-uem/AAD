@@ -11,6 +11,7 @@ import {
   somarMeses,
 } from "@/lib/limites-evento";
 import type { ErroCampo } from "@/types/usuario";
+import type { EventoPublico } from "@/types/evento";
 
 const CAMPOS_TEXTO = [
   { campo: "titulo", rotulo: "Nome", limite: 150 },
@@ -80,7 +81,7 @@ export async function criarEvento(
   }
 
   if (typeof capacidadeMaxima !== "number" || !Number.isInteger(capacidadeMaxima) ||
-      capacidadeMaxima < 1 || capacidadeMaxima > 2_147_483_647) {
+    capacidadeMaxima < 1 || capacidadeMaxima > 2_147_483_647) {
     campos.push({ campo: "capacidadeMaxima", mensagem: "Informe um número inteiro de vagas entre 1 e 2.147.483.647." });
   }
 
@@ -134,3 +135,35 @@ export async function criarEvento(
     }
   }
 }
+
+export async function listarEventosPublicos(): Promise<EventoPublico[]> {
+    const { rows } = await pool.query<EventoPublico>(
+      `SELECT
+       e.id,
+       e.titulo,
+       e.descricao,
+       to_char(
+         e.data_hora_inicio,
+         'YYYY-MM-DD"T"HH24:MI:SS'
+       ) AS "dataHoraInicio",
+       to_char(
+         e.data_hora_fim,
+         'YYYY-MM-DD"T"HH24:MI:SS'
+       ) AS "dataHoraFim",
+       e.local,
+       e.categoria,
+       e.imagem_capa AS "imagemCapa",
+       COALESCE(
+         NULLIF(btrim(u.nome_entidade), ''),
+         u.nome
+       ) AS "nomeOrganizador"
+     FROM evento e
+     JOIN usuario u ON u.id = e.organizador_id
+     WHERE e.status = $1
+     ORDER BY e.criado_em DESC, e.id DESC`,
+      ["aprovado"]
+    );
+
+    return rows;
+  }
+

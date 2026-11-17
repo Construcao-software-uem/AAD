@@ -1,0 +1,99 @@
+import BotaoFavorito from "@/components/eventos/BotaoFavorito";
+import Image from "next/image";
+
+type EventoCardProps = {
+    titulo: string;
+    categoria: string;
+    periodo: string;
+    horario: string;
+    local: string;
+    imagem: string;
+};
+
+export default function EventoCard({ titulo, categoria, periodo, horario, local, imagem }: EventoCardProps) {
+    return (
+        <article className="overflow-hidden rounded-xl bg-white text-black shadow-md">
+            <div className="relative aspect-video bg-blue-100">
+                <Image
+                    src={imagem}
+                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
+                />
+
+                <div className="absolute right-3 top-3 z-10">
+                    <BotaoFavorito />
+                </div>
+            </div>
+
+            <div className="space-y-2 p-3">
+                <div className="flex items-start justify-between gap-2">
+                    <h3 className="min-w-0 flex-1 text-base font-semibold">
+                        {titulo}
+                    </h3>
+
+                    <span className="max-w-[45%] rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-[#05479A]">
+                        {categoria}
+                    </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                    <div>
+                        <p className="mb-1 text-xs text-gray-500">Período</p>
+
+                        <p className="flex items-center gap-1 text-sm text-gray-700">
+                            <Image
+                                src="/icons/calendar.svg"
+                                alt=""
+                                width={16}
+                                height={16}
+                                className="shrink-0"
+                            />
+                            <span>{periodo}</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <p className="mb-1 text-xs text-gray-500">Horário</p>
+
+                        <p className="flex items-center gap-1 text-sm text-gray-700">
+                            <Image
+                                src="/icons/clock.svg"
+                                alt=""
+                                width={16}
+                                height={16}
+                                className="shrink-0"
+                            />
+                            <span>{horario}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex items-end justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                        <p className="mb-1 text-xs text-gray-500">Local</p>
+
+                        <p className="flex items-start gap-1 text-sm text-gray-700">
+                            <Image
+                                src="/icons/map-pin.svg"
+                                alt=""
+                                width={16}
+                                height={16}
+                                className="mt-0.5 shrink-0"
+                            />
+                            <span className="min-w-0 break-words">{local}</span>
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="shrink-0 rounded-md bg-[#05479A] px-11 py-1 text-s font-semibold text-white transition hover:brightness-90"
+                    >
+                        Inscrever-se
+                    </button>
+                </div>
+            </div>
+        </article>
+    );
+}
