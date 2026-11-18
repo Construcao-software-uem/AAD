@@ -1,6 +1,6 @@
-import bcrypt from "bcryptjs";
-import { consultar } from "@/lib/db";
-import type { DadosCadastro, Usuario, ErroCampo, TipoOrganizacaoFormulario } from "@/types/usuario";
+import { consultar, violouUnicidade } from "@/lib/db";
+import { gerarHashSenha, senhaConfere } from "@/lib/senha";
+import { lerSenha, limpar, removerNulos, validarConfirmacaoSenha, validarEmail, validarNome, validarSenha,} from "@/services/validacao-usuario";
 
 const CURSOS: Record<string, string> = {
   "ciencia-computacao": "Ciência da Computação",
@@ -44,38 +44,20 @@ export class ErroValidacao extends Error {
   }
 }
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const LIMITE_NOME = 100;
-const LIMITE_EMAIL = 255;
 const LIMITE_CURSO = 100;
-const SENHA_MINIMA = 8;
-const SENHA_MAXIMA = 72;
-
-const limpar = (valor: unknown): string =>
-  typeof valor === "string" ? valor.trim() : "";
 
 export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
   const nome = limpar(dados.nome);
   const email = limpar(dados.email).toLowerCase();
   const curso = limpar(dados.curso);
   const outroCurso = limpar(dados.outroCurso);
-  const senha = typeof dados.senha === "string" ? dados.senha : "";
-  const senhaConfirmada =
-    typeof dados.senhaConfirmada === "string" ? dados.senhaConfirmada : "";
-  const solicitaOrganizador = dados.perfil === "organizador";
+  const senha = lerSenha(dados.senha);
+  const senhaConfirmada = lerSenha(dados.senhaConfirmada);const solicitaOrganizador = dados.perfil === "organizador";
   const nomeEntidade = limpar(dados.nomeEntidade);
   const tipo = limpar(dados.tipo);
   const erros: ErroCampo[] = [];
 
-  if (!nome) erros.push({ campo: "nome", mensagem: "Informe o nome." });
-  else if (nome.length > LIMITE_NOME)
-    erros.push({ campo: "nome", mensagem: `O nome deve ter no máximo ${LIMITE_NOME} caracteres.` });
-
-  if (!email) erros.push({ campo: "email", mensagem: "Informe o e-mail." });
-  else if (!EMAIL_REGEX.test(email))
-    erros.push({ campo: "email", mensagem: "E-mail inválido." });
-  else if (email.length > LIMITE_EMAIL)
-    erros.push({ campo: "email", mensagem: `O e-mail deve ter no máximo ${LIMITE_EMAIL} caracteres.` });
+  erros.push(...removerNulos([validarNome(nome), validarEmail(email)]));
 
   if (!curso) erros.push({ campo: "curso", mensagem: "Selecione o curso." });
   else if (curso.length > LIMITE_CURSO)
@@ -88,17 +70,13 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
       erros.push({ campo: "outroCurso", mensagem: `O curso deve ter no máximo ${LIMITE_CURSO} caracteres.` });
   }
 
-  if (!senha) erros.push({ campo: "senha", mensagem: "Informe a senha." });
-  else if (senha.length < SENHA_MINIMA)
-    erros.push({ campo: "senha", mensagem: `A senha deve ter no mínimo ${SENHA_MINIMA} caracteres.` });
-  else if (senha.length > SENHA_MAXIMA)
-    erros.push({ campo: "senha", mensagem: `A senha deve ter no máximo ${SENHA_MAXIMA} caracteres.` });
-
-  if (!senhaConfirmada)
-    erros.push({ campo: "senhaConfirmada", mensagem: "Confirme a senha." });
-  else if (senha && senha !== senhaConfirmada)
-    erros.push({ campo: "senhaConfirmada", mensagem: "As senhas não conferem." });
-  if (solicitaOrganizador) {
+  erros.push(
+  ...removerNulos([
+    validarSenha(senha),
+    validarConfirmacaoSenha(senha, senhaConfirmada),
+  ])
+);
+if (solicitaOrganizador) {
     if (!nomeEntidade)
       erros.push({ campo: "nomeEntidade", mensagem: "Informe o nome da entidade." });
     else if (nomeEntidade.length > LIMITE_ENTIDADE)
@@ -120,7 +98,7 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
     cursoFinal = texto;
   }
 
-  const senhaHash = await bcrypt.hash(senha, 10);
+  const senhaHash = await gerarHashSenha(senha);
 
   try {
     const resultado = await consultar<Usuario>(
@@ -141,17 +119,12 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
     );
     return resultado.rows[0];
   } catch (erro) {
-    if (
-      typeof erro === "object" &&
-      erro !== null &&
-      (erro as { code?: string }).code === "23505"
-    ) {
+    if (violouUnicidade(erro)) {
       throw new EmailJaCadastradoError();
     }
     throw erro;
   }
 }
-
 export async function autenticar(
   email: string,
   senha: string
@@ -168,7 +141,7 @@ export async function autenticar(
   const registro = resultado.rows[0];
   if (!registro) return null;
 
-  const senhaCorreta = await bcrypt.compare(senha, registro.senha_hash);
+  const senhaCorreta = await senhaConfere(senha, registro.senha_hash);
   if (!senhaCorreta) return null;
 
   if (registro.status !== "ativo") throw new ContaDesativadaError();

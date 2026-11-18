@@ -12,3 +12,6 @@ INSERT INTO evento (titulo, descricao, data_hora_inicio, data_hora_fim, local, c
     ('Workshop de Git',                 'Introdução ao Git e GitHub.', '2026-11-20 14:00', '2026-11-20 17:00', 'Laboratório 3', 'Workshop',         '/images/eventos-academicos.svg',  30, 'pendente', 2);
 
 INSERT INTO inscricao (usuario_id, evento_id) VALUES (3, 1);
+INSERT INTO interesse (nome) VALUES
+    ('Tecnologia'), ('Intercâmbio'),('Biologia'),('Artes'),('Competição'),('Cultural'),('Esporte');
+INSERT INTO usuario_interesse (usuario_id, interesse_id) VALUES (3, 1), (3, 2);

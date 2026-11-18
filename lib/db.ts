@@ -23,3 +23,12 @@ export function consultar<T extends QueryResultRow = QueryResultRow>(
 ) {
   return pool.query<T>(texto, parametros);
 }
+const CODIGO_VIOLACAO_UNICIDADE = "23505";
+
+export function violouUnicidade(erro: unknown): boolean {
+  return (
+    typeof erro === "object" &&
+    erro !== null &&
+    (erro as { code?: string }).code === CODIGO_VIOLACAO_UNICIDADE
+  );
+}

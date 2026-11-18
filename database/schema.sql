@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS inscricao, evento, usuario CASCADE;
+DROP TABLE IF EXISTS usuario_interesse, interesse, inscricao, evento, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
@@ -42,4 +42,13 @@ CREATE TABLE inscricao (
     status               VARCHAR(20) NOT NULL DEFAULT 'confirmada', -- confirmada | cancelada
     presenca_confirmada  BOOLEAN     NOT NULL DEFAULT FALSE,
     UNIQUE (usuario_id, evento_id)                                  -- H012: sem inscrição duplicada
+);
+CREATE TABLE interesse (
+    id                   SERIAL PRIMARY KEY,
+    nome                 VARCHAR(50) NOT NULL UNIQUE
+);
+CREATE TABLE usuario_interesse (
+    usuario_id           INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    interesse_id         INTEGER NOT NULL REFERENCES interesse(id) ON DELETE CASCADE,
+    PRIMARY KEY (usuario_id, interesse_id)
 );
