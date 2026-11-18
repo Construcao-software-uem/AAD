@@ -142,3 +142,19 @@ export async function rejeitarEvento(
     registrarDecisao(client, eventoId, administradorId, "rejeitado", motivoLimpo)
   );
 }
+
+export type MetricasPlataforma = {
+  eventosAtivos: number;
+  totalUsuarios: number;
+  eventosPendentes: number;
+};
+
+export async function obterMetricasPlataforma(): Promise<MetricasPlataforma> {
+  const { rows } = await consultar<MetricasPlataforma>(
+    `SELECT
+       (SELECT COUNT(*) FROM evento  WHERE status = 'aprovado')::int  AS "eventosAtivos",
+       (SELECT COUNT(*) FROM usuario WHERE status = 'ativo')::int     AS "totalUsuarios",
+       (SELECT COUNT(*) FROM evento  WHERE status = 'pendente')::int  AS "eventosPendentes"`
+  );
+  return rows[0];
+}
