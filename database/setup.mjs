@@ -8,7 +8,6 @@ const nomeBanco = url.pathname.slice(1);
 
 // 1. Cria o banco, se ainda não existir (conectando no banco padrão "postgres")
 const urlPadrao = new URL(url);
-urlPadrao.pathname = "/postgres";
 const admin = new pg.Client({ connectionString: urlPadrao.toString() });
 await admin.connect();
 const existe = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [nomeBanco]);

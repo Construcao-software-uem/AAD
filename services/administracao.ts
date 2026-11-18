@@ -1,0 +1,144 @@
+import type { PoolClient } from "pg";
+import { consultar, transacao } from "@/lib/db";
+import { ErroValidacao } from "@/services/autenticacao";
+import type { EventoComOrganizador } from "@/types/evento";
+
+const LIMITE_MOTIVO = 500;
+
+export class EventoNaoEncontradoError extends Error {
+  constructor() {
+    super("Evento não encontrado.");
+    this.name = "EventoNaoEncontradoError";
+  }
+}
+export class EventoNaoPendenteError extends Error {
+  constructor() {
+    super("Este evento já foi moderado.");
+    this.name = "EventoNaoPendenteError";
+  }
+}
+
+// Converte snake_case do banco para camelCase dos tipos.
+const SELECT_EVENTO = `
+  SELECT e.id, e.titulo, e.descricao,
+         e.data_hora_inicio   AS "dataHoraInicio",
+         e.data_hora_fim      AS "dataHoraFim",
+         e.local, e.categoria,
+         e.imagem_capa        AS "imagemCapa",
+         e.capacidade_maxima  AS "capacidadeMaxima",
+         e.status,
+         e.motivo_rejeicao    AS "motivoRejeicao",
+         e.organizador_id     AS "organizadorId",
+         u.nome               AS "organizadorNome",
+         u.email              AS "organizadorEmail"
+    FROM evento e
+    JOIN usuario u ON u.id = e.organizador_id`;
+
+export async function listarEventosPendentes(): Promise<EventoComOrganizador[]> {
+  const { rows } = await consultar<EventoComOrganizador>(
+    `${SELECT_EVENTO}
+      WHERE e.status = 'pendente'
+      ORDER BY e.criado_em ASC`
+  );
+  return rows;
+}
+
+export async function buscarEventoPorId(
+  eventoId: number
+): Promise<EventoComOrganizador | null> {
+  const { rows } = await consultar<EventoComOrganizador>(
+    `${SELECT_EVENTO} WHERE e.id = $1`,
+    [eventoId]
+  );
+  return rows[0] ?? null;
+}
+
+type DadosNotificacao = {
+  eventoId: number;
+  titulo: string;
+  organizadorId: number;
+};
+
+// TODO(H017): criar a notificação para o organizador.
+// Recebe o client da transação, para a notificação entrar junto com a decisão.
+async function notificarOrganizador(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _client: PoolClient,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _evento: DadosNotificacao,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _decisao: "aprovado" | "rejeitado",
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _motivo: string | null
+): Promise<void> {}
+
+// Parte comum de aprovar e rejeitar. Deve rodar dentro de uma transação.
+async function registrarDecisao(
+  client: PoolClient,
+  eventoId: number,
+  administradorId: number,
+  decisao: "aprovado" | "rejeitado",
+  motivo: string | null
+): Promise<void> {
+  // O "AND status = 'pendente'" impede decidir duas vezes o mesmo evento
+  // (por exemplo, dois admins clicando ao mesmo tempo).
+  const atualizado = await client.query<{
+    id: number;
+    titulo: string;
+    organizadorId: number;
+  }>(
+    `UPDATE evento
+        SET status = $2, motivo_rejeicao = $3
+      WHERE id = $1 AND status = 'pendente'
+      RETURNING id, titulo, organizador_id AS "organizadorId"`,
+    [eventoId, decisao, motivo]
+  );
+
+  const evento = atualizado.rows[0];
+  if (!evento) {
+    const existe = await client.query("SELECT 1 FROM evento WHERE id = $1", [eventoId]);
+    if (existe.rowCount === 0) throw new EventoNaoEncontradoError();
+    throw new EventoNaoPendenteError();
+  }
+
+  await client.query(
+    `INSERT INTO log_moderacao (evento_id, evento_titulo, administrador_id, acao, motivo)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [evento.id, evento.titulo, administradorId, decisao, motivo]
+  );
+
+  await notificarOrganizador(
+    client,
+    { eventoId: evento.id, titulo: evento.titulo, organizadorId: evento.organizadorId },
+    decisao,
+    motivo
+  );
+}
+
+export async function aprovarEvento(
+  eventoId: number,
+  administradorId: number
+): Promise<void> {
+  await transacao((client) =>
+    registrarDecisao(client, eventoId, administradorId, "aprovado", null)
+  );
+}
+
+export async function rejeitarEvento(
+  eventoId: number,
+  administradorId: number,
+  motivo: unknown
+): Promise<void> {
+  const motivoLimpo = typeof motivo === "string" ? motivo.trim() : "";
+
+  if (!motivoLimpo)
+    throw new ErroValidacao([{ campo: "motivo", mensagem: "Informe o motivo da rejeição." }]);
+  if (motivoLimpo.length > LIMITE_MOTIVO)
+    throw new ErroValidacao([
+      { campo: "motivo", mensagem: `O motivo deve ter no máximo ${LIMITE_MOTIVO} caracteres.` },
+    ]);
+
+  await transacao((client) =>
+    registrarDecisao(client, eventoId, administradorId, "rejeitado", motivoLimpo)
+  );
+}

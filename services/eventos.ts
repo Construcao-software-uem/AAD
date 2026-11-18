@@ -1,4 +1,5 @@
-import { pool } from "@/lib/db";
+import { consultar, pool } from "@/lib/db";
+import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
 import {
@@ -136,6 +137,21 @@ export async function criarEvento(
   }
 }
 
+
+export async function listarEventosDoOrganizador(
+  organizadorId: number
+): Promise<EventoDoOrganizador[]> {
+  const { rows } = await consultar<EventoDoOrganizador>(
+    `SELECT id, titulo, local, categoria, status,
+            data_hora_inicio AS "dataHoraInicio",
+            motivo_rejeicao  AS "motivoRejeicao"
+       FROM evento
+      WHERE organizador_id = $1
+      ORDER BY criado_em DESC`,
+    [organizadorId]
+  );
+  return rows;
+}
 export async function listarEventosPublicos(): Promise<EventoPublico[]> {
     const { rows } = await pool.query<EventoPublico>(
       `SELECT
@@ -166,4 +182,3 @@ export async function listarEventosPublicos(): Promise<EventoPublico[]> {
 
     return rows;
   }
-
