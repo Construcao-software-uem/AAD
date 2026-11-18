@@ -1,4 +1,4 @@
-import { Pool, type QueryResultRow } from "pg";
+import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -22,6 +22,23 @@ export function consultar<T extends QueryResultRow = QueryResultRow>(
   parametros?: unknown[]
 ) {
   return pool.query<T>(texto, parametros);
+}
+
+export async function transacao<T>(
+  callback: (client: PoolClient) => Promise<T>
+): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const resultado = await callback(client);
+    await client.query("COMMIT");
+    return resultado;
+  } catch (erro) {
+    await client.query("ROLLBACK");
+    throw erro;
+  } finally {
+    client.release();
+  }
 }
 const CODIGO_VIOLACAO_UNICIDADE = "23505";
 
