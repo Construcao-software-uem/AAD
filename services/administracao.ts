@@ -202,3 +202,35 @@ export async function listarCategoriasDeEventos(): Promise<string[]> {
   );
   return rows.map((r) => r.categoria);
 }
+
+export type RegistroModeracao = {
+  id: number;
+  eventoId: number | null;
+  eventoTitulo: string;
+  administradorNome: string;
+  acao: "aprovado" | "rejeitado" | "editado" | "excluido";
+  motivo: string | null;
+  criadoEm: Date;
+};
+
+// Histórico mais recente primeiro. Usa o título gravado no log, então
+// continua legível mesmo se o evento for excluído depois.
+export async function listarHistoricoModeracao(
+  limite = 20
+): Promise<RegistroModeracao[]> {
+  const { rows } = await consultar<RegistroModeracao>(
+    `SELECT l.id,
+            l.evento_id      AS "eventoId",
+            l.evento_titulo  AS "eventoTitulo",
+            u.nome           AS "administradorNome",
+            l.acao,
+            l.motivo,
+            l.criado_em      AS "criadoEm"
+       FROM log_moderacao l
+       JOIN usuario u ON u.id = l.administrador_id
+      ORDER BY l.criado_em DESC, l.id DESC
+      LIMIT $1`,
+    [limite]
+  );
+  return rows;
+}

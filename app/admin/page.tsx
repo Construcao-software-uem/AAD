@@ -27,6 +27,9 @@ async function ConteudoPainel() {
     { rotulo: "Eventos pendentes", valor: m.eventosPendentes, href: "/admin/eventos" },
   ];
 
+  const classeBotao =
+    "inline-block rounded-md bg-[#05479A] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-90";
+
   return (
     <main className="min-h-screen bg-linear-to-b from-blue-200 to-white text-black p-6">
       <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -59,12 +62,15 @@ async function ConteudoPainel() {
             );
           })}
         </ul>
-        <Link
-            href="/admin/todos-os-eventos"
-            className="inline-block rounded-md bg-[#05479A] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-90"
->
+
+        <div className="flex flex-wrap gap-3">
+          <Link href="/admin/todos-os-eventos" className={classeBotao}>
             Ver todos os eventos
-        </Link>
+          </Link>
+          <Link href="/admin/historico" className={classeBotao}>
+            Histórico de moderação
+          </Link>
+        </div>
       </div>
     </main>
   );
