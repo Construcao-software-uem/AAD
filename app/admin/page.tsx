@@ -59,6 +59,12 @@ async function ConteudoPainel() {
             );
           })}
         </ul>
+        <Link
+            href="/admin/todos-os-eventos"
+            className="inline-block rounded-md bg-[#05479A] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-90"
+>
+            Ver todos os eventos
+        </Link>
       </div>
     </main>
   );

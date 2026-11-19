@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
 import { ErroValidacao } from "@/services/autenticacao";
-import type { EventoComOrganizador } from "@/types/evento";
+import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
 
 const LIMITE_MOTIVO = 500;
 
@@ -157,4 +157,48 @@ export async function obterMetricasPlataforma(): Promise<MetricasPlataforma> {
        (SELECT COUNT(*) FROM evento  WHERE status = 'pendente')::int  AS "eventosPendentes"`
   );
   return rows[0];
+}
+
+const STATUS_VALIDOS: StatusEvento[] = ["pendente", "aprovado", "rejeitado", "cancelado"];
+
+export type FiltrosEventosAdmin = {
+  status?: string;
+  categoria?: string;
+  busca?: string;
+};
+
+// Lista eventos de qualquer status. Cada filtro só entra na query se vier preenchido.
+export async function listarTodosEventos(
+  filtros: FiltrosEventosAdmin = {}
+): Promise<EventoComOrganizador[]> {
+  const condicoes: string[] = [];
+  const params: unknown[] = [];
+
+  if (filtros.status && STATUS_VALIDOS.includes(filtros.status as StatusEvento)) {
+    params.push(filtros.status);
+    condicoes.push(`e.status = $${params.length}`);
+  }
+  if (filtros.categoria) {
+    params.push(filtros.categoria);
+    condicoes.push(`e.categoria = $${params.length}`);
+  }
+  if (filtros.busca) {
+    // Escapa % _ \ para a busca ser literal.
+    params.push(`%${filtros.busca.replace(/[\\%_]/g, "\\$&")}%`);
+    condicoes.push(`e.titulo ILIKE $${params.length}`);
+  }
+
+  const where = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
+  const { rows } = await consultar<EventoComOrganizador>(
+    `${SELECT_EVENTO} ${where} ORDER BY e.criado_em DESC`,
+    params
+  );
+  return rows;
+}
+
+export async function listarCategoriasDeEventos(): Promise<string[]> {
+  const { rows } = await consultar<{ categoria: string }>(
+    `SELECT DISTINCT categoria FROM evento ORDER BY categoria`
+  );
+  return rows.map((r) => r.categoria);
 }
