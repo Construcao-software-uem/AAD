@@ -49,3 +49,19 @@ export function violouUnicidade(erro: unknown): boolean {
     (erro as { code?: string }).code === CODIGO_VIOLACAO_UNICIDADE
   );
 }
+export async function emTransacao<T>(
+  operacao: (cliente: PoolClient) => Promise<T>
+): Promise<T> {
+  const cliente = await pool.connect();
+  try {
+    await cliente.query("BEGIN");
+    const resultado = await operacao(cliente);
+    await cliente.query("COMMIT");
+    return resultado;
+  } catch (erro) {
+    await cliente.query("ROLLBACK");
+    throw erro;
+  } finally {
+    cliente.release();
+  }
+}

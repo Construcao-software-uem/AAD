@@ -1,10 +1,12 @@
 import type { ErroCampo } from "@/types/usuario";
+import { LIMITE_NOME_CURSO } from "@/lib/cursos";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMITE_NOME = 100;
 const LIMITE_EMAIL = 255;
 const SENHA_MINIMA = 8;
 const SENHA_MAXIMA = 72;
+const MAXIMO_CURSOS = 10;
 
 export const limpar = (valor: unknown): string =>
   typeof valor === "string" ? valor.trim() : "";
@@ -88,4 +90,31 @@ export function validarSenhaDiferenteDaAtual(
         mensagem: "A nova senha deve ser diferente da atual.",
       }
     : null;
+}
+export function lerCursos(valor: unknown): string[] {
+  if (!Array.isArray(valor)) return [];
+  const nomes = valor.map(limpar).filter(Boolean);
+  return [...new Set(nomes)];
+}
+
+type OpcoesCursos = { multiplo: boolean; obrigatorio?: boolean };
+
+export function validarCursos(
+  cursos: string[],
+  { multiplo, obrigatorio = true }: OpcoesCursos
+): ErroCampo | null {
+  const erro = (mensagem: string): ErroCampo => ({ campo: "cursos", mensagem });
+
+  if (cursos.length === 0) {
+    if (!obrigatorio) return null;
+    return erro(multiplo ? "Selecione ao menos um curso." : "Selecione o curso.");
+  }
+  if (!multiplo && cursos.length > 1) return erro("Selecione apenas um curso.");
+  if (cursos.length > MAXIMO_CURSOS) {
+    return erro(`Selecione no máximo ${MAXIMO_CURSOS} cursos.`);
+  }
+  if (cursos.some((curso) => curso.length > LIMITE_NOME_CURSO)) {
+    return erro(`Cada curso deve ter no máximo ${LIMITE_NOME_CURSO} caracteres.`);
+  }
+  return null;
 }

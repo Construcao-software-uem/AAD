@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import SeletorCursos from "@/components/SeletorCursos";
 export default function CadastroPage() {
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [mostrarSenhaConfirmada, setMostrarSenhaConfirmada] = useState(false);
@@ -8,7 +9,7 @@ export default function CadastroPage() {
     const [senha, setSenha] = useState("");
     const [senhaConfirmada, setSenhaConfirmada] = useState("");
     const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
-    const [curso, setCurso] = useState("");
+    const [cursos, setCursos] = useState<string[]>([]);
     const [sucesso, setSucesso] = useState("");
     const [enviando, setEnviando] = useState(false);
     function limparErro(campo: string) {
@@ -19,6 +20,12 @@ export default function CadastroPage() {
     function bordaCampo(campo: string) {
         return erro.campo === campo ? "border-red-600" : "border-gray-300";
     }
+    function escolherPerfil(novoPerfil: string) {
+        setPerfil(novoPerfil);
+        if (novoPerfil !== "organizador") {
+            setCursos((atuais) => atuais.slice(0, 1));
+        }
+    }
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();        
         setSucesso("");
@@ -26,7 +33,6 @@ export default function CadastroPage() {
         const formData = new FormData(form);
         const nome = String(formData.get("nome") ?? "").trim();
         const email = String(formData.get("email") ?? "").trim();
-        const outroCurso = String(formData.get("outroCurso") ?? "").trim();
         const nomeEntidade = String(formData.get("nomeEntidade") ?? "").trim();
         const tipo = String(formData.get("tipo") ?? "");
         function mostrarErro(campo: string, titulo: string, mensagem: string) {
@@ -41,10 +47,6 @@ export default function CadastroPage() {
             mostrarErro("email", "E-mail inválido", "Informe um e-mail válido.");
             return;
         }
-        if (curso === "outro" && !outroCurso) {
-            mostrarErro("outroCurso", "Curso inválido", "Informe o nome do seu curso.");
-            return;
-        }
         if (perfil === "organizador" && !nomeEntidade) {
             mostrarErro("nomeEntidade", "Entidade inválida", "Informe o nome da entidade.");
             return;
@@ -57,8 +59,14 @@ export default function CadastroPage() {
             mostrarErro("senhaConfirmada", "As senhas não coincidem", "Verifique se as senhas digitadas são iguais e tente novamente.");
             return;
         }
-        if (!curso) {
-            mostrarErro("curso", "Curso obrigatório", "Selecione seu curso universitário.");
+        if (cursos.length === 0) {
+            mostrarErro(
+                "cursos",
+                "Curso obrigatório",
+                perfil === "organizador"
+                    ? "Selecione ao menos um curso."
+                    : "Selecione seu curso universitário."
+            );
             return;
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -89,8 +97,7 @@ export default function CadastroPage() {
                     perfil,
                     nome,
                     email,
-                    curso,
-                    outroCurso,
+                    cursos,
                     senha,
                     senhaConfirmada,
                     nomeEntidade,
@@ -120,7 +127,7 @@ export default function CadastroPage() {
             form.reset();
             setSenha("");
             setSenhaConfirmada("");
-            setCurso("");
+            setCursos([]);
             setPerfil("participante");
         } catch {
             mostrarErro(
@@ -241,7 +248,7 @@ export default function CadastroPage() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <button
                                         type="button"
-                                        onClick={() => setPerfil("participante")}
+                                        onClick={() => escolherPerfil("participante")}
                                         className={`border rounded-md p-3 cursor-pointer ${perfil === "participante"
                                             ? "border-[#05479A] bg-blue-100"
                                             : "border-gray-300 bg-white"
@@ -263,7 +270,7 @@ export default function CadastroPage() {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => setPerfil("organizador")}
+                                        onClick={() => escolherPerfil("organizador")}
                                         className={`border rounded-md p-3 cursor-pointer ${perfil === "organizador"
                                             ? "border-[#05479A] bg-blue-100"
                                             : "border-gray-300 bg-white"
@@ -338,61 +345,19 @@ export default function CadastroPage() {
                                 </div>
                             </div>
                             <div>
-                                <label htmlFor="curso" className="block mb-2">
-                                    Curso universitário <span className="text-red-600">*</span>
-                                </label>
-                                <div className="relative">
-                                    <Image
-                                        src="/icons/graduation-cap.svg"
-                                        alt=""
-                                        width={20}
-                                        height={20}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                                    />
-                                    <select
-                                        id="curso"
-                                        name="curso"
-                                        required
-                                        value={curso}
-                                        onChange={(e) => { setCurso(e.target.value); limparErro("curso"); }}
-                                        className={`w-full border rounded-md p-3 bg-white pl-10 shadow-sm ${bordaCampo("curso")} ${curso === "" ? "text-gray-400" : "text-black"}`}
-                                    aria-invalid={erro.campo === "curso"}
-                                    >
-                                        <option value="" disabled>Selecione seu curso</option>
-                                        <option value="ciencia-computacao">Ciência da Computação</option>
-                                        <option value="engenharia-software">Engenharia de Software</option>
-                                        <option value="administracao">Administração</option>
-                                        <option value="direito">Direito</option>
-                                        <option value="medicina">Medicina</option>
-                                        <option value="outro">Outro</option>
-                                    </select>
-                                </div>
-                                {curso === "outro" && (
-                                    <div className="mt-3">
-                                        <label htmlFor="outroCurso" className="block mb-2">
-                                            Informe seu curso <span className="text-red-600">*</span>
-                                        </label>
-                                        <div className="relative">
-                                            <Image
-                                                src="/icons/graduation-cap.svg"
-                                                alt=""
-                                                width={20}
-                                                height={20}
-                                                className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                                            />
-                                            <input
-                                                id="outroCurso"
-                                                name="outroCurso"
-                                                placeholder="Digite o nome do seu curso"
-                                                type="text"
-                                                required
-                                                className={`w-full border ${bordaCampo("outroCurso")} rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400`}
-                                            aria-invalid={erro.campo === "outroCurso"}
-                                            onChange={() => limparErro("outroCurso")}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
+                                <p className="mb-2">
+                                    {perfil === "organizador" ? "Cursos universitários" : "Curso universitário"}{" "}
+                                    <span className="text-red-600">*</span>
+                                </p>
+                                <SeletorCursos
+                                    cursos={cursos}
+                                    multiplo={perfil === "organizador"}
+                                    invalido={erro.campo === "cursos"}
+                                    onChange={(novosCursos) => {
+                                        setCursos(novosCursos);
+                                        limparErro("cursos");
+                                    }}
+                                />
                             </div>
                             {perfil === "organizador" && (
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

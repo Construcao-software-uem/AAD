@@ -3,14 +3,12 @@
 import { useState } from "react";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 
-const categorias = [
-  "Todos os eventos",
-  ...CATEGORIAS_EVENTO,
-];
+const TODAS_AS_CATEGORIAS = "Todos os eventos";
+const categorias = [TODAS_AS_CATEGORIAS, ...CATEGORIAS_EVENTO];
 
-export default function CategoriasEventos() {
+export default function CategoriaEventos() {
   const [categoriaSelecionada, setCategoriaSelecionada] =
-    useState("Todos os eventos");
+    useState(TODAS_AS_CATEGORIAS);
 
   return (
     <div

@@ -1,11 +1,8 @@
-export async function lerCorpoObjeto(
+export async function lerFormulario(
   request: Request
-): Promise<Record<string, unknown> | null> {
+): Promise<FormData | null> {
   try {
-    const corpo = await request.json();
-    const ehObjeto =
-      typeof corpo === "object" && corpo !== null && !Array.isArray(corpo);
-    return ehObjeto ? corpo : null;
+    return await request.formData();
   } catch {
     return null;
   }

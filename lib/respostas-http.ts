@@ -1,14 +1,10 @@
 import { EmailJaCadastradoError, ErroValidacao,} from "@/services/autenticacao";
 import { UsuarioNaoEncontradoError } from "@/services/perfil";
 
-export function corpoInvalido(): Response {
-  return Response.json(
-    {
-      titulo: "Dados inválidos",
-      mensagem: "O corpo da requisição deve ser um objeto JSON.",
-    },
-    { status: 400 }
-  );
+export function corpoInvalido(
+  mensagem = "O corpo da requisição deve ser um objeto JSON."
+): Response {
+  return Response.json({ titulo: "Dados inválidos", mensagem }, { status: 400 });
 }
 
 export function responderErro(erro: unknown, contexto: string): Response {
