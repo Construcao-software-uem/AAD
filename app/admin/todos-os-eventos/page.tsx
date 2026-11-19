@@ -146,6 +146,13 @@ async function Conteudo({ searchParams }: { searchParams: SearchParams }) {
                     <span className="font-medium">Local:</span> {e.local}
                   </p>
                 </div>
+
+                <Link
+                  href={`/admin/eventos/${e.id}`}
+                  className="mt-3 inline-block text-sm font-medium text-[#05479A] hover:underline"
+                >
+                  Ver detalhes e gerenciar
+                </Link>
               </li>
             ))}
           </ul>

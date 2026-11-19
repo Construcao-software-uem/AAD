@@ -67,7 +67,7 @@ async function notificarOrganizador(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _evento: DadosNotificacao,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _decisao: "aprovado" | "rejeitado",
+  _decisao: "aprovado" | "rejeitado" | "excluido",
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _motivo: string | null
 ): Promise<void> {}
@@ -233,4 +233,50 @@ export async function listarHistoricoModeracao(
     [limite]
   );
   return rows;
+}
+
+// Intervenção do administrador: exclui o evento (qualquer status), exige
+// justificativa, registra no log e notifica o organizador, tudo na mesma transação.
+export async function excluirEvento(
+  eventoId: number,
+  administradorId: number,
+  motivo: unknown
+): Promise<void> {
+  const motivoLimpo = typeof motivo === "string" ? motivo.trim() : "";
+
+  if (!motivoLimpo)
+    throw new ErroValidacao([{ campo: "motivo", mensagem: "Informe a justificativa da exclusão." }]);
+  if (motivoLimpo.length > LIMITE_MOTIVO)
+    throw new ErroValidacao([
+      { campo: "motivo", mensagem: `A justificativa deve ter no máximo ${LIMITE_MOTIVO} caracteres.` },
+    ]);
+
+  await transacao(async (client) => {
+    const { rows } = await client.query<{
+      id: number;
+      titulo: string;
+      organizadorId: number;
+    }>(
+      `DELETE FROM evento
+        WHERE id = $1
+        RETURNING id, titulo, organizador_id AS "organizadorId"`,
+      [eventoId]
+    );
+
+    const evento = rows[0];
+    if (!evento) throw new EventoNaoEncontradoError();
+
+    await client.query(
+      `INSERT INTO log_moderacao (evento_id, evento_titulo, administrador_id, acao, motivo)
+       VALUES ($1, $2, $3, 'excluido', $4)`,
+      [evento.id, evento.titulo, administradorId, motivoLimpo]
+    );
+
+    await notificarOrganizador(
+      client,
+      { eventoId: evento.id, titulo: evento.titulo, organizadorId: evento.organizadorId },
+      "excluido",
+      motivoLimpo
+    );
+  });
 }

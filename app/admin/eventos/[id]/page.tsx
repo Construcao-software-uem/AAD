@@ -10,6 +10,7 @@ import {
   formatarDataHora,
 } from "@/lib/formatacao";
 import AcoesModeracao from "./acoes-moderacao";
+import ExcluirEvento from "./excluir-evento";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -97,7 +98,9 @@ async function ConteudoDetalhe({ params }: Props) {
               </p>
             )}
           </div>
-        )}
+               )}
+
+        <ExcluirEvento eventoId={evento.id} />
       </div>
     </main>
   );
