@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "AAD - Agenda Acadêmica Digital",
-  description: "Plataforma de divulgação e gerenciamento de eventos acadêmicos.",
+  description: "Plataforma de divulgação e gerenciamento de eventos acadêmicos",
   icons: {
     icon: "/icons/graduation-cap.svg",
   },
