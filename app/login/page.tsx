@@ -108,12 +108,13 @@ export default function LoginPage() {
                     </p>
 
                     <Image
-                        src="/images/eventos-academicos.svg"
+                        src="/images/imagem-login.svg"
                         alt=""
                         width={500}
                         height={500}
                         className="mt-4 mx-auto w-full max-w-xs h-auto"
                     />
+                    <a href="https://storyset.com/education">Education illustrations by Storyset</a>
                 </section>
 
                 <section className="bg-slate-50 px-10 py-6 flex flex-col">
