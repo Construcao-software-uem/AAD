@@ -7,6 +7,7 @@ import AvatarPerfil from "@/components/perfil/AvatarPerfil";
 import CampoPerfil from "@/components/perfil/CampoPerfil";
 import { exigirPagina } from "@/lib/sessao";
 import { buscarPerfil } from "@/services/perfil";
+import BotaoSair from "@/components/perfil/BotaoSair";
 
 const TEXTO_NAO_INFORMADO = "Não informado";
 const TEXTO_SEM_INTERESSES = "Nenhum interesse selecionado.";
@@ -44,8 +45,8 @@ async function ConteudoPerfil() {
             <dl className="mt-8 space-y-6">
               <CampoPerfil rotulo={perfil.cursos.length > 1 ? "Cursos" : "Curso"}>
                 {perfil.cursos.length === 0
-                    ? TEXTO_NAO_INFORMADO
-                    : perfil.cursos.join(", ")}
+                  ? TEXTO_NAO_INFORMADO
+                  : perfil.cursos.join(", ")}
               </CampoPerfil>
               <CampoPerfil rotulo="Interesses">
                 {perfil.interesses.length === 0 ? (
@@ -65,12 +66,16 @@ async function ConteudoPerfil() {
               </CampoPerfil>
             </dl>
 
-            <Link
-              href="/perfil/editar"
-              className="mt-8 inline-block rounded-full bg-[#05479A] px-5 py-2 text-sm font-medium text-white hover:opacity-90"
-            >
-              Editar perfil
-            </Link>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/perfil/editar"
+                className="rounded-full bg-[#05479A] px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+              >
+                Editar perfil
+              </Link>
+
+              <BotaoSair />
+            </div>
           </div>
         </section>
       </main>

@@ -1,9 +1,5 @@
 import { Suspense } from "react";
-
 import { obterUsuarioLogado } from "@/lib/sessao";
-
-import BotaoSair from "./botao-sair";
-
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EventoCard from "@/components/eventos/EventoCard";
@@ -32,6 +28,10 @@ export default function InicioPage() {
 async function ConteudoInicio() {
   const usuario = await obterUsuarioLogado();
   const eventos = await listarEventosPublicos();
+
+  const somenteVisualizacao =
+    usuario?.perfil === "organizador" ||
+    usuario?.perfil === "administrador";
 
   return (
     <>
@@ -73,16 +73,12 @@ async function ConteudoInicio() {
                   )}
                   local={evento.local}
                   imagem={evento.imagemCapa}
+                  somenteVisualizacao={somenteVisualizacao}
                 />
               ))
             )}
           </div>
 
-          {usuario && (
-            <div className="mt-8">
-              <BotaoSair />
-            </div>
-          )}
         </section>
       </main>
 
