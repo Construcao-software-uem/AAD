@@ -60,6 +60,7 @@ async function ConteudoInicio() {
               eventos.map((evento) => (
                 <EventoCard
                   key={evento.id}
+                  id={evento.id}
                   titulo={evento.titulo}
                   categoria={evento.categoria}
                   periodo={formatarPeriodoEvento(
