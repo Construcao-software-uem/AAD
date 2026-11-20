@@ -137,48 +137,71 @@ export async function criarEvento(
   }
 }
 
-
 export async function listarEventosDoOrganizador(
   organizadorId: number
 ): Promise<EventoDoOrganizador[]> {
   const { rows } = await consultar<EventoDoOrganizador>(
     `SELECT id, titulo, local, categoria, status,
             data_hora_inicio AS "dataHoraInicio",
-            motivo_rejeicao  AS "motivoRejeicao"
+            motivo_rejeicao AS "motivoRejeicao"
        FROM evento
       WHERE organizador_id = $1
       ORDER BY criado_em DESC`,
     [organizadorId]
   );
+
   return rows;
 }
-export async function listarEventosPublicos(): Promise<EventoPublico[]> {
-    const { rows } = await pool.query<EventoPublico>(
-      `SELECT
-       e.id,
-       e.titulo,
-       e.descricao,
-       to_char(
-         e.data_hora_inicio,
-         'YYYY-MM-DD"T"HH24:MI:SS'
-       ) AS "dataHoraInicio",
-       to_char(
-         e.data_hora_fim,
-         'YYYY-MM-DD"T"HH24:MI:SS'
-       ) AS "dataHoraFim",
-       e.local,
-       e.categoria,
-       e.imagem_capa AS "imagemCapa",
-       COALESCE(
-         NULLIF(btrim(u.nome_entidade), ''),
-         u.nome
-       ) AS "nomeOrganizador"
-     FROM evento e
-     JOIN usuario u ON u.id = e.organizador_id
-     WHERE e.status = $1
-     ORDER BY e.criado_em DESC, e.id DESC`,
-      ["aprovado"]
-    );
 
-    return rows;
-  }
+const CONSULTA_EVENTOS_PUBLICOS = `
+  SELECT
+    e.id,
+    e.titulo,
+    e.descricao,
+    to_char(e.data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraInicio",
+    to_char(e.data_hora_fim, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraFim",
+    e.local,
+    e.categoria,
+    e.imagem_capa AS "imagemCapa",
+    COALESCE(NULLIF(btrim(u.nome_entidade), ''), u.nome) AS "nomeOrganizador"
+  FROM evento e
+  JOIN usuario u ON u.id = e.organizador_id
+  WHERE e.status = $1
+`;
+
+export async function listarEventosPublicos(): Promise<EventoPublico[]> {
+  const { rows } = await pool.query<EventoPublico>(
+    `${CONSULTA_EVENTOS_PUBLICOS}
+     ORDER BY e.criado_em DESC, e.id DESC`,
+    ["aprovado"]
+  );
+
+  return rows;
+}
+
+export async function buscarEventoPublicoPorId(
+  id: number
+): Promise<EventoPublico | null> {
+  const { rows } = await pool.query<EventoPublico>(
+    `${CONSULTA_EVENTOS_PUBLICOS} AND e.id = $2`,
+    ["aprovado", id]
+  );
+
+  return rows[0] ?? null;
+}
+
+export async function listarEventosRelacionados(
+  id: number,
+  categoria: string
+): Promise<EventoPublico[]> {
+  const { rows } = await pool.query<EventoPublico>(
+    `${CONSULTA_EVENTOS_PUBLICOS}
+     AND e.categoria = $2
+     AND e.id <> $3
+     ORDER BY e.data_hora_inicio ASC
+     LIMIT 5`,
+    ["aprovado", categoria, id]
+  );
+
+  return rows;
+}
