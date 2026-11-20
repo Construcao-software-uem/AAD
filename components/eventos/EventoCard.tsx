@@ -11,21 +11,25 @@ type EventoCardProps = {
     local: string;
     imagem: string;
     somenteVisualizacao?: boolean;
+    inscrito?: boolean;
 };
 
-export default function EventoCard({ id, titulo, categoria, periodo, horario, local, imagem, somenteVisualizacao }: EventoCardProps) {
+export default function EventoCard({ id, titulo, categoria, periodo, horario, local, imagem, somenteVisualizacao, inscrito = false }: EventoCardProps) {
     return (
-        <article className="flex h-full flex-col overflow-hidden rounded-xl bg-white text-black shadow-md">
+        <article className="relative flex h-full flex-col overflow-hidden rounded-xl bg-white text-black shadow-md">
+            <Link
+                href={`/eventos/${id}`}
+                aria-label={`Ver detalhes de ${titulo}`}
+                className="absolute inset-0 z-[1] cursor-pointer"
+            />
             <div className="relative aspect-video bg-blue-100">
-                <Link href={`/eventos/${id}`} className="absolute inset-0">
-                    <Image
-                        src={imagem}
-                        alt={titulo}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover"
-                    />
-                </Link>
+                <Image
+                    src={imagem}
+                    alt={titulo}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
+                />
 
                 {!somenteVisualizacao && (
                     <div className="absolute right-3 top-3 z-10">
@@ -36,11 +40,7 @@ export default function EventoCard({ id, titulo, categoria, periodo, horario, lo
 
             <div className="flex flex-1 flex-col gap-2 p-3">
                 <div className="flex min-h-12 items-start justify-between gap-2">
-                    <h3 className="min-w-0 flex-1 text-base font-semibold">
-                        <Link href={`/eventos/${id}`} className="hover:underline">
-                            {titulo}
-                        </Link>
-                    </h3>
+                    <h3 className="min-w-0 flex-1 text-base font-semibold">{titulo}</h3>
                     <span className="max-w-[45%] rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-[#05479A]">
                         {categoria}
                     </span>
@@ -94,21 +94,18 @@ export default function EventoCard({ id, titulo, categoria, periodo, horario, lo
                         </p>
                     </div>
 
-                    {somenteVisualizacao ? (
-                        <Link
-                            href={`/eventos/${id}`}
-                            className="shrink-0 rounded-md bg-[#05479A] px-4 py-1 text-sm font-semibold text-white transition hover:brightness-90"
-                        >
-                            Ver detalhes
-                        </Link>
-                    ) : (
-                        <button
-                            type="button"
-                            className="shrink-0 rounded-md bg-[#05479A] px-4 py-1 text-sm font-semibold text-white transition hover:brightness-90"
-                        >
-                            Inscrever-se
-                        </button>
-                    )}
+                    <span
+                        className={`shrink-0 rounded-md px-4 py-1 text-sm font-semibold ${inscrito
+                                ? "bg-gray-200 text-gray-600"
+                                : "bg-[#05479A] text-white"
+                            }`}
+                    >
+                        {somenteVisualizacao
+                            ? "Ver detalhes"
+                            : inscrito
+                                ? "Já inscrito"
+                                : "Inscrever-se"}
+                    </span>
                 </div>
             </div>
         </article>

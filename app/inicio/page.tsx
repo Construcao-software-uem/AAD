@@ -7,6 +7,7 @@ import FiltroEventos from "@/components/eventos/FiltroEventos";
 import CategoriaEventos from "@/components/eventos/CategoriaEventos";
 import CarrosselEventos from "@/components/eventos/CarrosselEventos";
 import Carregando from "@/components/Carregando";
+import { listarIdsEventosInscritos } from "@/services/inscricoes";
 
 import { listarEventosPublicos } from "@/services/eventos";
 
@@ -27,6 +28,12 @@ export default function InicioPage() {
 
 async function ConteudoInicio() {
   const usuario = await obterUsuarioLogado();
+
+  const idsEventosInscritos =
+    usuario?.perfil === "comum"
+      ? await listarIdsEventosInscritos(usuario.id)
+      : [];
+
   const eventos = await listarEventosPublicos();
 
   const somenteVisualizacao =
@@ -38,7 +45,7 @@ async function ConteudoInicio() {
       <Header usuario={usuario} />
 
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <CarrosselEventos eventos={eventos} somenteVisualizacao={somenteVisualizacao}/>
+        <CarrosselEventos eventos={eventos} somenteVisualizacao={somenteVisualizacao} idsEventosInscritos={idsEventosInscritos}/>
 
         <section className="mx-auto max-w-7xl px-6 py-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -74,6 +81,7 @@ async function ConteudoInicio() {
                   local={evento.local}
                   imagem={evento.imagemCapa}
                   somenteVisualizacao={somenteVisualizacao}
+                  inscrito={idsEventosInscritos.includes(evento.id)}
                 />
               ))
             )}
