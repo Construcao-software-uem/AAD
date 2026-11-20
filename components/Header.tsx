@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+
 import type { Usuario } from "@/types/usuario";
 
 type HeaderProps = {
