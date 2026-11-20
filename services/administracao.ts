@@ -142,3 +142,25 @@ export async function rejeitarEvento(
     registrarDecisao(client, eventoId, administradorId, "rejeitado", motivoLimpo)
   );
 }
+
+type AtividadeModeracao = {
+  id: number;
+  eventoTitulo: string;
+  acao: string;
+  criadoEm: Date;
+};
+
+export async function listarAtividadesModeracao(): Promise<AtividadeModeracao[]> {
+  const { rows } = await consultar<AtividadeModeracao>(
+    `SELECT
+       id,
+       evento_titulo AS "eventoTitulo",
+       acao,
+       criado_em AS "criadoEm"
+     FROM log_moderacao
+     ORDER BY criado_em DESC, id DESC
+     LIMIT 5`
+  );
+
+  return rows;
+}
