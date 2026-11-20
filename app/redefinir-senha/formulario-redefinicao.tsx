@@ -3,7 +3,13 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import CartaoRecuperacao from "@/components/cartao-recuperacao";
-import { SENHA_MAXIMA, SENHA_MINIMA, validarSenha } from "@/lib/senha";
+import {
+  SENHA_MAXIMA,
+  SENHA_MINIMA,
+  removerNulos,
+  validarSenha,
+  validarConfirmacaoSenha,
+} from "@/services/validacao-usuario";
 import type { ErroCampo } from "@/types/usuario";
 
 export default function FormularioRedefinicao({
@@ -25,7 +31,10 @@ export default function FormularioRedefinicao({
     const dados = new FormData(event.currentTarget);
     const senha = String(dados.get("senha") ?? "");
     const senhaConfirmada = String(dados.get("senhaConfirmada") ?? "");
-    const erros = validarSenha(senha, senhaConfirmada);
+    const erros = removerNulos([
+      validarSenha(senha),
+      validarConfirmacaoSenha(senha, senhaConfirmada),
+    ]);
     setErro("");
     setErrosCampos(erros);
 

@@ -1,30 +1,9 @@
-import type { ErroCampo } from "@/types/usuario";
+import bcrypt from "bcryptjs";
 
-export const SENHA_MINIMA = 8;
-export const SENHA_MAXIMA = 72;
+const SALT_ROUNDS = 10;
 
-export function validarSenha(senha: string, senhaConfirmada: string): ErroCampo[] {
-  const erros: ErroCampo[] = [];
+export const gerarHashSenha = (senha: string): Promise<string> =>
+  bcrypt.hash(senha, SALT_ROUNDS);
 
-  if (!senha) {
-    erros.push({ campo: "senha", mensagem: "Informe a senha." });
-  } else if (senha.length < SENHA_MINIMA) {
-    erros.push({
-      campo: "senha",
-      mensagem: `A senha deve ter no mínimo ${SENHA_MINIMA} caracteres.`,
-    });
-  } else if (senha.length > SENHA_MAXIMA) {
-    erros.push({
-      campo: "senha",
-      mensagem: `A senha deve ter no máximo ${SENHA_MAXIMA} caracteres.`,
-    });
-  }
-
-  if (!senhaConfirmada) {
-    erros.push({ campo: "senhaConfirmada", mensagem: "Confirme a senha." });
-  } else if (senha && senha !== senhaConfirmada) {
-    erros.push({ campo: "senhaConfirmada", mensagem: "As senhas não conferem." });
-  }
-
-  return erros;
-}
+export const senhaConfere = (senha: string, hash: string): Promise<boolean> =>
+  bcrypt.compare(senha, hash);

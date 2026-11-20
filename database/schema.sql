@@ -1,12 +1,11 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS token_recuperacao_senha, log_moderacao, inscricao, evento, usuario CASCADE;
+DROP TABLE IF EXISTS token_recuperacao_senha, usuario_curso, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
     nome                   VARCHAR(100) NOT NULL,
     email                  VARCHAR(255) NOT NULL UNIQUE,
     senha_hash             VARCHAR(255) NOT NULL,
-    curso                  VARCHAR(100),
     foto_perfil            VARCHAR(255),
     status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado
     perfil                 VARCHAR(20)  NOT NULL DEFAULT 'comum',   -- comum | organizador | administrador
@@ -61,4 +60,18 @@ CREATE TABLE log_moderacao (
     acao              VARCHAR(20)  NOT NULL,                        -- aprovado | rejeitado | editado | excluido
     motivo            TEXT,
     criado_em         TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+CREATE TABLE interesse (
+    id                   SERIAL PRIMARY KEY,
+    nome                 VARCHAR(50) NOT NULL UNIQUE
+);
+CREATE TABLE usuario_interesse (
+    usuario_id           INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    interesse_id         INTEGER NOT NULL REFERENCES interesse(id) ON DELETE CASCADE,
+    PRIMARY KEY (usuario_id, interesse_id)
+);
+CREATE TABLE usuario_curso (
+    usuario_id  INTEGER      NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    curso       VARCHAR(100) NOT NULL,
+    PRIMARY KEY (usuario_id, curso)
 );

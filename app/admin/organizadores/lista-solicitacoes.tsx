@@ -7,7 +7,7 @@ interface Solicitacao {
   id: number;
   nome: string;
   email: string;
-  curso: string | null;
+  cursos: string[];
   tipo: string | null;
   entidade: string | null;
   solicitadoEm: string;
@@ -97,7 +97,8 @@ export default function ListaSolicitacoes({
                   {(s.tipo && ROTULOS_TIPO[s.tipo]) ?? s.tipo ?? "-"}
                 </p>
                 <p>
-                  <span className="font-medium">Curso:</span> {s.curso ?? "-"}
+                  <span className="font-medium">{s.cursos.length > 1 ? "Cursos" : "Curso"}:</span>{" "}
+                  {s.cursos.length > 0 ? s.cursos.join(", ") : "-"}
                 </p>
                 <p className="text-gray-600">Cadastrado em {s.solicitadoEm}</p>
               </div>

@@ -1,8 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
-import bcrypt from "bcryptjs";
 import { consultar, transacao } from "@/lib/db";
 import { enviarEmailRecuperacao } from "@/lib/email";
-import { validarSenha } from "@/lib/senha";
+import { gerarHashSenha } from "@/lib/senha";
+import {
+  removerNulos,
+  validarSenha,
+  validarConfirmacaoSenha,
+} from "@/services/validacao-usuario";
 import { ErroValidacao } from "@/services/autenticacao";
 
 const VALIDADE_TOKEN_MINUTOS = 5;
@@ -25,12 +29,15 @@ export async function redefinirSenha(
 
   const novaSenha = typeof senha === "string" ? senha : "";
   const confirmacao = typeof senhaConfirmada === "string" ? senhaConfirmada : "";
-  const erros = validarSenha(novaSenha, confirmacao);
+  const erros = removerNulos([
+    validarSenha(novaSenha),
+    validarConfirmacaoSenha(novaSenha, confirmacao),
+  ]);
 
   if (erros.length > 0) throw new ErroValidacao(erros);
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
-  const senhaHash = await bcrypt.hash(novaSenha, 10);
+  const senhaHash = await gerarHashSenha(novaSenha);
 
   await transacao(async (client) => {
     // O UPDATE garante que apenas uma requisição consiga consumir o token.

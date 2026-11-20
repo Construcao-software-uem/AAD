@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: always
+    env_file: ./.env.local
+    ports:
+      - "3001:5432"
+    volumes:
+      - db:/var/lib/postgresql
+
+volumes:
+  db:
