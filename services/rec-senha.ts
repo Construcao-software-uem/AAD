@@ -1,8 +1,58 @@
 import { createHash, randomBytes } from "node:crypto";
-import { consultar } from "@/lib/db";
+import bcrypt from "bcryptjs";
+import { consultar, transacao } from "@/lib/db";
 import { enviarEmailRecuperacao } from "@/lib/email";
+import { validarSenha } from "@/lib/senha";
+import { ErroValidacao } from "@/services/autenticacao";
 
 const VALIDADE_TOKEN_MINUTOS = 5;
+
+export class TokenRecuperacaoInvalidoError extends Error {
+  constructor() {
+    super("Link inválido ou expirado. Solicite uma nova recuperação de senha.");
+    this.name = "TokenRecuperacaoInvalidoError";
+  }
+}
+
+export async function redefinirSenha(
+  token: unknown,
+  senha: unknown,
+  senhaConfirmada: unknown
+) {
+  if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) {
+    throw new TokenRecuperacaoInvalidoError();
+  }
+
+  const novaSenha = typeof senha === "string" ? senha : "";
+  const confirmacao = typeof senhaConfirmada === "string" ? senhaConfirmada : "";
+  const erros = validarSenha(novaSenha, confirmacao);
+
+  if (erros.length > 0) throw new ErroValidacao(erros);
+
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const senhaHash = await bcrypt.hash(novaSenha, 10);
+
+  await transacao(async (client) => {
+    // O UPDATE garante que apenas uma requisição consiga consumir o token.
+    const resultado = await client.query<{ usuario_id: number }>(
+      `UPDATE token_recuperacao_senha
+          SET usado_em = clock_timestamp()
+        WHERE token_hash = $1
+          AND expira_em > clock_timestamp()
+          AND usado_em IS NULL
+        RETURNING usuario_id`,
+      [tokenHash]
+    );
+
+    const registro = resultado.rows[0];
+    if (!registro) throw new TokenRecuperacaoInvalidoError();
+
+    await client.query(
+      "UPDATE usuario SET senha_hash = $1 WHERE id = $2",
+      [senhaHash, registro.usuario_id]
+    );
+  });
+}
 
 export async function solicitarRecuperacaoSenha(email: string) {
   const resultado = await consultar<{ id: number; email: string }>(

@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { consultar } from "@/lib/db";
+import { validarSenha } from "@/lib/senha";
 import type { DadosCadastro, Usuario, ErroCampo, TipoOrganizacaoFormulario } from "@/types/usuario";
 
 const CURSOS: Record<string, string> = {
@@ -48,8 +49,6 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMITE_NOME = 100;
 const LIMITE_EMAIL = 255;
 const LIMITE_CURSO = 100;
-const SENHA_MINIMA = 8;
-const SENHA_MAXIMA = 72;
 
 const limpar = (valor: unknown): string =>
   typeof valor === "string" ? valor.trim() : "";
@@ -88,16 +87,7 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
       erros.push({ campo: "outroCurso", mensagem: `O curso deve ter no máximo ${LIMITE_CURSO} caracteres.` });
   }
 
-  if (!senha) erros.push({ campo: "senha", mensagem: "Informe a senha." });
-  else if (senha.length < SENHA_MINIMA)
-    erros.push({ campo: "senha", mensagem: `A senha deve ter no mínimo ${SENHA_MINIMA} caracteres.` });
-  else if (senha.length > SENHA_MAXIMA)
-    erros.push({ campo: "senha", mensagem: `A senha deve ter no máximo ${SENHA_MAXIMA} caracteres.` });
-
-  if (!senhaConfirmada)
-    erros.push({ campo: "senhaConfirmada", mensagem: "Confirme a senha." });
-  else if (senha && senha !== senhaConfirmada)
-    erros.push({ campo: "senhaConfirmada", mensagem: "As senhas não conferem." });
+  erros.push(...validarSenha(senha, senhaConfirmada));
   if (solicitaOrganizador) {
     if (!nomeEntidade)
       erros.push({ campo: "nomeEntidade", mensagem: "Informe o nome da entidade." });
