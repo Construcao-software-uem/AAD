@@ -1,7 +1,9 @@
 import BotaoFavorito from "@/components/eventos/BotaoFavorito";
 import Image from "next/image";
+import Link from "next/link";
 
 type EventoCardProps = {
+    id: number;
     titulo: string;
     categoria: string;
     periodo: string;
@@ -10,17 +12,19 @@ type EventoCardProps = {
     imagem: string;
 };
 
-export default function EventoCard({ titulo, categoria, periodo, horario, local, imagem }: EventoCardProps) {
+export default function EventoCard({ id, titulo, categoria, periodo, horario, local, imagem }: EventoCardProps) {
     return (
         <article className="overflow-hidden rounded-xl bg-white text-black shadow-md">
             <div className="relative aspect-video bg-blue-100">
-                <Image
-                    src={imagem}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover"
-                />
+                <Link href={`/eventos/${id}`} className="absolute inset-0">
+                    <Image
+                        src={imagem}
+                        alt={titulo}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover"
+                    />
+                </Link>
 
                 <div className="absolute right-3 top-3 z-10">
                     <BotaoFavorito />
@@ -30,9 +34,10 @@ export default function EventoCard({ titulo, categoria, periodo, horario, local,
             <div className="space-y-2 p-3">
                 <div className="flex items-start justify-between gap-2">
                     <h3 className="min-w-0 flex-1 text-base font-semibold">
-                        {titulo}
+                        <Link href={`/eventos/${id}`} className="hover:underline">
+                            {titulo}
+                        </Link>
                     </h3>
-
                     <span className="max-w-[45%] rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-[#05479A]">
                         {categoria}
                     </span>
