@@ -38,7 +38,7 @@ async function ConteudoInicio() {
       <Header usuario={usuario} />
 
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <CarrosselEventos eventos={eventos} />
+        <CarrosselEventos eventos={eventos} somenteVisualizacao={somenteVisualizacao}/>
 
         <section className="mx-auto max-w-7xl px-6 py-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">

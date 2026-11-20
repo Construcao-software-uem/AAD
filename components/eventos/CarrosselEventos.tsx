@@ -3,18 +3,15 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { EventoPublico } from "@/types/evento";
-import {
-    formatarPeriodoEvento,
-    formatarHorarioEvento,
-} from "@/lib/formatacao-evento";
+import { formatarPeriodoEvento, formatarHorarioEvento } from "@/lib/formatacao-evento";
+import Link from "next/link";
 
 type CarrosselEventosProps = {
     eventos: EventoPublico[];
+    somenteVisualizacao?: boolean;
 };
 
-export default function CarrosselEventos({
-    eventos,
-}: CarrosselEventosProps) {
+export default function CarrosselEventos({ eventos, somenteVisualizacao = false }: CarrosselEventosProps) {
     const [indiceAtual, setIndiceAtual] = useState(0);
 
     const indiceAtivo =
@@ -96,12 +93,21 @@ export default function CarrosselEventos({
                         </div>
                     </dl>
 
-                    <button
-                        type="button"
-                        className="rounded-xl bg-white px-6 py-4 text-lg font-bold text-black transition hover:bg-gray-100 lg:text-2xl"
-                    >
-                        Inscreva-se gratuitamente!
-                    </button>
+                    {somenteVisualizacao ? (
+                        <Link
+                            href={`/eventos/${eventoAtual.id}`}
+                            className="flex items-center justify-center rounded-xl bg-white px-6 py-4 text-lg font-bold text-black transition hover:bg-gray-100 lg:text-2xl"
+                        >
+                            Ver detalhes
+                        </Link>
+                    ) : (
+                        <button
+                            type="button"
+                            className="rounded-xl bg-white px-6 py-4 text-lg font-bold text-black transition hover:bg-gray-100 lg:text-2xl"
+                        >
+                            Inscreva-se gratuitamente!
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -148,11 +154,10 @@ export default function CarrosselEventos({
                             onClick={() => setIndiceAtual(indice)}
                             aria-pressed={indiceAtivo === indice}
                             title={evento.titulo}
-                            className={`w-60 shrink-0 cursor-pointer rounded-xl border-2 bg-white px-3 py-2 text-left text-black transition ${
-                                indiceAtivo === indice
+                            className={`w-60 shrink-0 cursor-pointer rounded-xl border-2 bg-white px-3 py-2 text-left text-black transition ${indiceAtivo === indice
                                     ? "border-[#05479A]"
                                     : "border-transparent hover:border-blue-200"
-                            }`}
+                                }`}
                         >
                             <span className="block truncate text-sm font-semibold">
                                 {evento.titulo}
