@@ -136,3 +136,17 @@ export async function inscreverUsuario(
     };
   });
 }
+
+export async function listarIdsEventosInscritos(
+    usuarioId: number
+): Promise<number[]> {
+    const { rows } = await consultar<{ evento_id: number }>(
+        `SELECT evento_id
+         FROM inscricao
+         WHERE usuario_id = $1
+         AND status = 'confirmada'`,
+        [usuarioId]
+    );
+
+    return rows.map((registro) => registro.evento_id);
+}
