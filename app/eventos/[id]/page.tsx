@@ -11,7 +11,6 @@ import EventoBanner from "@/components/eventos/EventoBanner";
 import EventoInformacoes from "@/components/eventos/EventoInformacoes";
 import EventosRelacionados from "@/components/eventos/EventosRelacionados";
 import Link from "next/link";
-import Image from "next/image";
 
 type DetalhesEventoPageProps = {
   params: Promise<{ id: string }>;
@@ -47,14 +46,18 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
     notFound();
   }
 
-  const usuario = await obterUsuarioLogado();
+ const usuario = await obterUsuarioLogado();
 
-  const eventosRelacionados = await listarEventosRelacionados(
-    evento.id,
-    evento.categoria
-  );
+const somenteVisualizacao =
+  usuario?.perfil === "organizador" ||
+  usuario?.perfil === "administrador";
 
-  return (
+const eventosRelacionados = await listarEventosRelacionados(
+  evento.id,
+  evento.categoria
+);
+
+return (
     <div className="flex min-h-screen flex-col">
       <Header usuario={usuario} />
 
@@ -68,9 +71,18 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
             ← Voltar ao início
           </Link>
 
-          <EventoBanner evento={evento} />
+          <EventoBanner
+            evento={evento}
+            somenteVisualizacao={somenteVisualizacao}
+          />
+
           <EventoInformacoes evento={evento} />
-          <EventosRelacionados eventos={eventosRelacionados} />
+
+          <EventosRelacionados
+            eventos={eventosRelacionados}
+            somenteVisualizacao={somenteVisualizacao}
+          />
+
         </div>
       </main>
 
