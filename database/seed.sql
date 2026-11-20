@@ -1,12 +1,12 @@
 -- Dados de teste para desenvolvimento
 -- senha_hash é provisório: trocar pelos hashes reais quando o login (H002) for implementado
 
-INSERT INTO usuario (nome, email, senha_hash, curso, perfil, tipo_organizador, nome_entidade, solicitou_organizador, status_solicitacao) VALUES
-    ('Admin Teste',       'admin@aad.test',        '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', NULL,                    'administrador', NULL,               NULL,                             FALSE, NULL),
-    ('Organizador Teste', 'organizador@aad.test',  '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Ciência da Computação', 'organizador',   'centro-academico', 'Centro Acadêmico de Informática', TRUE,  'aprovada'),
-    ('Aluno Teste',       'aluno@aad.test',        '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Informática',           'comum',         NULL,               NULL,                             FALSE, NULL),
-    ('Solicitante Um',    'solicitante1@aad.test', '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Informática',           'comum',         'extensao',         'Projeto de Extensão Teste',      TRUE,  'pendente'),
-    ('Solicitante Dois',  'solicitante2@aad.test', '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW', 'Informática',           'comum',         'pesquisa',         'Grupo de Pesquisa Teste',        TRUE,  'pendente');
+INSERT INTO usuario (nome, email, senha_hash, perfil, tipo_organizador, nome_entidade, solicitou_organizador, status_solicitacao) VALUES
+    ('Admin Teste',       'admin@aad.test',        '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW',                    'administrador', NULL,               NULL,                             FALSE, NULL),
+    ('Organizador Teste', 'organizador@aad.test',  '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW',  'organizador',   'centro-academico', 'Centro Acadêmico de Informática', TRUE,  'aprovada'),
+    ('Aluno Teste',       'aluno@aad.test',        '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW',        'comum',         NULL,               NULL,                             FALSE, NULL),
+    ('Solicitante Um',    'solicitante1@aad.test', '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW',         'comum',         'extensao',         'Projeto de Extensão Teste',      TRUE,  'pendente'),
+    ('Solicitante Dois',  'solicitante2@aad.test', '$2b$10$v3MLZ90.iubfjulD3n9dCuQx/7as4UMq1j.ljYmdGWowh8LVksGrW',          'comum',         'pesquisa',         'Grupo de Pesquisa Teste',        TRUE,  'pendente');
 INSERT INTO evento (titulo, descricao, data_hora_inicio, data_hora_fim, local, categoria, imagem_capa, capacidade_maxima, status, organizador_id) VALUES
     ('Semana Acadêmica de Informática', 'Palestras e minicursos.',     '2026-11-10 08:00', '2026-11-14 18:00', 'Bloco C56',     'Semana acadêmica', '/images/eventos-academicos.svg', 200, 'aprovado', 2),
     ('Workshop de Git',                 'Introdução ao Git e GitHub.', '2026-11-20 14:00', '2026-11-20 17:00', 'Laboratório 3', 'Workshop',         '/images/eventos-academicos.svg',  30, 'pendente', 2),
@@ -14,3 +14,12 @@ INSERT INTO evento (titulo, descricao, data_hora_inicio, data_hora_fim, local, c
     ('Hackathon AAD',                   'Maratona de programação de 24h.',     '2026-12-10 09:00', '2026-12-11 09:00', 'Bloco C56',  'Competição', '/images/eventos-academicos.svg', 60, 'pendente', 2);
 
 INSERT INTO inscricao (usuario_id, evento_id) VALUES (3, 1);
+INSERT INTO interesse (nome) VALUES
+    ('Tecnologia'), ('Intercâmbio'),('Biologia'),('Artes'),('Competição'),('Cultural'),('Esporte');
+INSERT INTO usuario_interesse (usuario_id, interesse_id) VALUES (3, 1), (3, 2);
+INSERT INTO usuario_curso (usuario_id, curso) VALUES
+    (2, 'Ciência da Computação'),
+    (2, 'Engenharia de Software'),
+    (3, 'Ciência da Computação'),
+    (4, 'Ciência da Computação'),
+    (5, 'Ciência da Computação');

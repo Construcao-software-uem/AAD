@@ -57,7 +57,7 @@ export async function obterUsuarioLogado(): Promise<Usuario | null> {
   if (!sessao.usuarioId) return null;
 
   const { rows } = await consultar<Usuario & { status: string }>(
-    "SELECT id, nome, email, curso, perfil, status FROM usuario WHERE id = $1",
+    "SELECT id, nome, email, perfil, status FROM usuario WHERE id = $1",
     [sessao.usuarioId]
   );
 
@@ -68,7 +68,6 @@ export async function obterUsuarioLogado(): Promise<Usuario | null> {
     id: registro.id,
     nome: registro.nome,
     email: registro.email,
-    curso: registro.curso,
     perfil: registro.perfil,
   };
 }

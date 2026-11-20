@@ -19,10 +19,9 @@ export interface DadosCadastro {
   perfil: PerfilFormulario;
   nome: string;
   email: string;
-  curso: string;
+  cursos: string[];
   senha: string;
   senhaConfirmada: string;
-  outroCurso?: string;
   nomeEntidade?: string;
   tipo?: TipoOrganizacaoFormulario;
 }
@@ -31,10 +30,8 @@ export interface Usuario {
   id: number;
   nome: string;
   email: string;
-  curso: string | null;
   perfil: PerfilUsuario;
 }
-
 export interface ErroCampo {
   campo: string;
   mensagem: string;

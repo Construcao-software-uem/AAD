@@ -1,61 +1,77 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
+
 import type { Usuario } from "@/types/usuario";
 
 type HeaderProps = {
   usuario?: Pick<Usuario, "nome" | "perfil"> | null;
 };
 
+function LinkNavegacao({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link href={href} className="hover:underline">
+      {children}
+    </Link>
+  );
+}
+
 export default function Header({ usuario }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 bg-linear-to-b from-[#05479A] to-[#001629] text-white">
       <div className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/icons/graduation-cap.svg" alt="Logo" width={24} height={24} />
+          <Image
+            src="/icons/graduation-cap.svg"
+            alt="Logo"
+            width={24}
+            height={24}
+          />
           <span>AAD - Agenda Acadêmica Digital</span>
         </Link>
-        <nav aria-label="Navegação principal" className="flex items-center gap-6">
-          {usuario ? (
-             <>
-              <Link href="/eventos" className="hover:underline">
-                Eventos
-              </Link>
 
-              <Link href="/calendario" className="hover:underline">
+        <nav
+          aria-label="Navegação principal"
+          className="flex items-center gap-6"
+        >
+          {usuario ? (
+            <>
+              <LinkNavegacao href="/eventos">
+                Eventos
+              </LinkNavegacao>
+
+              <LinkNavegacao href="/calendario">
                 Calendário
-              </Link>
+              </LinkNavegacao>
 
               {usuario.perfil === "comum" && (
-                <Link href="/minhas-inscricoes" className="hover:underline">
+                <LinkNavegacao href="/minhas-inscricoes">
                   Minhas inscrições
-                </Link>
+                </LinkNavegacao>
               )}
 
               {usuario.perfil === "organizador" && (
                 <>
-                  <Link
-                    href="/organizador/eventos"
-                    className="hover:underline"
-                  >
+                  <LinkNavegacao href="/organizador/eventos">
                     Meus eventos
-                  </Link>
+                  </LinkNavegacao>
 
-                  <Link
-                    href="/organizador/eventos/novo"
-                    className="hover:underline"
-                  >
+                  <LinkNavegacao href="/organizador/eventos/novo">
                     Criar evento
-                  </Link>
+                  </LinkNavegacao>
                 </>
               )}
 
               {usuario.perfil === "administrador" && (
-                <Link
-                  href="/admin/organizadores"
-                  className="hover:underline"
-                >
+                <LinkNavegacao href="/admin/organizadores">
                   Aprovar organizadores
-                </Link>
+                </LinkNavegacao>
               )}
 
               <Link
@@ -67,13 +83,13 @@ export default function Header({ usuario }: HeaderProps) {
             </>
           ) : (
             <>
-              <Link href="/login" className="hover:underline">
+              <LinkNavegacao href="/login">
                 Entre na sua conta
-              </Link>
+              </LinkNavegacao>
 
-              <Link href="/cadastro" className="hover:underline">
+              <LinkNavegacao href="/cadastro">
                 Cadastre-se
-              </Link>
+              </LinkNavegacao>
             </>
           )}
         </nav>
