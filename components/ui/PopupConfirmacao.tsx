@@ -21,13 +21,17 @@ export default function PopupConfirmacao({
 }: PopupConfirmacaoProps) {
   const popup = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    if (aberto) {
-      popup.current?.showModal();
-    } else {
-      popup.current?.close();
+ useEffect(() => {
+    const dialog = popup.current;
+
+    if (!dialog) return;
+
+    if (aberto && !dialog.open) {
+        dialog.showModal();
+    } else if (!aberto && dialog.open) {
+        dialog.close();
     }
-  }, [aberto]);
+}, [aberto]);
 
   return (
     <dialog
