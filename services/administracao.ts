@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
 import { ErroValidacao } from "@/services/autenticacao";
-import type { EventoComOrganizador } from "@/types/evento";
+import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
 
 const LIMITE_MOTIVO = 500;
 
@@ -67,7 +67,7 @@ async function notificarOrganizador(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _evento: DadosNotificacao,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _decisao: "aprovado" | "rejeitado",
+  _decisao: "aprovado" | "rejeitado" | "excluido",
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _motivo: string | null
 ): Promise<void> {}
@@ -143,24 +143,140 @@ export async function rejeitarEvento(
   );
 }
 
-type AtividadeModeracao = {
+export type MetricasPlataforma = {
+  eventosAtivos: number;
+  totalUsuarios: number;
+  eventosPendentes: number;
+};
+
+export async function obterMetricasPlataforma(): Promise<MetricasPlataforma> {
+  const { rows } = await consultar<MetricasPlataforma>(
+    `SELECT
+       (SELECT COUNT(*) FROM evento  WHERE status = 'aprovado')::int  AS "eventosAtivos",
+       (SELECT COUNT(*) FROM usuario WHERE status = 'ativo')::int     AS "totalUsuarios",
+       (SELECT COUNT(*) FROM evento  WHERE status = 'pendente')::int  AS "eventosPendentes"`
+  );
+  return rows[0];
+}
+
+const STATUS_VALIDOS: StatusEvento[] = ["pendente", "aprovado", "rejeitado", "cancelado"];
+
+export type FiltrosEventosAdmin = {
+  status?: string;
+  categoria?: string;
+  busca?: string;
+};
+
+// Lista eventos de qualquer status. Cada filtro só entra na query se vier preenchido.
+export async function listarTodosEventos(
+  filtros: FiltrosEventosAdmin = {}
+): Promise<EventoComOrganizador[]> {
+  const condicoes: string[] = [];
+  const params: unknown[] = [];
+
+  if (filtros.status && STATUS_VALIDOS.includes(filtros.status as StatusEvento)) {
+    params.push(filtros.status);
+    condicoes.push(`e.status = $${params.length}`);
+  }
+  if (filtros.categoria) {
+    params.push(filtros.categoria);
+    condicoes.push(`e.categoria = $${params.length}`);
+  }
+  if (filtros.busca) {
+    // Escapa % _ \ para a busca ser literal.
+    params.push(`%${filtros.busca.replace(/[\\%_]/g, "\\$&")}%`);
+    condicoes.push(`e.titulo ILIKE $${params.length}`);
+  }
+
+  const where = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
+  const { rows } = await consultar<EventoComOrganizador>(
+    `${SELECT_EVENTO} ${where} ORDER BY e.criado_em DESC`,
+    params
+  );
+  return rows;
+}
+
+export async function listarCategoriasDeEventos(): Promise<string[]> {
+  const { rows } = await consultar<{ categoria: string }>(
+    `SELECT DISTINCT categoria FROM evento ORDER BY categoria`
+  );
+  return rows.map((r) => r.categoria);
+}
+
+export type RegistroModeracao = {
   id: number;
+  eventoId: number | null;
   eventoTitulo: string;
-  acao: string;
+  administradorNome: string;
+  acao: "aprovado" | "rejeitado" | "editado" | "excluido";
+  motivo: string | null;
   criadoEm: Date;
 };
 
-export async function listarAtividadesModeracao(): Promise<AtividadeModeracao[]> {
-  const { rows } = await consultar<AtividadeModeracao>(
-    `SELECT
-       id,
-       evento_titulo AS "eventoTitulo",
-       acao,
-       criado_em AS "criadoEm"
-     FROM log_moderacao
-     ORDER BY criado_em DESC, id DESC
-     LIMIT 5`
+// Histórico mais recente primeiro. Usa o título gravado no log, então
+// continua legível mesmo se o evento for excluído depois.
+export async function listarHistoricoModeracao(
+  limite = 20
+): Promise<RegistroModeracao[]> {
+  const { rows } = await consultar<RegistroModeracao>(
+    `SELECT l.id,
+            l.evento_id      AS "eventoId",
+            l.evento_titulo  AS "eventoTitulo",
+            u.nome           AS "administradorNome",
+            l.acao,
+            l.motivo,
+            l.criado_em      AS "criadoEm"
+       FROM log_moderacao l
+       JOIN usuario u ON u.id = l.administrador_id
+      ORDER BY l.criado_em DESC, l.id DESC
+      LIMIT $1`,
+    [limite]
   );
-
   return rows;
+}
+
+// Intervenção do administrador: exclui o evento (qualquer status), exige
+// justificativa, registra no log e notifica o organizador, tudo na mesma transação.
+export async function excluirEvento(
+  eventoId: number,
+  administradorId: number,
+  motivo: unknown
+): Promise<void> {
+  const motivoLimpo = typeof motivo === "string" ? motivo.trim() : "";
+
+  if (!motivoLimpo)
+    throw new ErroValidacao([{ campo: "motivo", mensagem: "Informe a justificativa da exclusão." }]);
+  if (motivoLimpo.length > LIMITE_MOTIVO)
+    throw new ErroValidacao([
+      { campo: "motivo", mensagem: `A justificativa deve ter no máximo ${LIMITE_MOTIVO} caracteres.` },
+    ]);
+
+  await transacao(async (client) => {
+    const { rows } = await client.query<{
+      id: number;
+      titulo: string;
+      organizadorId: number;
+    }>(
+      `DELETE FROM evento
+        WHERE id = $1
+        RETURNING id, titulo, organizador_id AS "organizadorId"`,
+      [eventoId]
+    );
+
+    const evento = rows[0];
+    if (!evento) throw new EventoNaoEncontradoError();
+
+    await client.query(
+      `INSERT INTO log_moderacao (evento_id, evento_titulo, administrador_id, acao, motivo)
+       VALUES ($1, $2, $3, 'excluido', $4)`,
+      [evento.id, evento.titulo, administradorId, motivoLimpo]
+    );
+
+    await notificarOrganizador(
+      client,
+      { eventoId: evento.id, titulo: evento.titulo, organizadorId: evento.organizadorId },
+      "excluido",
+      motivoLimpo
+    );
+  });
 }

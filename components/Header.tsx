@@ -27,7 +27,7 @@ export default function Header({ usuario }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 bg-linear-to-b from-[#05479A] to-[#001629] text-white">
       <div className="flex items-center justify-between px-6 py-4">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/inicio" className="flex items-center gap-2">
           <Image
             src="/icons/graduation-cap.svg"
             alt="Logo"
@@ -43,7 +43,7 @@ export default function Header({ usuario }: HeaderProps) {
         >
           {usuario ? (
             <>
-              <LinkNavegacao href="/eventos">
+              <LinkNavegacao href="/inicio">
                 Eventos
               </LinkNavegacao>
 
@@ -70,9 +70,15 @@ export default function Header({ usuario }: HeaderProps) {
               )}
 
               {usuario.perfil === "administrador" && (
-                <LinkNavegacao href="/admin/organizadores">
-                  Aprovar organizadores
-                </LinkNavegacao>
+                <> 
+                  <LinkNavegacao href="/admin/organizadores">
+                    Aprovar organizadores
+                  </LinkNavegacao>
+
+                  <LinkNavegacao href="/admin/eventos">
+                    Aprovar eventos
+                  </LinkNavegacao>
+                </>
               )}
 
               <Link

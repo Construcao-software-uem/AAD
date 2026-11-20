@@ -6,11 +6,10 @@ import CardAtalho from "@/components/gestao/CardAtalho";
 import AtividadeRecente from "@/components/gestao/AtividadeRecente";
 import { exigirPagina } from "@/lib/sessao";
 import {
-  listarEventosPendentes,
-  listarAtividadesModeracao,
+  obterMetricasPlataforma,
+  listarHistoricoModeracao,
 } from "@/services/administracao";
 import { listarSolicitacoesPendentes } from "@/services/organizadores";
-import { listarEventosPublicos } from "@/services/eventos";
 import { formatarDataHora } from "@/lib/formatacao";
 
 const ROTULOS_MODERACAO: Record<string, string> = {
@@ -31,22 +30,16 @@ export default function AdministradorPage() {
 async function ConteudoAdministrador() {
   const usuario = await exigirPagina(["administrador"]);
 
-  const [
-    eventosPendentes,
-    solicitacoesPendentes,
-    eventosAprovados,
-    registros,
-  ] = await Promise.all([
-    listarEventosPendentes(),
+  const [metricas, solicitacoesPendentes, registros] = await Promise.all([
+    obterMetricasPlataforma(),
     listarSolicitacoesPendentes(),
-    listarEventosPublicos(),
-    listarAtividadesModeracao(),
+    listarHistoricoModeracao(5),
   ]);
 
   const atividades = registros.map(registro => ({
     id: registro.id,
     titulo: registro.eventoTitulo,
-    descricao: ROTULOS_MODERACAO[registro.acao] ?? registro.acao,
+    descricao: ROTULOS_MODERACAO[registro.acao],
     icone: "/icons/calendar.svg",
     data: formatarDataHora(registro.criadoEm),
   }));
@@ -57,7 +50,6 @@ async function ConteudoAdministrador() {
 
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
         <div className="mx-auto max-w-7xl space-y-8 px-6 py-10">
-
           <section>
             <h1 className="text-4xl font-bold">
               Painel do administrador
@@ -75,7 +67,7 @@ async function ConteudoAdministrador() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <CardIndicador
                   titulo="Eventos pendentes"
-                  valor={eventosPendentes.length}
+                  valor={metricas.eventosPendentes}
                   icone="/icons/clock.svg"
                   variante="amarelo"
                 />
@@ -86,14 +78,18 @@ async function ConteudoAdministrador() {
                   icone="/icons/user.svg"
                 />
 
-                <div className="sm:col-span-2">
-                  <CardIndicador
-                    titulo="Eventos aprovados"
-                    valor={eventosAprovados.length}
-                    icone="/icons/check.svg"
-                    variante="verde"
-                  />
-                </div>
+                <CardIndicador
+                  titulo="Eventos aprovados"
+                  valor={metricas.eventosAtivos}
+                  icone="/icons/check.svg"
+                  variante="verde"
+                />
+
+                <CardIndicador
+                  titulo="Usuários ativos"
+                  valor={metricas.totalUsuarios}
+                  icone="/icons/user.svg"
+                />
               </div>
 
               <h2 className="text-2xl font-bold">
@@ -113,9 +109,22 @@ async function ConteudoAdministrador() {
                 href="/admin/organizadores"
                 icone="/icons/user.svg"
               />
+
+              <CardAtalho
+                titulo="Todos os eventos"
+                descricao="Visualize e gerencie os eventos da plataforma."
+                href="/admin/todos-os-eventos"
+                icone="/icons/calendar.svg"
+              />
+
+              <CardAtalho
+                titulo="Histórico de moderação"
+                descricao="Consulte o histórico das ações administrativas."
+                href="/admin/historico"
+                icone="/icons/book-open-check.svg"
+              />
             </div>
           </div>
-
         </div>
       </main>
 
