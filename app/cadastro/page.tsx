@@ -163,12 +163,13 @@ export default function CadastroPage() {
                         participe da vida universitária em um só lugar.
                     </p>
                     <Image
-                        src="/images/eventos-academicos.svg"
+                        src="/images/imagem-login.svg"
                         alt=""
                         width={500}
                         height={500}
                         className="mt-8 mx-auto w-full max-w-md h-auto"
                     />
+                    <a href="https://storyset.com/education">Education illustrations by Storyset</a>
                 </section>
                 <section className="bg-slate-50 px-10 py-6 flex flex-col">
                     <div className="md:mt-10">

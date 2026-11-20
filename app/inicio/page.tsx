@@ -1,9 +1,5 @@
 import { Suspense } from "react";
-
 import { obterUsuarioLogado } from "@/lib/sessao";
-
-import BotaoSair from "./botao-sair";
-
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EventoCard from "@/components/eventos/EventoCard";
@@ -33,12 +29,16 @@ async function ConteudoInicio() {
   const usuario = await obterUsuarioLogado();
   const eventos = await listarEventosPublicos();
 
+  const somenteVisualizacao =
+    usuario?.perfil === "organizador" ||
+    usuario?.perfil === "administrador";
+
   return (
     <>
       <Header usuario={usuario} />
 
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <CarrosselEventos eventos={eventos} />
+        <CarrosselEventos eventos={eventos} somenteVisualizacao={somenteVisualizacao}/>
 
         <section className="mx-auto max-w-7xl px-6 py-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -73,16 +73,12 @@ async function ConteudoInicio() {
                   )}
                   local={evento.local}
                   imagem={evento.imagemCapa}
+                  somenteVisualizacao={somenteVisualizacao}
                 />
               ))
             )}
           </div>
 
-          {usuario && (
-            <div className="mt-8">
-              <BotaoSair />
-            </div>
-          )}
         </section>
       </main>
 

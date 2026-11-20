@@ -6,7 +6,13 @@ import {
 } from "@/lib/formatacao-evento";
 import type { EventoPublico } from "@/types/evento";
 
-export default function EventoBanner({ evento }: { evento: EventoPublico }) {
+export default function EventoBanner({
+  evento,
+  somenteVisualizacao = false,
+}: {
+  evento: EventoPublico;
+  somenteVisualizacao?: boolean;
+}) {
   const informacoes = [
     {
       icone: "calendar",
@@ -48,16 +54,18 @@ export default function EventoBanner({ evento }: { evento: EventoPublico }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            className="rounded-lg bg-white px-10 py-3 font-semibold text-[#05479A] transition hover:brightness-90"
-          >
-            Inscrever-se
-          </button>
+        {!somenteVisualizacao && (
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              className="rounded-lg bg-white px-10 py-3 font-semibold text-[#05479A] transition hover:brightness-90"
+            >
+              Inscrever-se
+            </button>
 
-          <BotaoFavorito />
-        </div>
+            <BotaoFavorito />
+          </div>
+        )}
       </div>
 
       <div className="relative aspect-video overflow-hidden rounded-xl">
