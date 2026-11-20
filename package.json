@@ -11,21 +11,21 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "iron-session": "^9.0.1",
-    "next": "16.4.5",
+    "iron-session": "^9.1.0",
+    "next": "^16.4.6",
     "pg": "^8.23.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "^4",
+    "@tailwindcss/turbopack": "^4.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.5",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "eslint-config-next": "^16.4.6",
+    "tailwindcss": "^4.3",
+    "typescript": "^6"
   }
 }
