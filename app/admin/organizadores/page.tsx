@@ -28,7 +28,7 @@ async function ConteudoAprovacao() {
     id: s.id,
     nome: s.nome,
     email: s.email,
-    curso: s.curso,
+    cursos: s.cursos,
     tipo: s.tipo_organizador,
     entidade: s.nome_entidade,
     solicitadoEm: s.criado_em.toLocaleDateString("pt-BR"),
