@@ -1,7 +1,7 @@
 import type { ErroCampo } from "@/types/usuario";
 
-const SENHA_MINIMA = 8;
-const SENHA_MAXIMA = 72;
+export const SENHA_MINIMA = 8;
+export const SENHA_MAXIMA = 72;
 
 export function validarSenha(senha: string, senhaConfirmada: string): ErroCampo[] {
   const erros: ErroCampo[] = [];
