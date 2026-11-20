@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { consultar } from "@/lib/db";
+import { enviarEmailRecuperacao } from "@/lib/email";
 
 const VALIDADE_TOKEN_MINUTOS = 5;
 
@@ -27,6 +28,22 @@ export async function solicitarRecuperacaoSenha(email: string) {
      VALUES ($1, $2, NOW() + $3 * INTERVAL '1 minute')`,
     [usuario.id, tokenHash, VALIDADE_TOKEN_MINUTOS]
   );
+
+  try {
+    await enviarEmailRecuperacao(usuario.email, token, VALIDADE_TOKEN_MINUTOS);
+  } catch (erro) {
+    // Registra os códigos SMTP sem expor o token ou as credenciais.
+    const falha = erro as { code?: string; responseCode?: number } | null;
+    console.error("Falha ao enviar e-mail de recuperação de senha.", {
+      codigo: falha?.code,
+      codigoSMTP: falha?.responseCode,
+    });
+    await consultar(
+      "DELETE FROM token_recuperacao_senha WHERE token_hash = $1",
+      [tokenHash]
+    );
+    return null;
+  }
 
   return {
     email: usuario.email,
