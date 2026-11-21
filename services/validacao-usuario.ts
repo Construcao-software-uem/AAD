@@ -4,8 +4,8 @@ import { LIMITE_NOME_CURSO } from "@/lib/cursos";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMITE_NOME = 100;
 const LIMITE_EMAIL = 255;
-const SENHA_MINIMA = 8;
-const SENHA_MAXIMA = 72;
+export const SENHA_MINIMA = 8;
+export const SENHA_MAXIMA = 72;
 const MAXIMO_CURSOS = 10;
 
 export const limpar = (valor: unknown): string =>
