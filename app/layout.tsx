@@ -13,14 +13,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AAD - Agenda Acadêmica Virtual",
-  description: "A sua agenda acadêmica, sempre em suas mãos",
+  title: "AAD - Agenda Acadêmica Digital",
+  description: "Plataforma de divulgação e gerenciamento de eventos acadêmicos",
+  icons: {
+    icon: "/icons/graduation-cap.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       className={`${jakartaSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

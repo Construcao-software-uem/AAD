@@ -8,9 +8,11 @@ import {
 export default function EventosRelacionados({
   eventos,
   somenteVisualizacao = false,
+  idsEventosInscritos = [],
 }: {
   eventos: EventoPublico[];
   somenteVisualizacao?: boolean;
+  idsEventosInscritos?: number[];
 }) {
   if (eventos.length === 0) return null;
 
@@ -23,7 +25,6 @@ export default function EventosRelacionados({
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {eventos.map((evento) => (
           <EventoCard
-            somenteVisualizacao={somenteVisualizacao}
             key={evento.id}
             id={evento.id}
             titulo={evento.titulo}
@@ -38,6 +39,8 @@ export default function EventosRelacionados({
             )}
             local={evento.local}
             imagem={evento.imagemCapa}
+            somenteVisualizacao={somenteVisualizacao}
+            inscrito={idsEventosInscritos.includes(evento.id)}
           />
         ))}
       </div>

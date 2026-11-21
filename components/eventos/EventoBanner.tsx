@@ -1,18 +1,21 @@
 import Image from "next/image";
 import BotaoFavorito from "@/components/eventos/BotaoFavorito";
+import BotaoInscricao from "@/components/eventos/BotaoInscricao";
 import {
   formatarPeriodoEvento,
   formatarHorarioEvento,
 } from "@/lib/formatacao-evento";
 import type { EventoPublico } from "@/types/evento";
+import type { DisponibilidadeInscricao } from "@/types/inscricao";
 
-export default function EventoBanner({
-  evento,
-  somenteVisualizacao = false,
-}: {
+type EventoBannerProps = {
   evento: EventoPublico;
   somenteVisualizacao?: boolean;
-}) {
+  disponibilidade: DisponibilidadeInscricao;
+  autenticado: boolean;
+};
+
+export default function EventoBanner({evento, somenteVisualizacao = false, disponibilidade, autenticado}: EventoBannerProps) {
   const informacoes = [
     {
       icone: "calendar",
@@ -35,7 +38,7 @@ export default function EventoBanner({
           {evento.categoria}
         </span>
 
-        <h1 className="text-3xl font-bold lg:text-4xl">
+        <h1 className=" text-3xl font-bold lg:text-4xl">
           {evento.titulo}
         </h1>
 
@@ -49,19 +52,28 @@ export default function EventoBanner({
                 height={24}
                 className="shrink-0 brightness-0 invert"
               />
-              <span className="text-sm font-medium">{valor}</span>
+
+              <span className="text-sm font-medium">
+                {valor}
+              </span>
             </div>
           ))}
         </div>
 
+        <p className="text-sm font-medium">
+          {disponibilidade.vagasRestantes > 0
+            ? `${disponibilidade.vagasRestantes} vagas disponíveis`
+            : "O evento não possui vagas."}
+        </p>
+
         {!somenteVisualizacao && (
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="rounded-lg bg-white px-10 py-3 font-semibold text-[#05479A] transition hover:brightness-90"
-            >
-              Inscrever-se
-            </button>
+          <div className="flex items-start gap-3">
+            <div className="max-w-xs flex-1">
+              <BotaoInscricao
+                disponibilidade={disponibilidade}
+                autenticado={autenticado}
+              />
+            </div>
 
             <BotaoFavorito />
           </div>

@@ -15,7 +15,7 @@ import SeletorCursos from "@/components/SeletorCursos";
 import AvatarPerfil from "@/components/perfil/AvatarPerfil";
 import CampoFormulario from "@/components/perfil/CampoFormulario";
 import MensagemErro from "@/components/perfil/MensagemErro";
-import Aviso from "@/components/Aviso";
+import Aviso from "@/components/ui/Aviso";
 import type { Interesse, Perfil } from "@/types/perfil";
 
 type FormularioEdicaoPerfilProps = {
@@ -211,22 +211,27 @@ export default function FormularioEdicaoPerfil({
 
   return (
     <form
-    onSubmit={aoEnviar}
-    noValidate
-    className="space-y-8 rounded-xl bg-white p-8 shadow"
+      onSubmit={aoEnviar}
+      noValidate
+      className="space-y-8 rounded-xl bg-white p-8 shadow"
     >
       {temErros && (
         <Aviso
           tipo="erro"
+          titulo="Falha na atualização"
           mensagem={erros[CAMPO_GERAL] ?? MENSAGEM_VERIFICAR_CAMPOS}
           onFechar={() => setErros({})}
+          fixo
         />
       )}
+
       {sucesso && (
         <Aviso
           tipo="sucesso"
+          titulo="Alterações salvas"
           mensagem={MENSAGEM_SUCESSO}
           onFechar={() => setSucesso(false)}
+          fixo
         />
       )}
 
@@ -289,7 +294,7 @@ export default function FormularioEdicaoPerfil({
         titulo="Seus interesses"
         descricao="Usamos seus interesses para recomendar eventos."
       >
-        <div id="interesses" tabIndex={-1}role="group" aria-label="Interesses" className="flex flex-wrap gap-2">
+        <div id="interesses" tabIndex={-1} role="group" aria-label="Interesses" className="flex flex-wrap gap-2">
           {interessesDisponiveis.map((interesse) => (
             <ChipSelecionavel
               key={interesse.id}

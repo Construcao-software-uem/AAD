@@ -1,20 +1,17 @@
-import { Suspense } from "react";
-import { notFound } from "next/navigation";
-import {
-  buscarEventoPublicoPorId,
-  listarEventosRelacionados,
-} from "@/services/eventos";
-import { obterUsuarioLogado } from "@/lib/sessao";
+import {Suspense} from "react";
+import {notFound} from "next/navigation";
+import {buscarEventoPublicoPorId, listarEventosRelacionados} from "@/services/eventos";
+import { obterUsuarioLogado} from "@/lib/sessao";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EventoBanner from "@/components/eventos/EventoBanner";
 import EventoInformacoes from "@/components/eventos/EventoInformacoes";
 import EventosRelacionados from "@/components/eventos/EventosRelacionados";
 import Link from "next/link";
+import {obterDisponibilidadeInscricao, listarIdsEventosInscritos} from "@/services/inscricoes";
 
-type DetalhesEventoPageProps = {
-  params: Promise<{ id: string }>;
-};
+
+type DetalhesEventoPageProps = {params: Promise<{ id: string }>};
 
 export default function DetalhesEventoPage({ params }: DetalhesEventoPageProps) {
   return (
@@ -46,18 +43,32 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
     notFound();
   }
 
- const usuario = await obterUsuarioLogado();
+  const usuario = await obterUsuarioLogado();
 
-const somenteVisualizacao =
-  usuario?.perfil === "organizador" ||
-  usuario?.perfil === "administrador";
+  const idsEventosInscritos =
+  usuario?.perfil === "comum"
+    ? await listarIdsEventosInscritos(usuario.id)
+    : [];
 
-const eventosRelacionados = await listarEventosRelacionados(
-  evento.id,
-  evento.categoria
-);
+  const disponibilidade = await obterDisponibilidadeInscricao(
+    evento.id,
+    usuario?.id ?? null
+  );
 
-return (
+  if (!disponibilidade) {
+    notFound();
+  }
+
+  const somenteVisualizacao =
+    usuario?.perfil === "organizador" ||
+    usuario?.perfil === "administrador";
+
+  const eventosRelacionados = await listarEventosRelacionados(
+    evento.id,
+    evento.categoria
+  );
+
+  return (
     <div className="flex min-h-screen flex-col">
       <Header usuario={usuario} />
 
@@ -74,6 +85,8 @@ return (
           <EventoBanner
             evento={evento}
             somenteVisualizacao={somenteVisualizacao}
+            disponibilidade={disponibilidade}
+            autenticado={!!usuario}
           />
 
           <EventoInformacoes evento={evento} />
@@ -81,6 +94,7 @@ return (
           <EventosRelacionados
             eventos={eventosRelacionados}
             somenteVisualizacao={somenteVisualizacao}
+            idsEventosInscritos={idsEventosInscritos}
           />
 
         </div>

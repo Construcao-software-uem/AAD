@@ -9,9 +9,11 @@ import Link from "next/link";
 type CarrosselEventosProps = {
     eventos: EventoPublico[];
     somenteVisualizacao?: boolean;
+    idsEventosInscritos?: number[];
 };
 
-export default function CarrosselEventos({ eventos, somenteVisualizacao = false }: CarrosselEventosProps) {
+export default function CarrosselEventos({ eventos, somenteVisualizacao = false, idsEventosInscritos = [] }: CarrosselEventosProps) {
+
     const [indiceAtual, setIndiceAtual] = useState(0);
 
     const indiceAtivo =
@@ -22,6 +24,7 @@ export default function CarrosselEventos({ eventos, somenteVisualizacao = false 
     if (!eventoAtual) {
         return null;
     }
+    const inscrito = idsEventosInscritos.includes(eventoAtual.id);
 
     function avancar() {
         setIndiceAtual((indice) => (indice + 1) % eventos.length);
@@ -93,21 +96,20 @@ export default function CarrosselEventos({ eventos, somenteVisualizacao = false 
                         </div>
                     </dl>
 
-                    {somenteVisualizacao ? (
-                        <Link
-                            href={`/eventos/${eventoAtual.id}`}
-                            className="flex items-center justify-center rounded-xl bg-white px-6 py-4 text-lg font-bold text-black transition hover:bg-gray-100 lg:text-2xl"
-                        >
-                            Ver detalhes
-                        </Link>
-                    ) : (
-                        <button
-                            type="button"
-                            className="rounded-xl bg-white px-6 py-4 text-lg font-bold text-black transition hover:bg-gray-100 lg:text-2xl"
-                        >
-                            Inscreva-se gratuitamente!
-                        </button>
-                    )}
+                    <Link
+                        href={`/eventos/${eventoAtual.id}`}
+                        className={`flex items-center justify-center rounded-xl px-6 py-4 text-center text-lg font-bold transition hover:brightness-90 lg:text-2xl ${inscrito
+                                ? "bg-gray-200 text-gray-600"
+                                : "bg-white text-black"
+                            }`}
+                    >
+                        {somenteVisualizacao
+                            ? "Ver detalhes"
+                            : inscrito
+                                ? "Já inscrito"
+                                : "Inscreva-se gratuitamente!"}
+                    </Link>
+
                 </div>
             </div>
 
@@ -155,8 +157,8 @@ export default function CarrosselEventos({ eventos, somenteVisualizacao = false 
                             aria-pressed={indiceAtivo === indice}
                             title={evento.titulo}
                             className={`w-60 shrink-0 cursor-pointer rounded-xl border-2 bg-white px-3 py-2 text-left text-black transition ${indiceAtivo === indice
-                                    ? "border-[#05479A]"
-                                    : "border-transparent hover:border-blue-200"
+                                ? "border-[#05479A]"
+                                : "border-transparent hover:border-blue-200"
                                 }`}
                         >
                             <span className="block truncate text-sm font-semibold">

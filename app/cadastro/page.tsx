@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import SeletorCursos from "@/components/SeletorCursos";
+import Aviso from "@/components/ui/Aviso";
+
 export default function CadastroPage() {
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [mostrarSenhaConfirmada, setMostrarSenhaConfirmada] = useState(false);
@@ -27,7 +29,7 @@ export default function CadastroPage() {
         }
     }
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault();        
+        event.preventDefault();
         setSucesso("");
         const form = event.currentTarget;
         const formData = new FormData(form);
@@ -113,8 +115,8 @@ export default function CadastroPage() {
                     primeiro?.campo ?? "",
                     corpo?.titulo ?? "Erro ao cadastrar",
                     primeiro?.mensagem ??
-                        corpo?.mensagem ??
-                        "Não foi possível concluir o cadastro. Tente novamente."
+                    corpo?.mensagem ??
+                    "Não foi possível concluir o cadastro. Tente novamente."
                 );
                 return;
             }
@@ -189,60 +191,21 @@ export default function CadastroPage() {
                         </p>
                         <form className="mt-8 space-y-4" onSubmit={handleSubmit} noValidate>
                             {erro.titulo && (
-                                <div
-                                    role="alert"
-                                    className="flex items-start gap-4 bg-red-200 rounded-xl p-4"
-                                >
-                                    <div className="bg-red-700 rounded-full p-2 shrink-0">
-                                        <Image
-                                            src="/icons/circle-alert.svg"
-                                            alt=""
-                                            width={24}
-                                            height={24}
-                                            className="brightness-0 invert"
-                                        />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className="text-lg font-semibold">
-                                            {erro.titulo}
-                                        </h3>
-                                        <p className="text-sm text-gray-800">
-                                            {erro.mensagem}
-                                        </p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        aria-label="Fechar alerta"
-                                        onClick={() => setErro({ campo: "", titulo: "", mensagem: "" })}
-                                        className="cursor-pointer shrink-0"
-                                    >
-                                        <Image
-                                            src="/icons/x.svg"
-                                            alt=""
-                                            width={20}
-                                            height={20}
-                                        />
-                                    </button>
-                                </div>
+                                <Aviso
+                                    tipo="erro"
+                                    titulo={erro.titulo}
+                                    mensagem={erro.mensagem}
+                                    onFechar={() => setErro({ campo: "", titulo: "", mensagem: "" })}
+                                />
                             )}
+
                             {sucesso && (
-                                <div
-                                    role="status"
-                                    className="flex items-start gap-4 bg-green-200 rounded-xl p-4"
-                                >
-                                    <div className="flex-1">
-                                        <h3 className="text-lg font-semibold">Cadastro realizado!</h3>
-                                        <p className="text-sm text-gray-800">{sucesso}</p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        aria-label="Fechar aviso"
-                                        onClick={() => setSucesso("")}
-                                        className="cursor-pointer shrink-0"
-                                    >
-                                        <Image src="/icons/x.svg" alt="" width={20} height={20} />
-                                    </button>
-                                </div>
+                                <Aviso
+                                    tipo="sucesso"
+                                    titulo="Cadastro realizado!"
+                                    mensagem={sucesso}
+                                    onFechar={() => setSucesso("")}
+                                />
                             )}
                             <div>
                                 <p className="mb-3">Selecione seu perfil</p>
@@ -316,7 +279,7 @@ export default function CadastroPage() {
                                             aria-invalid={erro.campo === "nome"}
                                             autoComplete="name"
                                             onChange={() => limparErro("nome")}
-                                            />
+                                        />
                                     </div>
                                 </div>
                                 <div>
@@ -341,7 +304,7 @@ export default function CadastroPage() {
                                             aria-invalid={erro.campo === "email"}
                                             autoComplete="email"
                                             onChange={() => limparErro("email")}
-                                            />
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -381,9 +344,9 @@ export default function CadastroPage() {
                                                 required
                                                 placeholder="Exemplo: Conectadas"
                                                 className={`w-full border ${bordaCampo("nomeEntidade")} rounded-md p-3 bg-white pl-10 shadow-sm placeholder:text-gray-400`}
-                                            aria-invalid={erro.campo === "nomeEntidade"}
-                                            onChange={() => limparErro("nomeEntidade")}
-                                        />
+                                                aria-invalid={erro.campo === "nomeEntidade"}
+                                                onChange={() => limparErro("nomeEntidade")}
+                                            />
                                         </div>
                                     </div>
                                     <div>
