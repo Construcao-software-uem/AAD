@@ -7,7 +7,7 @@ CREATE TABLE usuario (
     email                  VARCHAR(255) NOT NULL UNIQUE,
     senha_hash             VARCHAR(255) NOT NULL,
     foto_perfil            VARCHAR(255),
-    status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado
+    status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado | excluido
     perfil                 VARCHAR(20)  NOT NULL DEFAULT 'comum',   -- comum | organizador | administrador
     tipo_organizador       VARCHAR(30),                             -- professor | entidade | coordenador (só organizador)
     nome_entidade          VARCHAR(150),                            -- só organizador de entidade
