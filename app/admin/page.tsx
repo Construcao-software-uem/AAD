@@ -121,6 +121,13 @@ async function ConteudoAdministrador() {
                                 icone="/icons/calendar.svg"
                             />
 
+                            <CardAtalho
+                                titulo="Gerenciar contas"
+                                descricao="Consulte os usuários cadastrados e a situação das contas."
+                                href="/admin/contas"
+                                icone="/icons/user.svg"
+                            />
+
                         </div>
                     </div>
                 </div>

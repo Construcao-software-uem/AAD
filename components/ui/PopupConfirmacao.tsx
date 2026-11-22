@@ -7,6 +7,7 @@ type PopupConfirmacaoProps = {
   titulo: string;
   mensagem: string;
   textoConfirmar: string;
+  processando?: boolean;
   onConfirmar: () => void;
   onCancelar: () => void;
 };
@@ -16,6 +17,7 @@ export default function PopupConfirmacao({
   titulo,
   mensagem,
   textoConfirmar,
+  processando = false,
   onConfirmar,
   onCancelar,
 }: PopupConfirmacaoProps) {
@@ -36,7 +38,10 @@ export default function PopupConfirmacao({
   return (
     <dialog
       ref={popup}
-      onCancel={onCancelar}
+      onCancel={(event) => {
+        if (processando) event.preventDefault();
+        else onCancelar();
+      }}
       aria-label={titulo}
       className="m-auto w-[90vw] max-w-sm rounded-2xl bg-white p-6 text-black shadow-xl backdrop:bg-black/50"
     >
@@ -50,6 +55,7 @@ export default function PopupConfirmacao({
         <button
           type="button"
           onClick={onCancelar}
+          disabled={processando}
           className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-100"
         >
           Cancelar
@@ -58,6 +64,7 @@ export default function PopupConfirmacao({
         <button
           type="button"
           onClick={onConfirmar}
+          disabled={processando}
           className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
         >
           {textoConfirmar}
