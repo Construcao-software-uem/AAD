@@ -26,7 +26,7 @@ function LinkNavegacao({
 export default function Header({ usuario }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 bg-linear-to-b from-[#05479A] to-[#001629] text-white">
-      <div className="flex items-center justify-between px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
         <Link href={rotaInicialPorPerfil(usuario?.perfil)} className="flex items-center gap-2">
           <Image
             src="/icons/graduation-cap.svg"
@@ -39,7 +39,7 @@ export default function Header({ usuario }: HeaderProps) {
 
         <nav
           aria-label="Navegação principal"
-          className="flex items-center gap-6"
+          className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2"
         >
           {usuario ? (
             <>
@@ -95,7 +95,7 @@ export default function Header({ usuario }: HeaderProps) {
 
               <Link
                 href="/perfil"
-                className="rounded-full border border-white/60 px-3 py-1 hover:bg-white/10"
+                className="min-w-0 rounded-full border border-white/60 px-3 py-1 wrap-anywhere hover:bg-white/10"
               >
                 {usuario.nome}
               </Link>
