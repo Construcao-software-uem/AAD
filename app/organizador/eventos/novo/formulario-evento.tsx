@@ -15,13 +15,13 @@ import type { ErroCampo } from "@/types/usuario";
 
 const CAMPOS = [
   { nome: "titulo", rotulo: "Nome do evento", larguraTotal: true, atributos: { maxLength: 150 } },
+  { nome: "categoria", rotulo: "Categoria" },
+  { nome: "capacidadeMaxima", rotulo: "Número máximo de inscritos", atributos: { type: "number", min: 1, max: 2147483647 } },
   { nome: "dataHoraInicio", rotulo: "Data e horário de início", atributos: { type: "datetime-local" } },
   { nome: "dataHoraFim", rotulo: "Data e horário de término", atributos: { type: "datetime-local" } },
   { nome: "local", rotulo: "Local", larguraTotal: true, atributos: { maxLength: 150 } },
-  { nome: "capacidadeMaxima", rotulo: "Número máximo de inscritos", atributos: { type: "number", min: 1, max: 2147483647 } },
-  { nome: "categoria", rotulo: "Categoria" },
-  { nome: "imagemCapa", rotulo: "Imagem de capa", larguraTotal: true, atributos: { type: "file", accept: "image/jpeg,image/png" } },
   { nome: "descricao", rotulo: "Descrição", larguraTotal: true },
+  { nome: "imagemCapa", rotulo: "Imagem de capa", larguraTotal: true, atributos: { type: "file", accept: "image/jpeg,image/png" } },
 ] as const;
 
 type Retorno = { sucesso: boolean; mensagem: string; campos?: ErroCampo[] };
@@ -71,7 +71,7 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
 
   return (
     <form onSubmit={enviar}>
-      <fieldset disabled={enviando} className="grid gap-4 sm:grid-cols-2">
+      <fieldset disabled={enviando} className="grid min-w-0 gap-x-5 gap-y-6 sm:grid-cols-2">
         {CAMPOS.map((campo) => {
           const erro = retorno?.campos?.find(({ campo: nome }) => nome === campo.nome);
           const descricoes = [
@@ -87,12 +87,12 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
             required: true,
             "aria-invalid": erro ? true : undefined,
             "aria-describedby": descricoes || undefined,
-            className: `w-full min-w-0 rounded-md border bg-white p-3 text-sm shadow-sm ${erro ? "border-red-600" : "border-slate-300"}`,
+            className: `w-full min-w-0 rounded-xl border bg-slate-50/70 px-3.5 py-3 text-sm text-slate-900 transition focus-visible:border-[#05479A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${erro ? "border-red-600" : "border-slate-300"}`,
           };
 
           return (
-            <div key={campo.nome} className={"larguraTotal" in campo ? "sm:col-span-2" : undefined}>
-              <label htmlFor={campo.nome} className="mb-2 block text-sm font-medium">
+            <div key={campo.nome} className={`min-w-0 ${"larguraTotal" in campo ? "sm:col-span-2" : ""}`}>
+              <label htmlFor={campo.nome} className="mb-2 block text-sm font-semibold">
                 {campo.rotulo}
               </label>
               {campo.nome === "categoria" ? (
@@ -108,6 +108,9 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
               ) : campo.nome === "dataHoraFim" ? (
                 <input {...controle} {...campo.atributos} min={inicioNoIntervalo ? inicio : undefined}
                   max={inicioNoIntervalo ? somarMeses(inicio, MESES_DE_DURACAO) : undefined} />
+              ) : campo.nome === "imagemCapa" ? (
+                <input {...controle} {...campo.atributos}
+                  className={`${controle.className} border-dashed file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-100 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#05479A] hover:file:bg-blue-200`} />
               ) : "atributos" in campo ? (
                 <input {...controle} {...campo.atributos} />
               ) : (
@@ -136,13 +139,15 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
           );
         })}
       </fieldset>
-      <button
-        type="submit"
-        disabled={enviando || retorno?.sucesso}
-        className="mt-5 w-full cursor-pointer rounded-md bg-[#05479A] p-3 font-semibold text-white shadow-sm transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {enviando ? "Enviando..." : "Criar evento"}
-      </button>
+      <div className="mt-7 flex justify-end border-t border-slate-200 pt-5">
+        <button
+          type="submit"
+          disabled={enviando || retorno?.sucesso}
+          className="w-full cursor-pointer rounded-xl bg-[#05479A] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#073B73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        >
+          {enviando ? "Enviando..." : "Enviar para aprovação"}
+        </button>
+      </div>
       <dialog
         ref={dialogo}
         aria-labelledby="titulo-retorno"
