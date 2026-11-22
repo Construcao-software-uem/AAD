@@ -1,4 +1,5 @@
-import { consultar } from "@/lib/db";
+import type { PoolClient } from "pg";
+import { consultar, transacao } from "@/lib/db";
 import type { Usuario } from "@/types/usuario";
 import { UsuarioNaoEncontradoError } from "@/services/perfil";
 
@@ -59,47 +60,75 @@ export async function alterarStatusConta(
     throw new PropriaContaError();
   }
 
-  const resultado = await consultar(
-    `UPDATE usuario
-        SET status = $2
-      WHERE id = $1 AND status <> 'excluido'
-        AND ($2 = 'ativo' OR NOT EXISTS (
-          SELECT 1 FROM evento
-           WHERE organizador_id = $1
-             AND status = 'aprovado'
-             AND data_hora_inicio <= statement_timestamp()
-             AND data_hora_fim > statement_timestamp()
-        ))
-      RETURNING id`,
-    [contaId, status]
-  );
+  await transacao(async (client) => {
+    const statusAtual = await buscarStatusConta(client, contaId);
+    if (statusAtual === status) return;
 
-  if (resultado.rowCount === 0) {
-    const conta = await consultar(
-      "SELECT id FROM usuario WHERE id = $1 AND status <> 'excluido'",
-      [contaId]
+    const resultado = await client.query(
+      `UPDATE usuario
+          SET status = $2
+        WHERE id = $1
+          AND ($2 = 'ativo' OR NOT EXISTS (
+            SELECT 1 FROM evento
+             WHERE organizador_id = $1
+               AND status = 'aprovado'
+               AND data_hora_inicio <= statement_timestamp()
+               AND data_hora_fim > statement_timestamp()
+          ))
+        RETURNING id`,
+      [contaId, status]
     );
-    if (conta.rowCount === 0) throw new UsuarioNaoEncontradoError();
-    throw new ContaComEventoEmAndamentoError();
-  }
+
+    if (resultado.rowCount === 0) throw new ContaComEventoEmAndamentoError();
+
+    await registrarAcaoConta(
+      client,
+      contaId,
+      administradorId,
+      status === "ativo" ? "reativado" : "desativado"
+    );
+  });
 }
 
 export async function excluirConta(contaId: number, administradorId: number): Promise<void> {
   if (contaId === administradorId) throw new PropriaContaError();
 
-  const resultado = await consultar(
-    `UPDATE usuario
-        SET status = 'excluido'
-      WHERE id = $1 AND status <> 'excluido'
-        AND NOT EXISTS (SELECT 1 FROM evento WHERE organizador_id = $1)
-        AND NOT EXISTS (SELECT 1 FROM log_moderacao WHERE administrador_id = $1)
-      RETURNING id`,
+  await transacao(async (client) => {
+    await buscarStatusConta(client, contaId);
+
+    const resultado = await client.query(
+      `UPDATE usuario
+          SET status = 'excluido'
+        WHERE id = $1
+          AND NOT EXISTS (SELECT 1 FROM evento WHERE organizador_id = $1)
+          AND NOT EXISTS (SELECT 1 FROM log_moderacao WHERE administrador_id = $1)
+        RETURNING id`,
+      [contaId]
+    );
+
+    if (resultado.rowCount === 0) throw new ContaComVinculosError();
+
+    await registrarAcaoConta(client, contaId, administradorId, "excluido");
+  });
+}
+
+async function buscarStatusConta(client: PoolClient, contaId: number): Promise<Conta["status"]> {
+  const { rows } = await client.query<{ status: Conta["status"] }>(
+    "SELECT status FROM usuario WHERE id = $1 AND status <> 'excluido' FOR UPDATE",
     [contaId]
   );
+  if (!rows[0]) throw new UsuarioNaoEncontradoError();
+  return rows[0].status;
+}
 
-  if (resultado.rowCount === 0) {
-    const conta = await consultar("SELECT id FROM usuario WHERE id = $1 AND status <> 'excluido'", [contaId]);
-    if (conta.rowCount === 0) throw new UsuarioNaoEncontradoError();
-    throw new ContaComVinculosError();
-  }
+async function registrarAcaoConta(
+  client: PoolClient,
+  contaId: number,
+  administradorId: number,
+  acao: "desativado" | "reativado" | "excluido"
+): Promise<void> {
+  await client.query(
+    "INSERT INTO log_conta (usuario_id, administrador_id, acao) VALUES ($1, $2, $3)",
+    [contaId, administradorId, acao]
+  );
 }

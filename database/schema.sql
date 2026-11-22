@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS token_recuperacao_senha, usuario_curso, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
+DROP TABLE IF EXISTS log_conta, token_recuperacao_senha, usuario_curso, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
@@ -14,6 +14,14 @@ CREATE TABLE usuario (
     solicitou_organizador  BOOLEAN      NOT NULL DEFAULT FALSE,     -- H007
     status_solicitacao     VARCHAR(20) CHECK (status_solicitacao IN ('pendente', 'aprovada', 'recusada')),  -- H007: NULL = nunca solicitou
     criado_em              TIMESTAMP    NOT NULL DEFAULT NOW()      -- H015
+);
+
+CREATE TABLE log_conta (
+    id                SERIAL PRIMARY KEY,
+    usuario_id        INTEGER NOT NULL REFERENCES usuario(id),
+    administrador_id  INTEGER NOT NULL REFERENCES usuario(id),
+    acao              VARCHAR(20) NOT NULL CHECK (acao IN ('desativado', 'reativado', 'excluido')),
+    criado_em         TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE token_recuperacao_senha (
