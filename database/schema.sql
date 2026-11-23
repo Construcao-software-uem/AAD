@@ -1,20 +1,35 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS inscricao, evento, usuario CASCADE;
+DROP TABLE IF EXISTS log_conta, token_recuperacao_senha, usuario_curso, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
     nome                   VARCHAR(100) NOT NULL,
     email                  VARCHAR(255) NOT NULL UNIQUE,
     senha_hash             VARCHAR(255) NOT NULL,
-    curso                  VARCHAR(100),
     foto_perfil            VARCHAR(255),
-    status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado
+    status                 VARCHAR(20)  NOT NULL DEFAULT 'ativo',   -- ativo | desativado | excluido
     perfil                 VARCHAR(20)  NOT NULL DEFAULT 'comum',   -- comum | organizador | administrador
     tipo_organizador       VARCHAR(30),                             -- professor | entidade | coordenador (só organizador)
     nome_entidade          VARCHAR(150),                            -- só organizador de entidade
     solicitou_organizador  BOOLEAN      NOT NULL DEFAULT FALSE,     -- H007
     status_solicitacao     VARCHAR(20) CHECK (status_solicitacao IN ('pendente', 'aprovada', 'recusada')),  -- H007: NULL = nunca solicitou
     criado_em              TIMESTAMP    NOT NULL DEFAULT NOW()      -- H015
+);
+
+CREATE TABLE log_conta (
+    id                SERIAL PRIMARY KEY,
+    usuario_id        INTEGER NOT NULL REFERENCES usuario(id),
+    administrador_id  INTEGER NOT NULL REFERENCES usuario(id),
+    acao              VARCHAR(20) NOT NULL CHECK (acao IN ('desativado', 'reativado', 'excluido')),
+    criado_em         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE token_recuperacao_senha (
+    id          SERIAL PRIMARY KEY,
+    usuario_id  INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    token_hash  VARCHAR(64) NOT NULL UNIQUE,
+    expira_em   TIMESTAMPTZ NOT NULL,
+    usado_em    TIMESTAMPTZ
 );
 
 CREATE TABLE evento (
@@ -29,6 +44,7 @@ CREATE TABLE evento (
     capacidade_maxima    INTEGER      NOT NULL CHECK (capacidade_maxima > 0),
     total_visualizacoes  INTEGER      NOT NULL DEFAULT 0,           -- H011
     status               VARCHAR(20)  NOT NULL DEFAULT 'pendente',  -- pendente | aprovado | rejeitado | cancelado
+    motivo_rejeicao      TEXT,
     organizador_id       INTEGER      NOT NULL REFERENCES usuario(id),
     criado_em            TIMESTAMP    NOT NULL DEFAULT NOW(),
     CHECK (data_hora_fim > data_hora_inicio)                        -- H010
@@ -42,4 +58,28 @@ CREATE TABLE inscricao (
     status               VARCHAR(20) NOT NULL DEFAULT 'confirmada', -- confirmada | cancelada
     presenca_confirmada  BOOLEAN     NOT NULL DEFAULT FALSE,
     UNIQUE (usuario_id, evento_id)                                  -- H012: sem inscrição duplicada
+);
+
+CREATE TABLE log_moderacao (
+    id                SERIAL PRIMARY KEY,
+    evento_id         INTEGER,                                      -- H004
+    evento_titulo     VARCHAR(150) NOT NULL,                        
+    administrador_id  INTEGER      NOT NULL REFERENCES usuario(id),
+    acao              VARCHAR(20)  NOT NULL,                        -- aprovado | rejeitado | editado | excluido
+    motivo            TEXT,
+    criado_em         TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+CREATE TABLE interesse (
+    id                   SERIAL PRIMARY KEY,
+    nome                 VARCHAR(50) NOT NULL UNIQUE
+);
+CREATE TABLE usuario_interesse (
+    usuario_id           INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    interesse_id         INTEGER NOT NULL REFERENCES interesse(id) ON DELETE CASCADE,
+    PRIMARY KEY (usuario_id, interesse_id)
+);
+CREATE TABLE usuario_curso (
+    usuario_id  INTEGER      NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    curso       VARCHAR(100) NOT NULL,
+    PRIMARY KEY (usuario_id, curso)
 );

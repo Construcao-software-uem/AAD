@@ -1,5 +1,7 @@
 import type { PoolClient } from "pg"
 import { consultar, pool } from "@/lib/db";
+import { consultar, pool } from "@/lib/db";
+import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
 import {
@@ -13,6 +15,8 @@ import {
 } from "@/lib/limites-evento";
 import type { EventoGerenciavel, EventoGestao } from "@/types/evento";
 import type { ErroCampo, PerfilUsuario } from "@/types/usuario";
+import type { ErroCampo } from "@/types/usuario";
+import type { EventoPublico } from "@/types/evento";
 
 const CAMPOS_TEXTO = [
   { campo: "titulo", rotulo: "Nome", limite: 150 },
@@ -94,7 +98,7 @@ function validarDadosEvento(
   }
 
   if (typeof capacidadeMaxima !== "number" || !Number.isInteger(capacidadeMaxima) ||
-      capacidadeMaxima < 1 || capacidadeMaxima > 2_147_483_647) {
+    capacidadeMaxima < 1 || capacidadeMaxima > 2_147_483_647) {
     campos.push({ campo: "capacidadeMaxima", mensagem: "Informe um número inteiro de vagas entre 1 e 2.147.483.647." });
   }
 
@@ -402,5 +406,71 @@ export async function listarEventosParaGestao(gestor: Gestor) {
       ORDER BY e.data_hora_inicio DESC, e.id DESC`,
     [gestor.perfil === "administrador", gestor.id]
   );
+export async function listarEventosDoOrganizador(
+  organizadorId: number
+): Promise<EventoDoOrganizador[]> {
+  const { rows } = await consultar<EventoDoOrganizador>(
+    `SELECT id, titulo, local, categoria, status,
+            data_hora_inicio AS "dataHoraInicio",
+            motivo_rejeicao AS "motivoRejeicao"
+       FROM evento
+      WHERE organizador_id = $1
+      ORDER BY criado_em DESC`,
+    [organizadorId]
+  );
+
+  return rows;
+}
+
+const CONSULTA_EVENTOS_PUBLICOS = `
+  SELECT
+    e.id,
+    e.titulo,
+    e.descricao,
+    to_char(e.data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraInicio",
+    to_char(e.data_hora_fim, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraFim",
+    e.local,
+    e.categoria,
+    e.imagem_capa AS "imagemCapa",
+    COALESCE(NULLIF(btrim(u.nome_entidade), ''), u.nome) AS "nomeOrganizador"
+  FROM evento e
+  JOIN usuario u ON u.id = e.organizador_id
+  WHERE e.status = $1
+`;
+
+export async function listarEventosPublicos(): Promise<EventoPublico[]> {
+  const { rows } = await pool.query<EventoPublico>(
+    `${CONSULTA_EVENTOS_PUBLICOS}
+     ORDER BY e.criado_em DESC, e.id DESC`,
+    ["aprovado"]
+  );
+
+  return rows;
+}
+
+export async function buscarEventoPublicoPorId(
+  id: number
+): Promise<EventoPublico | null> {
+  const { rows } = await pool.query<EventoPublico>(
+    `${CONSULTA_EVENTOS_PUBLICOS} AND e.id = $2`,
+    ["aprovado", id]
+  );
+
+  return rows[0] ?? null;
+}
+
+export async function listarEventosRelacionados(
+  id: number,
+  categoria: string
+): Promise<EventoPublico[]> {
+  const { rows } = await pool.query<EventoPublico>(
+    `${CONSULTA_EVENTOS_PUBLICOS}
+     AND e.categoria = $2
+     AND e.id <> $3
+     ORDER BY e.data_hora_inicio ASC
+     LIMIT 5`,
+    ["aprovado", categoria, id]
+  );
+
   return rows;
 }
