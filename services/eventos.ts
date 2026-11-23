@@ -1,3 +1,5 @@
+import type { PoolClient } from "pg"
+import { consultar, pool } from "@/lib/db";
 import { consultar, pool } from "@/lib/db";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
@@ -11,6 +13,8 @@ import {
   MESES_PARA_INICIO,
   somarMeses,
 } from "@/lib/limites-evento";
+import type { EventoGerenciavel, EventoGestao } from "@/types/evento";
+import type { ErroCampo, PerfilUsuario } from "@/types/usuario";
 import type { ErroCampo } from "@/types/usuario";
 import type { EventoPublico } from "@/types/evento";
 
@@ -20,18 +24,29 @@ const CAMPOS_TEXTO = [
   { campo: "local", rotulo: "Local", limite: 150 },
 ] as const;
 
-type EventoCriado = { id: number; status: "pendente" };
+const PREFIXO_CAPA = "/api/eventos/capas/";
 
-type ResultadoCriacao =
+// Quem está pedindo a ação (vem da sessão).
+type Gestor = { id: number; perfil: PerfilUsuario };
+
+type DadosEvento = {
+  titulo: string;
+  descricao: string;
+  local: string;
+  categoria: string;
+  dataHoraInicio: string;
+  dataHoraFim: string;
+  capacidadeMaxima: number;
+};
+
+type ResultadoValidacao =
   | { tipo: "invalido"; campos: ErroCampo[] }
-  | { tipo: "acesso-negado" }
-  | { tipo: "duplicado" }
-  | { tipo: "criado"; evento: EventoCriado };
+  | { tipo: "valido"; valores: DadosEvento };
 
-export async function criarEvento(
+function validarDadosEvento(
   dados: Record<string, unknown>,
-  organizadorId: number
-): Promise<ResultadoCriacao> {
+  inicioAtual?: string
+): ResultadoValidacao {
   const campos: ErroCampo[] = [];
   const textos = CAMPOS_TEXTO.map((definicao) => {
     const { campo, rotulo } = definicao;
@@ -65,10 +80,11 @@ export async function criarEvento(
   const hoje = dataAtualEvento();
   const inicioMinimo = `${hoje}T00:00`;
   const inicioMaximo = somarMeses(`${hoje}T23:59`, MESES_PARA_INICIO);
+  const inicioInalterado = inicioAtual !== undefined && dataHoraInicio === inicioAtual;
 
   if (!inicioValido) {
     campos.push({ campo: "dataHoraInicio", mensagem: "Informe uma data e horário de início válidos." });
-  } else if (dataHoraInicio < inicioMinimo || dataHoraInicio > inicioMaximo) {
+  } else if (!inicioInalterado && (dataHoraInicio < inicioMinimo || dataHoraInicio > inicioMaximo)) {
     campos.push({ campo: "dataHoraInicio", mensagem: `O início deve ser entre hoje e os próximos ${MESES_PARA_INICIO} meses.` });
   }
   if (!fimValido) {
@@ -86,9 +102,44 @@ export async function criarEvento(
     campos.push({ campo: "capacidadeMaxima", mensagem: "Informe um número inteiro de vagas entre 1 e 2.147.483.647." });
   }
 
+  if (campos.length > 0 || !inicioValido || !fimValido || typeof capacidadeMaxima !== "number") {
+    return { tipo: "invalido", campos };
+  }
+
+  const [titulo = "", descricao = "", local = ""] = textos;
+  return {
+    tipo: "valido",
+    valores: { titulo, descricao, local, categoria, dataHoraInicio, dataHoraFim, capacidadeMaxima },
+  };
+}
+
+function enviouArquivo(valor: unknown): boolean {
+  return valor instanceof File && valor.size > 0;
+}
+
+type EventoCriado = { id: number; status: "pendente" };
+
+type ResultadoCriacao =
+  | { tipo: "invalido"; campos: ErroCampo[] }
+  | { tipo: "acesso-negado" }
+  | { tipo: "duplicado" }
+  | { tipo: "criado"; evento: EventoCriado };
+
+export async function criarEvento(
+  dados: Record<string, unknown>,
+  organizadorId: number
+): Promise<ResultadoCriacao> {
+  const validacao = validarDadosEvento(dados);
+  const campos: ErroCampo[] = validacao.tipo === "invalido" ? [...validacao.campos] : [];
+
   const capa = await validarCapa(dados.imagemCapa);
   if (capa.erro) campos.push({ campo: "imagemCapa", mensagem: capa.erro });
-  if (campos.length > 0 || capa.erro) return { tipo: "invalido", campos };
+  if (validacao.tipo === "invalido" || campos.length > 0 || capa.erro) {
+    return { tipo: "invalido", campos };
+  }
+
+  const { titulo, descricao, local, categoria, dataHoraInicio, dataHoraFim, capacidadeMaxima } =
+    validacao.valores;
 
   const cliente = await pool.connect();
   let nomeCapa: string | undefined;
@@ -104,7 +155,6 @@ export async function criarEvento(
     );
     if (!organizador.rowCount) return { tipo: "acesso-negado" };
 
-    const [titulo] = textos;
     const duplicado = await cliente.query(
       `SELECT 1 FROM evento
         WHERE organizador_id = $1 AND data_hora_inicio = $2
@@ -122,7 +172,7 @@ export async function criarEvento(
           data_hora_inicio, data_hora_fim, capacidade_maxima, organizador_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING id, status`,
-      [...textos, categoria, `/api/eventos/capas/${nomeCapa}`, dataHoraInicio, dataHoraFim, capacidadeMaxima, organizadorId]
+      [titulo, descricao, local, categoria, `${PREFIXO_CAPA}${nomeCapa}`, dataHoraInicio, dataHoraFim, capacidadeMaxima, organizadorId]
     );
     await cliente.query("COMMIT");
     evento = rows[0];
@@ -137,6 +187,225 @@ export async function criarEvento(
   }
 }
 
+const SQL_EVENTO = `
+  SELECT id, titulo, descricao, local, categoria, imagem_capa, capacidade_maxima,
+         to_char(data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI') AS inicio,
+         to_char(data_hora_fim, 'YYYY-MM-DD"T"HH24:MI') AS fim,
+         status, organizador_id
+    FROM evento
+   WHERE id = $1`;
+
+type BuscaEvento =
+  | { tipo: "nao-encontrado" }
+  | { tipo: "acesso-negado" }
+  | { tipo: "ok"; evento: EventoGerenciavel };
+
+function avaliarAcesso(evento: EventoGerenciavel | undefined, gestor: Gestor): BuscaEvento {
+  if (!evento) return { tipo: "nao-encontrado" };
+
+  const podeGerenciar =
+    gestor.perfil === "administrador" ||
+    (gestor.perfil === "organizador" && evento.organizador_id === gestor.id);
+
+  return podeGerenciar ? { tipo: "ok", evento } : { tipo: "acesso-negado" };
+}
+
+async function buscarEventoTravado(cliente: PoolClient, id: number, gestor: Gestor) {
+  const { rows } = await cliente.query<EventoGerenciavel>(`${SQL_EVENTO} FOR UPDATE`, [id]);
+  return avaliarAcesso(rows[0], gestor);
+}
+
+export async function buscarEventoParaEdicao(id: number, gestor: Gestor) {
+  const { rows } = await consultar<EventoGerenciavel>(SQL_EVENTO, [id]);
+  return avaliarAcesso(rows[0], gestor);
+}
+
+async function removerArquivoDaCapa(caminho: string) {
+  if (!caminho.startsWith(PREFIXO_CAPA)) return;
+  await removerCapa(caminho.slice(PREFIXO_CAPA.length)).catch((erro) =>
+    console.error("Erro ao remover arquivo de capa:", erro)
+  );
+}
+
+type ResultadoEdicao =
+  | { tipo: "nao-encontrado" }
+  | { tipo: "acesso-negado" }
+  | { tipo: "cancelado" }
+  | { tipo: "invalido"; campos: ErroCampo[] }
+  | { tipo: "sem-alteracao" }
+  | { tipo: "duplicado" }
+  | { tipo: "editado"; evento: { id: number; status: string } };
+
+const normalizarQuebras = (texto: string) => texto.replace(/\r\n/g, "\n");
+
+export async function editarEvento(
+  id: number,
+  gestor: Gestor,
+  dados: Record<string, unknown>
+): Promise<ResultadoEdicao> {
+  const cliente = await pool.connect();
+  let nomeCapaNova: string | undefined;
+  let confirmado = false;
+  try {
+    await cliente.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+
+    const busca = await buscarEventoTravado(cliente, id, gestor);
+    if (busca.tipo !== "ok") return busca;
+    const { evento } = busca;
+    if (evento.status === "cancelado") return { tipo: "cancelado" };
+
+    const validacao = validarDadosEvento(dados, evento.inicio);
+    const campos: ErroCampo[] = validacao.tipo === "invalido" ? [...validacao.campos] : [];
+
+    let capaNova: Parameters<typeof salvarCapa>[0] | undefined;
+    if (enviouArquivo(dados.imagemCapa)) {
+      const capa = await validarCapa(dados.imagemCapa);
+      if (capa.erro) campos.push({ campo: "imagemCapa", mensagem: capa.erro });
+      else capaNova = capa;
+    }
+    if (validacao.tipo === "invalido" || campos.length > 0) {
+      return { tipo: "invalido", campos };
+    }
+
+    const { valores } = validacao;
+    const alterado =
+      valores.titulo !== evento.titulo ||
+      normalizarQuebras(valores.descricao) !== normalizarQuebras(evento.descricao) ||
+      valores.local !== evento.local ||
+      valores.categoria !== evento.categoria ||
+      valores.dataHoraInicio !== evento.inicio ||
+      valores.dataHoraFim !== evento.fim ||
+      valores.capacidadeMaxima !== evento.capacidade_maxima ||
+      capaNova !== undefined;
+    if (!alterado) return { tipo: "sem-alteracao" };
+
+    const duplicado = await cliente.query(
+      `SELECT 1 FROM evento
+        WHERE organizador_id = $1 AND data_hora_inicio = $2 AND id <> $4
+          AND lower(btrim(regexp_replace(titulo, '[[:space:]]+', ' ', 'g'))) =
+              lower(btrim(regexp_replace($3, '[[:space:]]+', ' ', 'g')))
+        LIMIT 1`,
+      [evento.organizador_id, valores.dataHoraInicio, valores.titulo, id]
+    );
+    if (duplicado.rowCount) return { tipo: "duplicado" };
+
+    let imagemCapa = evento.imagem_capa;
+    if (capaNova) {
+      nomeCapaNova = await salvarCapa(capaNova);
+      imagemCapa = `${PREFIXO_CAPA}${nomeCapaNova}`;
+    }
+
+    const status = gestor.perfil === "administrador" ? evento.status : "pendente";
+    const { rows } = await cliente.query<{ id: number; status: string }>(
+      `UPDATE evento
+          SET titulo = $1, descricao = $2, local = $3, categoria = $4, imagem_capa = $5,
+              data_hora_inicio = $6, data_hora_fim = $7, capacidade_maxima = $8, status = $9
+        WHERE id = $10
+        RETURNING id, status`,
+      [
+        valores.titulo, valores.descricao, valores.local, valores.categoria, imagemCapa,
+        valores.dataHoraInicio, valores.dataHoraFim, valores.capacidadeMaxima, status, id,
+      ]
+    );
+    await cliente.query("COMMIT");
+    confirmado = true;
+
+    if (capaNova) await removerArquivoDaCapa(evento.imagem_capa);
+    return { tipo: "editado", evento: rows[0] };
+  } finally {
+    try {
+      if (!confirmado) await cliente.query("ROLLBACK");
+    } finally {
+      cliente.release();
+      if (!confirmado && nomeCapaNova) await removerCapa(nomeCapaNova);
+    }
+  }
+} 
+
+type ResultadoExclusao =
+  | { tipo: "nao-encontrado" }
+  | { tipo: "acesso-negado" }
+  | { tipo: "com-inscritos" }
+  | { tipo: "excluido" };
+
+export async function excluirEvento(id: number, gestor: Gestor): Promise<ResultadoExclusao> {
+  const cliente = await pool.connect();
+  let confirmado = false;
+  try {
+    await cliente.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+
+    const busca = await buscarEventoTravado(cliente, id, gestor);
+    if (busca.tipo !== "ok") return busca;
+
+    const inscritos = await cliente.query(
+      "SELECT 1 FROM inscricao WHERE evento_id = $1 AND status = 'confirmada' LIMIT 1",
+      [id]
+    );
+    if (inscritos.rowCount) return { tipo: "com-inscritos" };
+
+    await cliente.query("DELETE FROM evento WHERE id = $1", [id]);
+    await cliente.query("COMMIT");
+    confirmado = true;
+
+    await removerArquivoDaCapa(busca.evento.imagem_capa);
+    return { tipo: "excluido" };
+  } finally {
+    try {
+      if (!confirmado) await cliente.query("ROLLBACK");
+    } finally {
+      cliente.release();
+    }
+  }
+}
+
+type ResultadoCancelamento =
+  | { tipo: "nao-encontrado" }
+  | { tipo: "acesso-negado" }
+  | { tipo: "ja-cancelado" }
+  | { tipo: "cancelado"; usuariosInscritos: number[] };
+
+export async function cancelarEvento(id: number, gestor: Gestor): Promise<ResultadoCancelamento> {
+  const cliente = await pool.connect();
+  let confirmado = false;
+  try {
+    await cliente.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+
+    const busca = await buscarEventoTravado(cliente, id, gestor);
+    if (busca.tipo !== "ok") return busca;
+    if (busca.evento.status === "cancelado") return { tipo: "ja-cancelado" };
+
+    await cliente.query("UPDATE evento SET status = 'cancelado' WHERE id = $1", [id]);
+    const { rows } = await cliente.query<{ usuario_id: number }>(
+      "SELECT usuario_id FROM inscricao WHERE evento_id = $1 AND status = 'confirmada'",
+      [id]
+    );
+    await cliente.query("COMMIT");
+    confirmado = true;
+
+    return { tipo: "cancelado", usuariosInscritos: rows.map((linha) => linha.usuario_id) };
+  } finally {
+    try {
+      if (!confirmado) await cliente.query("ROLLBACK");
+    } finally {
+      cliente.release();
+    }
+  }
+}
+
+export async function listarEventosParaGestao(gestor: Gestor) {
+  const { rows } = await consultar<EventoGestao>(
+    `SELECT e.id, e.titulo, e.local, e.categoria,
+            to_char(e.data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI') AS inicio,
+            e.status, e.capacidade_maxima, e.organizador_id,
+            u.nome AS organizador_nome,
+            (SELECT COUNT(*)::int FROM inscricao i
+              WHERE i.evento_id = e.id AND i.status = 'confirmada') AS inscritos
+       FROM evento e
+       JOIN usuario u ON u.id = e.organizador_id
+      WHERE ($1::boolean OR e.organizador_id = $2)
+      ORDER BY e.data_hora_inicio DESC, e.id DESC`,
+    [gestor.perfil === "administrador", gestor.id]
+  );
 export async function listarEventosDoOrganizador(
   organizadorId: number
 ): Promise<EventoDoOrganizador[]> {

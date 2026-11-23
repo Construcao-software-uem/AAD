@@ -11,6 +11,7 @@ import {
   MESES_PARA_INICIO,
   somarMeses,
 } from "@/lib/limites-evento";
+import type { EventoGerenciavel } from "@/types/evento";
 import type { ErroCampo } from "@/types/usuario";
 
 const CAMPOS = [
@@ -24,45 +25,75 @@ const CAMPOS = [
   { nome: "imagemCapa", rotulo: "Imagem de capa", larguraTotal: true, atributos: { type: "file", accept: "image/jpeg,image/png" } },
 ] as const;
 
-type Retorno = { sucesso: boolean; mensagem: string; campos?: ErroCampo[] };
+type Retorno = { sucesso: boolean; titulo?: string; mensagem: string; campos?: ErroCampo[] };
 
-export default function FormularioEvento({ hoje }: { hoje: string }) {
+export default function FormularioEvento({
+  hoje,
+  evento,
+}: {
+  hoje: string;
+  evento?: EventoGerenciavel;
+}) {
   const router = useRouter();
   const [retorno, setRetorno] = useState<Retorno>();
   const [enviando, setEnviando] = useState(false);
-  const [inicio, setInicio] = useState("");
-  const [caracteres, setCaracteres] = useState(0);
+  const [inicio, setInicio] = useState(evento?.inicio ?? "");
+  const [caracteres, setCaracteres] = useState(
+    evento ? evento.descricao.replace(/\r\n/g, "\n").length : 0
+  );
   const envioEmAndamento = useRef(false);
   const dialogo = useRef<HTMLDialogElement>(null);
   const inicioMinimo = `${hoje}T00:00`;
   const inicioMaximo = somarMeses(`${hoje}T23:59`, MESES_PARA_INICIO);
-  const inicioNoIntervalo = dataHoraValida(inicio) && inicio >= inicioMinimo && inicio <= inicioMaximo;
+  const inicioInalterado = evento !== undefined && inicio === evento.inicio;
+  const inicioNoIntervalo =
+    dataHoraValida(inicio) &&
+    (inicioInalterado || (inicio >= inicioMinimo && inicio <= inicioMaximo));
+  const valoresIniciais: Record<string, string | number> | undefined = evento
+    ? {
+        titulo: evento.titulo,
+        dataHoraInicio: evento.inicio,
+        dataHoraFim: evento.fim,
+        local: evento.local,
+        capacidadeMaxima: evento.capacidade_maxima,
+        categoria: evento.categoria,
+        descricao: evento.descricao,
+      }
+    : undefined;
 
   useEffect(() => {
     if (retorno) dialogo.current?.showModal();
   }, [retorno]);
 
-  async function enviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
+  async function enviar(evento_: FormEvent<HTMLFormElement>) {
+    evento_.preventDefault();
     if (envioEmAndamento.current || retorno?.sucesso) return;
 
-    const formulario = evento.currentTarget;
+    const formulario = evento_.currentTarget;
     const dados = new FormData(formulario);
     envioEmAndamento.current = true;
     setEnviando(true);
     setRetorno(undefined);
 
     try {
-      const resposta = await fetch("/api/eventos", { method: "POST", body: dados });
-      const { mensagem, campos } = await resposta.json();
-      if (resposta.ok) {
+      const resposta = await fetch(evento ? `/api/eventos/${evento.id}` : "/api/eventos", {
+        method: evento ? "PATCH" : "POST",
+        body: dados,
+      });
+      const { titulo, mensagem, campos } = await resposta.json();
+      if (resposta.ok && !evento) {
         formulario.reset();
         setInicio("");
         setCaracteres(0);
       }
-      setRetorno({ sucesso: resposta.ok, mensagem, campos });
+      setRetorno({ sucesso: resposta.ok, titulo, mensagem, campos });
     } catch {
-      setRetorno({ sucesso: false, mensagem: "Não foi possível enviar o evento. Tente novamente." });
+      setRetorno({
+        sucesso: false,
+        mensagem: evento
+          ? "Não foi possível salvar o evento. Tente novamente."
+          : "Não foi possível enviar o evento. Tente novamente.",
+      });
     } finally {
       envioEmAndamento.current = false;
       setEnviando(false);
@@ -81,10 +112,13 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
             campo.nome === "dataHoraFim" ? "limite-fim" : "",
             erro ? `${campo.nome}-erro` : "",
           ].filter(Boolean).join(" ");
+          const valorInicial = valoresIniciais?.[campo.nome];
           const controle = {
             id: campo.nome,
             name: campo.nome,
-            required: true,
+            // Na edição a capa é opcional: sem arquivo novo, fica a atual.
+            required: campo.nome === "imagemCapa" ? !evento : true,
+            defaultValue: campo.nome === "categoria" ? (valorInicial ?? "") : valorInicial,
             "aria-invalid": erro ? true : undefined,
             "aria-describedby": descricoes || undefined,
             className: `w-full min-w-0 rounded-xl border bg-slate-50/70 px-3.5 py-3 text-sm text-slate-900 transition focus-visible:border-[#05479A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${erro ? "border-red-600" : "border-slate-300"}`,
@@ -96,15 +130,17 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
                 {campo.rotulo}
               </label>
               {campo.nome === "categoria" ? (
-                <select {...controle} defaultValue="">
+                <select {...controle}>
                   <option value="" disabled>Selecione a categoria</option>
                   {CATEGORIAS_EVENTO.map((categoria) => (
                     <option key={categoria} value={categoria}>{categoria}</option>
                   ))}
                 </select>
               ) : campo.nome === "dataHoraInicio" ? (
-                <input {...controle} {...campo.atributos} min={inicioMinimo} max={inicioMaximo}
-                  onChange={(evento) => setInicio(evento.currentTarget.value)} />
+                <input {...controle} {...campo.atributos}
+                  min={inicioInalterado ? undefined : inicioMinimo}
+                  max={inicioInalterado ? undefined : inicioMaximo}
+                  onChange={(e) => setInicio(e.currentTarget.value)} />
               ) : campo.nome === "dataHoraFim" ? (
                 <input {...controle} {...campo.atributos} min={inicioNoIntervalo ? inicio : undefined}
                   max={inicioNoIntervalo ? somarMeses(inicio, MESES_DE_DURACAO) : undefined} />
@@ -115,7 +151,7 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
                 <input {...controle} {...campo.atributos} />
               ) : (
                 <textarea {...controle} rows={4} minLength={DESCRICAO_MINIMA} maxLength={DESCRICAO_MAXIMA}
-                  onChange={(evento) => setCaracteres(evento.currentTarget.value.length)} />
+                  onChange={(e) => setCaracteres(e.currentTarget.value.length)} />
               )}
               {campo.nome === "dataHoraInicio" && (
                 <p id="limite-inicio" className="mt-1 text-xs text-gray-600">De hoje até {MESES_PARA_INICIO} meses à frente.</p>
@@ -130,7 +166,17 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
                 </div>
               )}
               {campo.nome === "imagemCapa" && (
-                <p id="formatos-capa" className="mt-1 text-xs text-gray-600">JPEG ou PNG, até 5 MB.</p>
+                <p id="formatos-capa" className="mt-1 text-xs text-gray-600">
+                  JPEG ou PNG, até 5 MB.{evento && " Deixe vazio para manter a capa atual."}
+                </p>
+              )}
+              {campo.nome === "imagemCapa" && evento && (
+                
+                <img
+                  src={evento.imagem_capa}
+                  alt="Capa atual do evento"
+                  className="mt-2 h-28 rounded-md border border-slate-300 object-cover"
+                />
               )}
               {erro && (
                 <p id={`${campo.nome}-erro`} className="mt-1 text-sm text-red-700">{erro.mensagem}</p>
@@ -155,16 +201,20 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
         onClose={() => {
           if (retorno?.sucesso) {
             setRetorno(undefined);
-            router.replace("/inicio");
+            router.replace(evento ? "/eventos/gerenciar" : "/inicio");
           }
         }}
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-black shadow-lg backdrop:bg-black/45"
       >
         <h2 id="titulo-retorno" className="text-xl font-bold">
-          {retorno?.sucesso ? "Evento enviado" : "Não foi possível criar o evento"}
+          {retorno?.sucesso
+            ? evento ? "Evento atualizado" : "Evento enviado"
+            : evento
+              ? (retorno?.titulo ?? "Não foi possível salvar o evento")
+              : "Não foi possível criar o evento"}
         </h2>
         <p id="mensagem-retorno" className="mt-2 text-sm text-gray-700">
-          {retorno?.sucesso && <strong>Status: Pendente. </strong>}
+          {retorno?.sucesso && !evento && <strong>Status: Pendente. </strong>}
           {retorno?.mensagem}
         </p>
         <button
@@ -172,7 +222,9 @@ export default function FormularioEvento({ hoje }: { hoje: string }) {
           onClick={() => dialogo.current?.close()}
           className="mt-5 w-full cursor-pointer rounded-md bg-[#05479A] p-3 font-semibold text-white hover:brightness-90"
         >
-          {retorno?.sucesso ? "Voltar ao início" : "Voltar ao formulário"}
+          {retorno?.sucesso
+            ? evento ? "Voltar aos eventos" : "Voltar ao início"
+            : "Voltar ao formulário"}
         </button>
       </dialog>
     </form>
