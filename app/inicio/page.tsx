@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import BotaoSair from "@/components/perfil/BotaoSair";
 import EventoCard from "@/components/eventos/EventoCard";
 import FiltroEventos from "@/components/eventos/FiltroEventos";
 import CategoriaEventos from "@/components/eventos/CategoriaEventos";
@@ -45,7 +47,11 @@ async function ConteudoInicio() {
       <Header usuario={usuario} />
 
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <CarrosselEventos eventos={eventos} somenteVisualizacao={somenteVisualizacao} idsEventosInscritos={idsEventosInscritos}/>
+        <CarrosselEventos
+          eventos={eventos}
+          somenteVisualizacao={somenteVisualizacao}
+          idsEventosInscritos={idsEventosInscritos}
+        />
 
         <section className="mx-auto max-w-7xl px-6 py-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -85,8 +91,9 @@ async function ConteudoInicio() {
                 />
               ))
             )}
-          
-                    {usuario.perfil === "administrador" && (
+          </div>
+
+          {usuario?.perfil === "administrador" && (
             <Link
               href="/admin/organizadores"
               className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
@@ -94,7 +101,9 @@ async function ConteudoInicio() {
               Aprovar organizadores
             </Link>
           )}
-          {(usuario.perfil === "organizador" || usuario.perfil === "administrador") && (
+
+          {(usuario?.perfil === "organizador" ||
+            usuario?.perfil === "administrador") && (
             <Link
               href="/eventos/gerenciar"
               className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
@@ -102,12 +111,8 @@ async function ConteudoInicio() {
               Gerenciar eventos
             </Link>
           )}
-          <BotaoSair />
-        </div>
-      </div>
-    </main>
-          </div>
 
+          <BotaoSair />
         </section>
       </main>
 

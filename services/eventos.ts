@@ -1,6 +1,5 @@
 import type { PoolClient } from "pg"
 import { consultar, pool } from "@/lib/db";
-import { consultar, pool } from "@/lib/db";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
@@ -15,7 +14,6 @@ import {
 } from "@/lib/limites-evento";
 import type { EventoGerenciavel, EventoGestao } from "@/types/evento";
 import type { ErroCampo, PerfilUsuario } from "@/types/usuario";
-import type { ErroCampo } from "@/types/usuario";
 import type { EventoPublico } from "@/types/evento";
 
 const CAMPOS_TEXTO = [
@@ -406,6 +404,10 @@ export async function listarEventosParaGestao(gestor: Gestor) {
       ORDER BY e.data_hora_inicio DESC, e.id DESC`,
     [gestor.perfil === "administrador", gestor.id]
   );
+
+  return rows;
+}
+
 export async function listarEventosDoOrganizador(
   organizadorId: number
 ): Promise<EventoDoOrganizador[]> {
