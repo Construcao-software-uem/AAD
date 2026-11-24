@@ -35,7 +35,7 @@ const MENSAGENS_CONTA: Record<TipoNotificacaoConta, string> = {
   conta_reativada: "Sua conta foi reativada. Você já pode acessar a plataforma novamente.",
 };
 
-export type DecisaoModeracao = "aprovado" | "rejeitado" | "excluido";
+type DecisaoModeracao = "aprovado" | "rejeitado" | "excluido";
 
 const TIPO_POR_DECISAO: Record<DecisaoModeracao, TipoNotificacao> = {
   aprovado: "evento_aprovado",
@@ -57,7 +57,7 @@ type LinhaNotificacao = {
   criadoEm: Date;
 };
 
-export async function criarNotificacoes(
+async function criarNotificacoes(
   cliente: PoolClient,
   notificacoes: NovaNotificacao[]
 ): Promise<number[]> {

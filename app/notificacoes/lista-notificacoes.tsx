@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export type NotificacaoListada = {
+type NotificacaoListada = {
   id: number;
   titulo: string;
   mensagem: string;

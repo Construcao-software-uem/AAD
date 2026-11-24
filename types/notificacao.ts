@@ -37,12 +37,3 @@ export type NovaNotificacao = Pick<
 export type CanalEnvio = "email";
 
 export type StatusEnvio = "pendente" | "enviado" | "falhou";
-
-export interface EnvioNotificacao {
-  id: number;
-  notificacaoId: number;
-  canal: CanalEnvio;
-  status: StatusEnvio;
-  erro: string | null;
-  tentadoEm: Date;
-}
