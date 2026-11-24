@@ -440,11 +440,17 @@ const CONSULTA_EVENTOS_PUBLICOS = `
   WHERE e.status = $1
 `;
 
-export async function listarEventosPublicos(): Promise<EventoPublico[]> {
+export async function listarEventosPublicos(busca = ""): Promise<EventoPublico[]> {
+  const termos = busca.trim().split(/\s+/).filter(Boolean);
   const { rows } = await pool.query<EventoPublico>(
     `${CONSULTA_EVENTOS_PUBLICOS}
+     AND NOT EXISTS (
+       SELECT 1 FROM unnest($2::text[]) AS termos(termo)
+       WHERE strpos(lower(e.titulo), lower(termo)) = 0
+         AND strpos(lower(e.descricao), lower(termo)) = 0
+     )
      ORDER BY e.criado_em DESC, e.id DESC`,
-    ["aprovado"]
+    ["aprovado", termos]
   );
 
   return rows;

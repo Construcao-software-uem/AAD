@@ -1,5 +1,16 @@
 import { verificarAcesso } from "@/lib/sessao";
-import { criarEvento } from "@/services/eventos";
+import { criarEvento, listarEventosPublicos } from "@/services/eventos";
+import { respostaErroInterno } from "@/lib/api-eventos";
+
+export async function GET(request: Request) {
+  const busca = new URL(request.url).searchParams.get("busca") ?? "";
+  try {
+    const eventos = await listarEventosPublicos(busca);
+    return Response.json(eventos, { headers: { "Cache-Control": "no-store" } });
+  } catch (erro) {
+    return respostaErroInterno("Erro ao consultar eventos públicos:", erro);
+  }
+}
 
 export async function POST(request: Request) {
   try {
