@@ -10,3 +10,15 @@ export interface DisponibilidadeInscricao {
   statusInscricao: StatusInscricao | null;
   encerrado: boolean;
 }
+
+export interface InscricaoDoUsuario {
+  inscricaoId: number;
+  eventoId: number;
+  titulo: string;
+  dataHoraInicio: Date;
+  dataHoraFim: Date;
+  local: string;
+  statusInscricao: StatusInscricao;
+  statusEvento: StatusEvento;
+  encerrado: boolean;
+}

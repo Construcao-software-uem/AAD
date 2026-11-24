@@ -1,6 +1,7 @@
 import { consultar, transacao } from "@/lib/db";
 import type { StatusEvento } from "@/types/evento";
-import { DisponibilidadeInscricao } from "@/types/inscricao";
+import type {
+  DisponibilidadeInscricao, InscricaoDoUsuario} from "@/types/inscricao";
 
 export async function obterDisponibilidadeInscricao(
   eventoId: number,
@@ -149,4 +150,28 @@ export async function listarIdsEventosInscritos(
     );
 
     return rows.map((registro) => registro.evento_id);
+}
+
+export async function listarInscricoesDoUsuario(
+  usuarioId: number
+): Promise<InscricaoDoUsuario[]> {
+  const { rows } = await consultar<InscricaoDoUsuario>(
+    `SELECT
+       i.id AS "inscricaoId",
+       e.id AS "eventoId",
+       e.titulo,
+       e.data_hora_inicio AS "dataHoraInicio",
+       e.data_hora_fim AS "dataHoraFim",
+       e.local,
+       i.status AS "statusInscricao",
+       e.status AS "statusEvento",
+       (e.data_hora_fim <= NOW()) AS encerrado
+     FROM inscricao i
+     JOIN evento e ON e.id = i.evento_id
+     WHERE i.usuario_id = $1
+     ORDER BY e.data_hora_inicio ASC`,
+    [usuarioId]
+  );
+
+  return rows;
 }
