@@ -104,7 +104,7 @@ async function ConteudoOrganizador() {
               <CardAtalho
                 titulo="Gerenciar meus eventos"
                 descricao="Acompanhe a situação dos seus eventos."
-                href="/organizador/eventos"
+                href="/eventos/gerenciar"
                 icone="/icons/calendar.svg"
               />
             </div>

@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
 import type { StatusEvento } from "@/types/evento";
 import type {
@@ -250,4 +251,21 @@ export async function cancelarInscricao(
       );
     }
   });
+}
+    return rows.map((registro) => registro.evento_id);
+}
+
+export async function listarInscritosConfirmados(
+    cliente: PoolClient,
+    eventoId: number
+): Promise<number[]> {
+    const { rows } = await cliente.query<{ usuario_id: number }>(
+        `SELECT usuario_id
+         FROM inscricao
+         WHERE evento_id = $1
+         AND status = 'confirmada'`,
+        [eventoId]
+    );
+
+    return rows.map((registro) => registro.usuario_id);
 }

@@ -12,6 +12,7 @@ import {
   somarMeses,
 } from "@/lib/limites-evento";
 import type { EventoGerenciavel } from "@/types/evento";
+import type { Interesse } from "@/types/perfil";
 import type { ErroCampo } from "@/types/usuario";
 
 const CAMPOS = [
@@ -30,9 +31,11 @@ type Retorno = { sucesso: boolean; titulo?: string; mensagem: string; campos?: E
 export default function FormularioEvento({
   hoje,
   evento,
+  interessesDisponiveis,
 }: {
   hoje: string;
   evento?: EventoGerenciavel;
+  interessesDisponiveis: Interesse[];
 }) {
   const router = useRouter();
   const [retorno, setRetorno] = useState<Retorno>();
@@ -184,6 +187,11 @@ export default function FormularioEvento({
             </div>
           );
         })}
+        <AreasInteresse
+          disponiveis={interessesDisponiveis}
+          selecionados={evento?.interesses ?? []}
+          erro={retorno?.campos?.find(({ campo }) => campo === "interesses")?.mensagem}
+        />
       </fieldset>
       <div className="mt-7 flex justify-end border-t border-slate-200 pt-5">
         <button
@@ -228,5 +236,49 @@ export default function FormularioEvento({
         </button>
       </dialog>
     </form>
+  );
+}
+
+function AreasInteresse({
+  disponiveis,
+  selecionados,
+  erro,
+}: {
+  disponiveis: Interesse[];
+  selecionados: number[];
+  erro?: string;
+}) {
+  return (
+    <fieldset
+      id="interesses"
+      tabIndex={-1}
+      aria-describedby={`dica-interesses${erro ? " interesses-erro" : ""}`}
+      aria-invalid={erro ? true : undefined}
+      className="min-w-0 sm:col-span-2"
+    >
+      <legend className="mb-2 block text-sm font-semibold">Áreas de interesse</legend>
+      <p id="dica-interesses" className="mb-3 text-xs text-gray-600">
+        Selecione ao menos uma. Usamos as áreas para recomendar o evento a quem tem esses interesses.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {disponiveis.map((interesse) => (
+          <label key={interesse.id} className="cursor-pointer">
+            <input
+              type="checkbox"
+              name="interesses"
+              value={interesse.id}
+              defaultChecked={selecionados.includes(interesse.id)}
+              className="peer sr-only"
+            />
+            <span className="inline-block rounded-full border border-gray-300 bg-white px-4 py-1 text-sm text-gray-700 transition hover:bg-blue-50 peer-checked:border-blue-200 peer-checked:bg-blue-200 peer-checked:font-medium peer-checked:text-[#05479A] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600">
+              {interesse.nome}
+            </span>
+          </label>
+        ))}
+      </div>
+      {erro && (
+        <p id="interesses-erro" className="mt-1 text-sm text-red-700">{erro}</p>
+      )}
+    </fieldset>
   );
 }

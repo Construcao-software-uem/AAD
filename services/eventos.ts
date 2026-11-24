@@ -3,6 +3,18 @@ import { consultar, pool } from "@/lib/db";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
+import { listarInscritosConfirmados } from "@/services/inscricoes";
+import {
+  notificarAlteracaoAosInscritos,
+  notificarCancelamentoAosInscritos,
+  notificarDecisaoModeracao,
+} from "@/services/notificacoes";
+import {
+  erroInteresses,
+  interessesExistem,
+  substituirInteressesDoEvento,
+  validarIdsInteresses,
+} from "@/services/interesses";
 import {
   dataAtualEvento,
   dataHoraValida,
@@ -35,6 +47,7 @@ type DadosEvento = {
   dataHoraInicio: string;
   dataHoraFim: string;
   capacidadeMaxima: number;
+  interesses: number[];
 };
 
 type ResultadoValidacao =
@@ -100,6 +113,16 @@ function validarDadosEvento(
     campos.push({ campo: "capacidadeMaxima", mensagem: "Informe um número inteiro de vagas entre 1 e 2.147.483.647." });
   }
 
+  const interesses = Array.isArray(dados.interesses)
+    ? [...new Set(dados.interesses as unknown[])].map(Number)
+    : [];
+  if (interesses.length === 0) {
+    campos.push({ campo: "interesses", mensagem: "Selecione ao menos uma área de interesse." });
+  } else {
+    const erro = validarIdsInteresses(interesses);
+    if (erro) campos.push(erro);
+  }
+
   if (campos.length > 0 || !inicioValido || !fimValido || typeof capacidadeMaxima !== "number") {
     return { tipo: "invalido", campos };
   }
@@ -107,7 +130,7 @@ function validarDadosEvento(
   const [titulo = "", descricao = "", local = ""] = textos;
   return {
     tipo: "valido",
-    valores: { titulo, descricao, local, categoria, dataHoraInicio, dataHoraFim, capacidadeMaxima },
+    valores: { titulo, descricao, local, categoria, dataHoraInicio, dataHoraFim, capacidadeMaxima, interesses },
   };
 }
 
@@ -136,7 +159,7 @@ export async function criarEvento(
     return { tipo: "invalido", campos };
   }
 
-  const { titulo, descricao, local, categoria, dataHoraInicio, dataHoraFim, capacidadeMaxima } =
+  const { titulo, descricao, local, categoria, dataHoraInicio, dataHoraFim, capacidadeMaxima, interesses } =
     validacao.valores;
 
   const cliente = await pool.connect();
@@ -152,6 +175,10 @@ export async function criarEvento(
       [organizadorId]
     );
     if (!organizador.rowCount) return { tipo: "acesso-negado" };
+
+    if (!(await interessesExistem(interesses, cliente))) {
+      return { tipo: "invalido", campos: [erroInteresses()] };
+    }
 
     const duplicado = await cliente.query(
       `SELECT 1 FROM evento
@@ -172,6 +199,7 @@ export async function criarEvento(
        RETURNING id, status`,
       [titulo, descricao, local, categoria, `${PREFIXO_CAPA}${nomeCapa}`, dataHoraInicio, dataHoraFim, capacidadeMaxima, organizadorId]
     );
+    await substituirInteressesDoEvento(cliente, rows[0].id, interesses);
     await cliente.query("COMMIT");
     evento = rows[0];
     return { tipo: "criado", evento };
@@ -189,7 +217,10 @@ const SQL_EVENTO = `
   SELECT id, titulo, descricao, local, categoria, imagem_capa, capacidade_maxima,
          to_char(data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI') AS inicio,
          to_char(data_hora_fim, 'YYYY-MM-DD"T"HH24:MI') AS fim,
-         status, organizador_id
+         status, organizador_id,
+         ARRAY(SELECT ei.interesse_id FROM evento_interesse ei
+                WHERE ei.evento_id = evento.id
+                ORDER BY ei.interesse_id) AS interesses
     FROM evento
    WHERE id = $1`;
 
@@ -236,6 +267,22 @@ type ResultadoEdicao =
 
 const normalizarQuebras = (texto: string) => texto.replace(/\r\n/g, "\n");
 
+const ALTERACOES_RELEVANTES: {
+  descricao: string;
+  mudou: (atual: EventoGerenciavel, novo: DadosEvento) => boolean;
+}[] = [
+  {
+    descricao: "data ou horário",
+    mudou: (atual, novo) => novo.dataHoraInicio !== atual.inicio || novo.dataHoraFim !== atual.fim,
+  },
+  { descricao: "local", mudou: (atual, novo) => novo.local !== atual.local },
+];
+
+const descreverAlteracoesRelevantes = (atual: EventoGerenciavel, novo: DadosEvento) =>
+  ALTERACOES_RELEVANTES.filter(({ mudou }) => mudou(atual, novo)).map(({ descricao }) => descricao);
+const mesmosIds = (a: number[], b: number[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
+
 export async function editarEvento(
   id: number,
   gestor: Gestor,
@@ -274,6 +321,7 @@ export async function editarEvento(
       valores.dataHoraInicio !== evento.inicio ||
       valores.dataHoraFim !== evento.fim ||
       valores.capacidadeMaxima !== evento.capacidade_maxima ||
+      !mesmosIds(valores.interesses, evento.interesses) ||
       capaNova !== undefined;
     if (!alterado) return { tipo: "sem-alteracao" };
 
@@ -286,6 +334,10 @@ export async function editarEvento(
       [evento.organizador_id, valores.dataHoraInicio, valores.titulo, id]
     );
     if (duplicado.rowCount) return { tipo: "duplicado" };
+
+    if (!(await interessesExistem(valores.interesses, cliente))) {
+      return { tipo: "invalido", campos: [erroInteresses()] };
+    }
 
     let imagemCapa = evento.imagem_capa;
     if (capaNova) {
@@ -305,6 +357,13 @@ export async function editarEvento(
         valores.dataHoraInicio, valores.dataHoraFim, valores.capacidadeMaxima, status, id,
       ]
     );
+
+    const alteracoes = descreverAlteracoesRelevantes(evento, valores);
+    if (alteracoes.length > 0) {
+      const inscritos = await listarInscritosConfirmados(cliente, id);
+      await notificarAlteracaoAosInscritos(cliente, { id, titulo: valores.titulo }, inscritos, alteracoes);
+    }
+    await substituirInteressesDoEvento(cliente, id, valores.interesses);
     await cliente.query("COMMIT");
     confirmado = true;
 
@@ -342,6 +401,16 @@ export async function excluirEvento(id: number, gestor: Gestor): Promise<Resulta
     if (inscritos.rowCount) return { tipo: "com-inscritos" };
 
     await cliente.query("DELETE FROM evento WHERE id = $1", [id]);
+
+    const { evento } = busca;
+    if (evento.organizador_id !== gestor.id) {
+      await notificarDecisaoModeracao(
+        cliente,
+        { id, titulo: evento.titulo, organizadorId: evento.organizador_id },
+        "excluido",
+        null
+      );
+    }
     await cliente.query("COMMIT");
     confirmado = true;
 
@@ -360,7 +429,7 @@ type ResultadoCancelamento =
   | { tipo: "nao-encontrado" }
   | { tipo: "acesso-negado" }
   | { tipo: "ja-cancelado" }
-  | { tipo: "cancelado"; usuariosInscritos: number[] };
+  | { tipo: "cancelado" };
 
 export async function cancelarEvento(id: number, gestor: Gestor): Promise<ResultadoCancelamento> {
   const cliente = await pool.connect();
@@ -373,14 +442,12 @@ export async function cancelarEvento(id: number, gestor: Gestor): Promise<Result
     if (busca.evento.status === "cancelado") return { tipo: "ja-cancelado" };
 
     await cliente.query("UPDATE evento SET status = 'cancelado' WHERE id = $1", [id]);
-    const { rows } = await cliente.query<{ usuario_id: number }>(
-      "SELECT usuario_id FROM inscricao WHERE evento_id = $1 AND status = 'confirmada'",
-      [id]
-    );
+    const inscritos = await listarInscritosConfirmados(cliente, id);
+    await notificarCancelamentoAosInscritos(cliente, busca.evento, inscritos);
     await cliente.query("COMMIT");
     confirmado = true;
 
-    return { tipo: "cancelado", usuariosInscritos: rows.map((linha) => linha.usuario_id) };
+    return { tipo: "cancelado" };
   } finally {
     try {
       if (!confirmado) await cliente.query("ROLLBACK");
@@ -394,7 +461,7 @@ export async function listarEventosParaGestao(gestor: Gestor) {
   const { rows } = await consultar<EventoGestao>(
     `SELECT e.id, e.titulo, e.local, e.categoria,
             to_char(e.data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI') AS inicio,
-            e.status, e.capacidade_maxima, e.organizador_id,
+            e.status, e.motivo_rejeicao, e.capacidade_maxima, e.organizador_id,
             u.nome AS organizador_nome,
             (SELECT COUNT(*)::int FROM inscricao i
               WHERE i.evento_id = e.id AND i.status = 'confirmada') AS inscritos
