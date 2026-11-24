@@ -1,3 +1,4 @@
+import { lerDadosEvento } from "@/lib/api-eventos";
 import { verificarAcesso } from "@/lib/sessao";
 import { criarEvento, listarEventosPublicos } from "@/services/eventos";
 import { respostaErroInterno } from "@/lib/api-eventos";
@@ -45,17 +46,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const dados = Object.fromEntries(formulario);
-    const capacidade = dados.capacidadeMaxima;
-    const resultado = await criarEvento(
-      {
-        ...dados,
-        capacidadeMaxima: typeof capacidade === "string" && /^\d+$/.test(capacidade)
-          ? Number(capacidade)
-          : NaN,
-      },
-      acesso.usuario.id
-    );
+    const resultado = await criarEvento(lerDadosEvento(formulario), acesso.usuario.id);
 
     if (resultado.tipo === "invalido") {
       return Response.json(

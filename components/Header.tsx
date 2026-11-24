@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { rotaInicialPorPerfil } from "@/lib/navegacao";
+import { contarNotificacoesNaoLidas } from "@/services/notificacoes";
 
 import type { Usuario } from "@/types/usuario";
 
 type HeaderProps = {
-  usuario?: Pick<Usuario, "nome" | "perfil"> | null;
+  usuario?: Pick<Usuario, "id" | "nome" | "perfil"> | null;
 };
 
 function LinkNavegacao({
@@ -19,6 +20,24 @@ function LinkNavegacao({
   return (
     <Link href={href} className="hover:underline">
       {children}
+    </Link>
+  );
+}
+
+async function LinkNotificacoes({ usuarioId }: { usuarioId: number }) {
+  const naoLidas = await contarNotificacoesNaoLidas(usuarioId);
+
+  return (
+    <Link href="/notificacoes" className="flex items-center gap-2 hover:underline">
+      Notificações
+      {naoLidas > 0 && (
+        <span
+          aria-label={`${naoLidas} não lidas`}
+          className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#05479A]"
+        >
+          {naoLidas}
+        </span>
+      )}
     </Link>
   );
 }
@@ -44,9 +63,11 @@ export default function Header({ usuario }: HeaderProps) {
           {usuario ? (
             <>
               {usuario.perfil !== "comum" && (
-                <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
-                  Início
-                </LinkNavegacao>
+                <>
+                  <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
+                    Início
+                  </LinkNavegacao>
+                </>
               )}
 
               {usuario.perfil === "administrador" ? (
@@ -64,14 +85,20 @@ export default function Header({ usuario }: HeaderProps) {
               </LinkNavegacao>
 
               {usuario.perfil === "comum" && (
-                <LinkNavegacao href="/minhas-inscricoes">
-                  Minhas inscrições
-                </LinkNavegacao>
+                <>
+                  <LinkNavegacao href="/minhas-inscricoes">
+                    Minhas inscrições
+                  </LinkNavegacao>
+
+                  <LinkNavegacao href="/meus-favoritos">
+                    Meus favoritos
+                  </LinkNavegacao>
+                </>
               )}
 
               {usuario.perfil === "organizador" && (
                 <>
-                  <LinkNavegacao href="/organizador/eventos">
+                  <LinkNavegacao href="/eventos/gerenciar">
                     Meus eventos
                   </LinkNavegacao>
 
@@ -92,6 +119,8 @@ export default function Header({ usuario }: HeaderProps) {
                   </LinkNavegacao>
                 </>
               )}
+
+              <LinkNotificacoes usuarioId={usuario.id} />
 
               <Link
                 href="/perfil"

@@ -13,10 +13,12 @@ const acao = "font-semibold text-[#05479A] underline underline-offset-4";
 type Props = {
   eventosIniciais: EventoPublico[];
   idsEventosInscritos: number[];
+  idsEventosFavoritos: number[];
+  autenticado: boolean;
   somenteVisualizacao: boolean;
 };
 
-export default function FiltroEventos({ eventosIniciais, idsEventosInscritos, somenteVisualizacao }: Props) {
+export default function FiltroEventos({ eventosIniciais, idsEventosInscritos, idsEventosFavoritos, autenticado, somenteVisualizacao }: Props) {
   const [filtros, setFiltros] = useState(FILTROS_EVENTOS_VAZIOS);
   const [tentativa, setTentativa] = useState(0);
   const [resultado, setResultado] = useState<EventoPublico[] | null>();
@@ -101,6 +103,8 @@ export default function FiltroEventos({ eventosIniciais, idsEventosInscritos, so
               imagem={evento.imagemCapa}
               somenteVisualizacao={somenteVisualizacao}
               inscrito={idsEventosInscritos.includes(evento.id)}
+              favoritado={idsEventosFavoritos.includes(evento.id)}
+              autenticado={autenticado}
             />
           ))}
         </div>

@@ -3,6 +3,11 @@ import { consultar, transacao } from "@/lib/db";
 import { opcoesDosEventos, separarTermosBusca } from "@/lib/filtros-eventos";
 import { condicaoBuscaEventos } from "@/services/eventos";
 import { ErroValidacao } from "@/services/autenticacao";
+import { listarInscritosConfirmados } from "@/services/inscricoes";
+import {
+  notificarCancelamentoAosInscritos,
+  notificarDecisaoModeracao,
+} from "@/services/notificacoes";
 import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
 
 const LIMITE_MOTIVO = 500;
@@ -55,25 +60,6 @@ export async function buscarEventoPorId(
   return rows[0] ?? null;
 }
 
-type DadosNotificacao = {
-  eventoId: number;
-  titulo: string;
-  organizadorId: number;
-};
-
-// TODO(H017): criar a notificação para o organizador.
-// Recebe o client da transação, para a notificação entrar junto com a decisão.
-async function notificarOrganizador(
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _client: PoolClient,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _evento: DadosNotificacao,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _decisao: "aprovado" | "rejeitado" | "excluido",
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _motivo: string | null
-): Promise<void> {}
-
 // Parte comum de aprovar e rejeitar. Deve rodar dentro de uma transação.
 async function registrarDecisao(
   client: PoolClient,
@@ -109,12 +95,7 @@ async function registrarDecisao(
     [evento.id, evento.titulo, administradorId, decisao, motivo]
   );
 
-  await notificarOrganizador(
-    client,
-    { eventoId: evento.id, titulo: evento.titulo, organizadorId: evento.organizadorId },
-    decisao,
-    motivo
-  );
+  await notificarDecisaoModeracao(client, evento, decisao, motivo);
 }
 
 export async function aprovarEvento(
@@ -257,6 +238,8 @@ export async function excluirEvento(
     ]);
 
   await transacao(async (client) => {
+    await client.query("SELECT 1 FROM evento WHERE id = $1 FOR UPDATE", [eventoId]);
+    const inscritos = await listarInscritosConfirmados(client, eventoId);
     const { rows } = await client.query<{
       id: number;
       titulo: string;
@@ -277,11 +260,7 @@ export async function excluirEvento(
       [evento.id, evento.titulo, administradorId, motivoLimpo]
     );
 
-    await notificarOrganizador(
-      client,
-      { eventoId: evento.id, titulo: evento.titulo, organizadorId: evento.organizadorId },
-      "excluido",
-      motivoLimpo
-    );
+    await notificarDecisaoModeracao(client, evento, "excluido", motivoLimpo);
+    await notificarCancelamentoAosInscritos(client, evento, inscritos);
   });
 }

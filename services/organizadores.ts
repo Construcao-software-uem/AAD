@@ -1,4 +1,6 @@
-import { consultar } from "@/lib/db";
+import { consultar, transacao } from "@/lib/db";
+import { notificarSituacaoConta } from "@/services/notificacoes";
+import type { TipoNotificacaoConta } from "@/types/notificacao";
 import type { PerfilUsuario } from "@/types/usuario";
 
 export interface SolicitacaoOrganizador {
@@ -13,11 +15,15 @@ export interface SolicitacaoOrganizador {
 
 export type DecisaoSolicitacao = "aprovar" | "recusar";
 
-type ResultadoDecisao = { status: string; perfil: PerfilUsuario };
+type ResultadoDecisao = {
+  status: string;
+  perfil: PerfilUsuario;
+  notificacao: TipoNotificacaoConta;
+};
 
 const RESULTADO_POR_DECISAO: Record<DecisaoSolicitacao, ResultadoDecisao> = {
-  aprovar: { status: "aprovada", perfil: "organizador" },
-  recusar: { status: "recusada", perfil: "comum" },
+  aprovar: { status: "aprovada", perfil: "organizador", notificacao: "conta_aprovada" },
+  recusar: { status: "recusada", perfil: "comum", notificacao: "conta_recusada" },
 };
 
 export class SolicitacaoNaoPendenteError extends Error {
@@ -46,15 +52,19 @@ export async function decidirSolicitacao(
   usuarioId: number,
   decisao: DecisaoSolicitacao
 ): Promise<void> {
-  const { status, perfil } = RESULTADO_POR_DECISAO[decisao];
+  const { status, perfil, notificacao } = RESULTADO_POR_DECISAO[decisao];
 
-  const resultado = await consultar<{ id: number }>(
-    `UPDATE usuario
-        SET status_solicitacao = $2, perfil = $3
-      WHERE id = $1 AND status_solicitacao = 'pendente' AND perfil = 'comum'
-      RETURNING id`,
-    [usuarioId, status, perfil]
-  );
+  await transacao(async (client) => {
+    const resultado = await client.query(
+      `UPDATE usuario
+          SET status_solicitacao = $2, perfil = $3
+        WHERE id = $1 AND status_solicitacao = 'pendente' AND perfil = 'comum'
+        RETURNING id`,
+      [usuarioId, status, perfil]
+    );
 
-  if (resultado.rows.length === 0) throw new SolicitacaoNaoPendenteError();
+    if (resultado.rowCount === 0) throw new SolicitacaoNaoPendenteError();
+
+    await notificarSituacaoConta(client, usuarioId, notificacao);
+  });
 }
