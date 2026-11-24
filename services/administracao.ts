@@ -1,5 +1,7 @@
 import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
+import { opcoesDosEventos, separarTermosBusca } from "@/lib/filtros-eventos";
+import { condicaoBuscaEventos } from "@/services/eventos";
 import { ErroValidacao } from "@/services/autenticacao";
 import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
 
@@ -183,9 +185,8 @@ export async function listarTodosEventos(
     condicoes.push(`e.categoria = $${params.length}`);
   }
   if (filtros.busca) {
-    // Escapa % _ \ para a busca ser literal.
-    params.push(`%${filtros.busca.replace(/[\\%_]/g, "\\$&")}%`);
-    condicoes.push(`e.titulo ILIKE $${params.length}`);
+    params.push(separarTermosBusca(filtros.busca));
+    condicoes.push(condicaoBuscaEventos(params.length, true));
   }
 
   const where = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
@@ -196,11 +197,15 @@ export async function listarTodosEventos(
   return rows;
 }
 
-export async function listarCategoriasDeEventos(): Promise<string[]> {
-  const { rows } = await consultar<{ categoria: string }>(
-    `SELECT DISTINCT categoria FROM evento ORDER BY categoria`
+export async function listarOpcoesEventosAdmin() {
+  const { rows } = await consultar<{ categoria: string; status: StatusEvento }>(
+    "SELECT DISTINCT categoria, status FROM evento"
   );
-  return rows.map((r) => r.categoria);
+
+  return {
+    categorias: opcoesDosEventos(rows.map(({ categoria }) => categoria)),
+    statusDisponiveis: STATUS_VALIDOS.filter((status) => rows.some((evento) => evento.status === status)),
+  };
 }
 
 export type RegistroModeracao = {
