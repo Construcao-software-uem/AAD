@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useOptimistic } from "react";
 import { useRouter } from "next/navigation";
 import PopupConfirmacao from "@/components/ui/PopupConfirmacao";
 import Aviso from "@/components/ui/Aviso";
@@ -20,44 +20,40 @@ export default function BotaoFavorito({
   const router = useRouter();
 
   const [popupAberto, setPopupAberto] = useState(false);
-  const [enviando, setEnviando] = useState(false);
   const [atualizando, iniciarAtualizacao] = useTransition();
   const [erro, setErro] = useState("");
+  const [favoritadoExibido, definirFavoritoOtimista] =
+    useOptimistic(favoritado);
 
-  async function alternarFavorito() {
+  function alternarFavorito() {
     if (!autenticado) {
       setPopupAberto(true);
       return;
     }
 
-    if (enviando || atualizando) return;
+    if (atualizando) return;
 
-    setEnviando(true);
-    setErro("");
+    iniciarAtualizacao(async () => {
+      definirFavoritoOtimista(!favoritado);
+      setErro("");
 
-    try {
-      const resposta = await fetch(
-        `/api/eventos/${eventoId}/favorito`,
-        {
-          method: favoritado ? "DELETE" : "POST",
+      try {
+        const resposta = await fetch(
+          `/api/eventos/${eventoId}/favorito`,
+          { method: favoritado ? "DELETE" : "POST" }
+        );
+
+        if (!resposta.ok) {
+          const dados = await resposta.json();
+          setErro(dados.mensagem ?? "Não foi possível atualizar o favorito.");
+          return;
         }
-      );
 
-      if (!resposta.ok) {
-        const dados = await resposta.json();
-
-        setErro(dados.mensagem ?? "Não foi possível atualizar o favorito.");
-        return;
+        iniciarAtualizacao(() => router.refresh());
+      } catch {
+        setErro("Não foi possível atualizar o favorito. Tente novamente.");
       }
-
-      iniciarAtualizacao(() => {
-        router.refresh();
-      });
-    } catch {
-      setErro("Não foi possível atualizar o favorito. Tente novamente.");
-    } finally {
-      setEnviando(false);
-    }
+    });
   }
 
   return (
@@ -65,16 +61,18 @@ export default function BotaoFavorito({
       <button
         type="button"
         onClick={alternarFavorito}
-        disabled={enviando || atualizando}
+        disabled={atualizando}
         aria-label={
-          favoritado ? "Remover dos favoritos" : "Adicionar aos favoritos"
+          favoritadoExibido
+            ? "Remover dos favoritos"
+            : "Adicionar aos favoritos"
         }
-        aria-pressed={favoritado}
-        className="cursor-pointer rounded-full bg-white p-2 shadow-sm disabled:opacity-60"
+        aria-pressed={favoritadoExibido}
+        className="cursor-pointer rounded-full bg-white p-2 shadow-sm disabled:opacity-100"
       >
         <Image
           src={
-            favoritado
+            favoritadoExibido
               ? "/icons/star-filled.svg"
               : "/icons/star.svg"
           }
