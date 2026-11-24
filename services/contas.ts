@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
 import type { Usuario } from "@/types/usuario";
+import { notificarSituacaoConta } from "@/services/notificacoes";
 import { UsuarioNaoEncontradoError } from "@/services/perfil";
 
 export class PropriaContaError extends Error {
@@ -81,12 +82,9 @@ export async function alterarStatusConta(
 
     if (resultado.rowCount === 0) throw new ContaComEventoEmAndamentoError();
 
-    await registrarAcaoConta(
-      client,
-      contaId,
-      administradorId,
-      status === "ativo" ? "reativado" : "desativado"
-    );
+    const reativada = status === "ativo";
+    await registrarAcaoConta(client, contaId, administradorId, reativada ? "reativado" : "desativado");
+    await notificarSituacaoConta(client, contaId, reativada ? "conta_reativada" : "conta_desativada");
   });
 }
 
