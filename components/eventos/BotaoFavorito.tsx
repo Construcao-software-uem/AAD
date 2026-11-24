@@ -10,12 +10,14 @@ type BotaoFavoritoProps = {
   eventoId: number;
   favoritado: boolean;
   autenticado: boolean;
+  redirecionarAoRemover?: string;
 };
 
 export default function BotaoFavorito({
   eventoId,
   favoritado,
   autenticado,
+  redirecionarAoRemover,
 }: BotaoFavoritoProps) {
   const router = useRouter();
 
@@ -49,6 +51,10 @@ export default function BotaoFavorito({
           return;
         }
 
+        if (favoritado && redirecionarAoRemover) {
+          window.location.replace(redirecionarAoRemover);
+          return;
+        }
         iniciarAtualizacao(() => router.refresh());
       } catch {
         setErro("Não foi possível atualizar o favorito. Tente novamente.");
