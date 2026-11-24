@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import type { PoolClient } from "pg";
 import { consultar } from "@/lib/db";
+import { enviarEmailNotificacao } from "@/lib/email";
 import type {
   Notificacao,
   NovaNotificacao,
@@ -71,7 +73,33 @@ export async function criarNotificacoes(
       notificacoes.map((n) => n.origem.id),
     ]
   );
-  return rows.map((linha) => linha.id);
+  const ids = rows.map((linha) => linha.id);
+  after(() => entregarPorEmail(ids));
+  return ids;
+}
+
+async function entregarPorEmail(ids: number[]): Promise<void> {
+  const { rows } = await consultar<{ id: number; titulo: string; mensagem: string; email: string }>(
+    `SELECT n.id, n.titulo, n.mensagem, u.email
+       FROM notificacao n
+       JOIN usuario u ON u.id = n.usuario_id
+      WHERE n.id = ANY($1::int[])`,
+    [ids]
+  );
+
+  await Promise.all(
+    rows.map(({ id, titulo, mensagem, email }) =>
+      enviarEmailNotificacao(email, titulo, mensagem).catch((erro) => {
+        const falha = erro as { message?: string; code?: string; responseCode?: number } | null;
+        console.error("Falha ao enviar notificação por e-mail.", {
+          notificacaoId: id,
+          motivo: falha?.message,
+          codigo: falha?.code,
+          codigoSMTP: falha?.responseCode,
+        });
+      })
+    )
+  );
 }
 
 export async function listarNotificacoesDoUsuario(
