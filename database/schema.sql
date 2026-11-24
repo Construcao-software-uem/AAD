@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS log_conta, token_recuperacao_senha, usuario_curso, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
+DROP TABLE IF EXISTS notificacao_envio, notificacao, log_conta, token_recuperacao_senha, usuario_curso, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
@@ -82,4 +82,24 @@ CREATE TABLE usuario_curso (
     usuario_id  INTEGER      NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
     curso       VARCHAR(100) NOT NULL,
     PRIMARY KEY (usuario_id, curso)
+);
+CREATE TABLE notificacao (
+    id           SERIAL PRIMARY KEY,
+    usuario_id   INTEGER      NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    tipo         VARCHAR(40)  NOT NULL,
+    titulo       VARCHAR(150) NOT NULL,
+    mensagem     TEXT         NOT NULL,
+    origem_tipo  VARCHAR(20)  NOT NULL,
+    origem_id    INTEGER      NOT NULL,                             -- sem FK: a origem pode ter sido excluída
+    lida_em      TIMESTAMPTZ,
+    criado_em    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+CREATE INDEX notificacao_usuario_criado_em ON notificacao (usuario_id, criado_em DESC);
+CREATE TABLE notificacao_envio (
+    id              SERIAL PRIMARY KEY,
+    notificacao_id  INTEGER     NOT NULL REFERENCES notificacao(id) ON DELETE CASCADE,
+    canal           VARCHAR(20) NOT NULL,
+    status          VARCHAR(20) NOT NULL CHECK (status IN ('pendente', 'enviado', 'falhou')),
+    erro            TEXT,
+    tentado_em      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

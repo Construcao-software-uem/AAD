@@ -23,3 +23,7 @@ INSERT INTO usuario_curso (usuario_id, curso) VALUES
     (3, 'Ciência da Computação'),
     (4, 'Ciência da Computação'),
     (5, 'Ciência da Computação');
+INSERT INTO notificacao (usuario_id, tipo, titulo, mensagem, origem_tipo, origem_id, lida_em) VALUES
+    (2, 'evento_aprovado',  'Evento aprovado',   'Seu evento "Semana Acadêmica de Informática" foi aprovado e já está público.', 'evento',  1, NOW()),
+    (3, 'evento_alterado',  'Evento alterado',   'O evento "Semana Acadêmica de Informática" teve informações alteradas.',      'evento',  1, NULL),
+    (2, 'conta_aprovada',   'Conta aprovada',    'Sua solicitação para ser organizador foi aprovada.',                          'usuario', 2, NOW());
