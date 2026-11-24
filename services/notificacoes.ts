@@ -3,15 +3,18 @@ import type { PoolClient } from "pg";
 import { consultar } from "@/lib/db";
 import { enviarEmailNotificacao } from "@/lib/email";
 import type {
+  CanalEnvio,
   Notificacao,
   NovaNotificacao,
   OrigemNotificacao,
+  StatusEnvio,
   TipoNotificacao,
   TipoNotificacaoConta,
   TipoOrigemNotificacao,
 } from "@/types/notificacao";
 
 const LIMITE_PADRAO_LISTAGEM = 20;
+const LIMITE_ERRO_ENVIO = 500;
 
 const TITULOS: Record<TipoNotificacao, string> = {
   evento_aprovado: "Evento aprovado",
@@ -74,31 +77,59 @@ export async function criarNotificacoes(
     ]
   );
   const ids = rows.map((linha) => linha.id);
-  after(() => entregarPorEmail(ids));
+  const envios = await registrarEnviosPendentes(cliente, ids, "email");
+  after(() => entregarPorEmail(envios));
   return ids;
 }
 
-async function entregarPorEmail(ids: number[]): Promise<void> {
-  const { rows } = await consultar<{ id: number; titulo: string; mensagem: string; email: string }>(
-    `SELECT n.id, n.titulo, n.mensagem, u.email
-       FROM notificacao n
+async function registrarEnviosPendentes(
+  cliente: PoolClient,
+  notificacaoIds: number[],
+  canal: CanalEnvio
+): Promise<number[]> {
+  const { rows } = await cliente.query<{ id: number }>(
+    `INSERT INTO notificacao_envio (notificacao_id, canal, status)
+     SELECT UNNEST($1::int[]), $2, 'pendente'
+     RETURNING id`,
+    [notificacaoIds, canal]
+  );
+  return rows.map((linha) => linha.id);
+}
+
+async function entregarPorEmail(envioIds: number[]): Promise<void> {
+  const { rows } = await consultar<{ envioId: number; titulo: string; mensagem: string; email: string }>(
+    `SELECT e.id AS "envioId", n.titulo, n.mensagem, u.email
+       FROM notificacao_envio e
+       JOIN notificacao n ON n.id = e.notificacao_id
        JOIN usuario u ON u.id = n.usuario_id
-      WHERE n.id = ANY($1::int[])`,
-    [ids]
+      WHERE e.id = ANY($1::int[]) AND e.status = 'pendente'`,
+    [envioIds]
   );
 
   await Promise.all(
-    rows.map(({ id, titulo, mensagem, email }) =>
-      enviarEmailNotificacao(email, titulo, mensagem).catch((erro) => {
-        const falha = erro as { message?: string; code?: string; responseCode?: number } | null;
-        console.error("Falha ao enviar notificação por e-mail.", {
-          notificacaoId: id,
-          motivo: falha?.message,
-          codigo: falha?.code,
-          codigoSMTP: falha?.responseCode,
-        });
-      })
-    )
+    rows.map(async ({ envioId, titulo, mensagem, email }) => {
+      try {
+        await enviarEmailNotificacao(email, titulo, mensagem);
+        await registrarResultadoEnvio(envioId, "enviado", null);
+      } catch (erro) {
+        const motivo = erro instanceof Error ? erro.message : String(erro);
+        console.error("Falha ao enviar notificação por e-mail.", { envioId, motivo });
+        await registrarResultadoEnvio(envioId, "falhou", motivo.slice(0, LIMITE_ERRO_ENVIO));
+      }
+    })
+  );
+}
+
+async function registrarResultadoEnvio(
+  envioId: number,
+  status: Exclude<StatusEnvio, "pendente">,
+  erro: string | null
+): Promise<void> {
+  await consultar(
+    `UPDATE notificacao_envio
+        SET status = $2, erro = $3, tentado_em = NOW()
+      WHERE id = $1`,
+    [envioId, status, erro]
   );
 }
 
@@ -125,17 +156,23 @@ export async function listarNotificacoesDoUsuario(
   return rows.map(paraNotificacao);
 }
 
-export async function marcarNotificacaoComoLida(
-  id: number,
-  usuarioId: number
-): Promise<boolean> {
-  const { rowCount } = await consultar(
-    `UPDATE notificacao
-        SET lida_em = COALESCE(lida_em, NOW())
-      WHERE id = $1 AND usuario_id = $2`,
-    [id, usuarioId]
+export async function contarNotificacoesNaoLidas(usuarioId: number): Promise<number> {
+  const { rows } = await consultar<{ total: number }>(
+    `SELECT COUNT(*)::int AS total
+       FROM notificacao
+      WHERE usuario_id = $1 AND lida_em IS NULL`,
+    [usuarioId]
   );
-  return rowCount === 1;
+  return rows[0].total;
+}
+
+export async function marcarTodasComoLidas(usuarioId: number): Promise<void> {
+  await consultar(
+    `UPDATE notificacao
+        SET lida_em = NOW()
+      WHERE usuario_id = $1 AND lida_em IS NULL`,
+    [usuarioId]
+  );
 }
 
 const paraNotificacao = ({ origemTipo, origemId, ...linha }: LinhaNotificacao): Notificacao => ({
