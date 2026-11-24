@@ -1,6 +1,7 @@
 import BotaoFavorito from "@/components/eventos/BotaoFavorito";
 import Image from "next/image";
 import Link from "next/link";
+import type { StatusEvento } from "@/types/evento";
 
 type EventoCardProps = {
     id: number;
@@ -14,9 +15,13 @@ type EventoCardProps = {
     inscrito?: boolean;
     favoritado?: boolean;
     autenticado?: boolean;
+    statusEvento?: StatusEvento;
+    encerrado?: boolean;
 };
 
-export default function EventoCard({ id, titulo, categoria, periodo, horario, local, imagem, somenteVisualizacao, inscrito = false, favoritado = false, autenticado = false, }: EventoCardProps) {
+export default function EventoCard({ id, titulo, categoria, periodo, horario, local, imagem, somenteVisualizacao, inscrito = false, favoritado = false, autenticado = false, statusEvento = "aprovado",
+    encerrado = false }: EventoCardProps) {
+    const indisponivel = statusEvento !== "aprovado" || encerrado;
     return (
         <article className="relative flex h-full flex-col overflow-hidden rounded-xl bg-white text-black shadow-md">
             <Link
@@ -64,6 +69,21 @@ export default function EventoCard({ id, titulo, categoria, periodo, horario, lo
                         </p>
                     </div>
 
+                    {indisponivel && (
+                        <span
+                            className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${statusEvento === "cancelado"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-gray-200 text-gray-700"
+                                }`}
+                        >
+                            {statusEvento === "cancelado"
+                                ? "Evento cancelado"
+                                : encerrado
+                                    ? "Evento encerrado"
+                                    : "Evento indisponível"}
+                        </span>
+                    )}
+
                     <div>
                         <p className="mb-1 text-xs text-gray-500">Horário</p>
 
@@ -102,7 +122,7 @@ export default function EventoCard({ id, titulo, categoria, periodo, horario, lo
                             : "bg-[#05479A] text-white"
                             }`}
                     >
-                        {somenteVisualizacao
+                        {somenteVisualizacao || indisponivel
                             ? "Ver detalhes"
                             : inscrito
                                 ? "Já inscrito"

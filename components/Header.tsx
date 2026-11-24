@@ -44,9 +44,11 @@ export default function Header({ usuario }: HeaderProps) {
           {usuario ? (
             <>
               {usuario.perfil !== "comum" && (
-                <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
-                  Início
-                </LinkNavegacao>
+                <>
+                  <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
+                    Início
+                  </LinkNavegacao>
+                </>
               )}
 
               {usuario.perfil === "administrador" ? (
@@ -64,9 +66,15 @@ export default function Header({ usuario }: HeaderProps) {
               </LinkNavegacao>
 
               {usuario.perfil === "comum" && (
-                <LinkNavegacao href="/minhas-inscricoes">
-                  Minhas inscrições
-                </LinkNavegacao>
+                <>
+                  <LinkNavegacao href="/minhas-inscricoes">
+                    Minhas inscrições
+                  </LinkNavegacao>
+
+                  <LinkNavegacao href="/meus-favoritos">
+                    Meus favoritos
+                  </LinkNavegacao>
+                </>
               )}
 
               {usuario.perfil === "organizador" && (
