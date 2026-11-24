@@ -134,7 +134,10 @@ export default function BotaoInscricao({
                 titulo="Inscrição em evento"
                 mensagem="Você precisa estar logado para se inscrever."
                 textoConfirmar="Fazer login"
-                onConfirmar={() => router.push("/login")}
+                onConfirmar={() => {
+                    setPopup(null);
+                    router.push("/login");
+                }}
                 onCancelar={() => setPopup(null)}
             />
 
