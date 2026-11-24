@@ -5,8 +5,11 @@ export type TipoNotificacao =
   | "evento_cancelado"
   | "evento_alterado"
   | "conta_aprovada"
+  | "conta_recusada"
   | "conta_desativada"
   | "conta_reativada";
+
+export type TipoNotificacaoConta = Extract<TipoNotificacao, `conta_${string}`>;
 
 export type TipoOrigemNotificacao = "evento" | "usuario";
 

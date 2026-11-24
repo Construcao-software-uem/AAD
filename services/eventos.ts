@@ -3,6 +3,12 @@ import { consultar, pool } from "@/lib/db";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
+import { listarInscritosConfirmados } from "@/services/inscricoes";
+import {
+  notificarAlteracaoAosInscritos,
+  notificarCancelamentoAosInscritos,
+  notificarDecisaoModeracao,
+} from "@/services/notificacoes";
 import {
   dataAtualEvento,
   dataHoraValida,
@@ -236,6 +242,20 @@ type ResultadoEdicao =
 
 const normalizarQuebras = (texto: string) => texto.replace(/\r\n/g, "\n");
 
+const ALTERACOES_RELEVANTES: {
+  descricao: string;
+  mudou: (atual: EventoGerenciavel, novo: DadosEvento) => boolean;
+}[] = [
+  {
+    descricao: "data ou horário",
+    mudou: (atual, novo) => novo.dataHoraInicio !== atual.inicio || novo.dataHoraFim !== atual.fim,
+  },
+  { descricao: "local", mudou: (atual, novo) => novo.local !== atual.local },
+];
+
+const descreverAlteracoesRelevantes = (atual: EventoGerenciavel, novo: DadosEvento) =>
+  ALTERACOES_RELEVANTES.filter(({ mudou }) => mudou(atual, novo)).map(({ descricao }) => descricao);
+
 export async function editarEvento(
   id: number,
   gestor: Gestor,
@@ -305,6 +325,12 @@ export async function editarEvento(
         valores.dataHoraInicio, valores.dataHoraFim, valores.capacidadeMaxima, status, id,
       ]
     );
+
+    const alteracoes = descreverAlteracoesRelevantes(evento, valores);
+    if (alteracoes.length > 0) {
+      const inscritos = await listarInscritosConfirmados(cliente, id);
+      await notificarAlteracaoAosInscritos(cliente, { id, titulo: valores.titulo }, inscritos, alteracoes);
+    }
     await cliente.query("COMMIT");
     confirmado = true;
 
@@ -342,6 +368,16 @@ export async function excluirEvento(id: number, gestor: Gestor): Promise<Resulta
     if (inscritos.rowCount) return { tipo: "com-inscritos" };
 
     await cliente.query("DELETE FROM evento WHERE id = $1", [id]);
+
+    const { evento } = busca;
+    if (evento.organizador_id !== gestor.id) {
+      await notificarDecisaoModeracao(
+        cliente,
+        { id, titulo: evento.titulo, organizadorId: evento.organizador_id },
+        "excluido",
+        null
+      );
+    }
     await cliente.query("COMMIT");
     confirmado = true;
 
@@ -360,7 +396,7 @@ type ResultadoCancelamento =
   | { tipo: "nao-encontrado" }
   | { tipo: "acesso-negado" }
   | { tipo: "ja-cancelado" }
-  | { tipo: "cancelado"; usuariosInscritos: number[] };
+  | { tipo: "cancelado" };
 
 export async function cancelarEvento(id: number, gestor: Gestor): Promise<ResultadoCancelamento> {
   const cliente = await pool.connect();
@@ -373,14 +409,12 @@ export async function cancelarEvento(id: number, gestor: Gestor): Promise<Result
     if (busca.evento.status === "cancelado") return { tipo: "ja-cancelado" };
 
     await cliente.query("UPDATE evento SET status = 'cancelado' WHERE id = $1", [id]);
-    const { rows } = await cliente.query<{ usuario_id: number }>(
-      "SELECT usuario_id FROM inscricao WHERE evento_id = $1 AND status = 'confirmada'",
-      [id]
-    );
+    const inscritos = await listarInscritosConfirmados(cliente, id);
+    await notificarCancelamentoAosInscritos(cliente, busca.evento, inscritos);
     await cliente.query("COMMIT");
     confirmado = true;
 
-    return { tipo: "cancelado", usuariosInscritos: rows.map((linha) => linha.usuario_id) };
+    return { tipo: "cancelado" };
   } finally {
     try {
       if (!confirmado) await cliente.query("ROLLBACK");

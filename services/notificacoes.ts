@@ -3,11 +3,42 @@ import { consultar } from "@/lib/db";
 import type {
   Notificacao,
   NovaNotificacao,
+  OrigemNotificacao,
   TipoNotificacao,
+  TipoNotificacaoConta,
   TipoOrigemNotificacao,
 } from "@/types/notificacao";
 
 const LIMITE_PADRAO_LISTAGEM = 20;
+
+const TITULOS: Record<TipoNotificacao, string> = {
+  evento_aprovado: "Evento aprovado",
+  evento_rejeitado: "Evento rejeitado",
+  evento_excluido: "Evento excluído",
+  evento_cancelado: "Evento cancelado",
+  evento_alterado: "Evento alterado",
+  conta_aprovada: "Solicitação de organizador aprovada",
+  conta_recusada: "Solicitação de organizador recusada",
+  conta_desativada: "Conta desativada",
+  conta_reativada: "Conta reativada",
+};
+
+const MENSAGENS_CONTA: Record<TipoNotificacaoConta, string> = {
+  conta_aprovada: "Sua solicitação para ser organizador foi aprovada. Você já pode criar eventos.",
+  conta_recusada: "Sua solicitação para ser organizador foi recusada.",
+  conta_desativada: "Sua conta foi desativada pela administração.",
+  conta_reativada: "Sua conta foi reativada. Você já pode acessar a plataforma novamente.",
+};
+
+export type DecisaoModeracao = "aprovado" | "rejeitado" | "excluido";
+
+const TIPO_POR_DECISAO: Record<DecisaoModeracao, TipoNotificacao> = {
+  aprovado: "evento_aprovado",
+  rejeitado: "evento_rejeitado",
+  excluido: "evento_excluido",
+};
+
+type EventoNotificado = { id: number; titulo: string };
 
 type LinhaNotificacao = {
   id: number;
@@ -83,3 +114,90 @@ const paraNotificacao = ({ origemTipo, origemId, ...linha }: LinhaNotificacao): 
   ...linha,
   origem: { tipo: origemTipo, id: origemId },
 });
+
+export function notificarDecisaoModeracao(
+  cliente: PoolClient,
+  evento: EventoNotificado & { organizadorId: number },
+  decisao: DecisaoModeracao,
+  motivo: string | null
+): Promise<number[]> {
+  const mensagens: Record<DecisaoModeracao, string> = {
+    aprovado: `Seu evento "${evento.titulo}" foi aprovado e já está público.`,
+    rejeitado: `Seu evento "${evento.titulo}" foi rejeitado. Motivo: ${motivo}`,
+    excluido: `Seu evento "${evento.titulo}" foi excluído pela administração.${motivo ? ` Justificativa: ${motivo}` : ""}`,
+  };
+  return notificar(
+    cliente,
+    [evento.organizadorId],
+    TIPO_POR_DECISAO[decisao],
+    mensagens[decisao],
+    origemEvento(evento)
+  );
+}
+
+export function notificarCancelamentoAosInscritos(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  inscritos: number[]
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    inscritos,
+    "evento_cancelado",
+    `O evento "${evento.titulo}", em que você estava inscrito, foi cancelado.`,
+    origemEvento(evento)
+  );
+}
+
+export function notificarAlteracaoAosInscritos(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  inscritos: number[],
+  alteracoes: string[]
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    inscritos,
+    "evento_alterado",
+    `O evento "${evento.titulo}", em que você está inscrito, teve alteração de ${juntar(alteracoes)}.`,
+    origemEvento(evento)
+  );
+}
+
+export function notificarSituacaoConta(
+  cliente: PoolClient,
+  usuarioId: number,
+  tipo: TipoNotificacaoConta
+): Promise<number[]> {
+  return notificar(cliente, [usuarioId], tipo, MENSAGENS_CONTA[tipo], {
+    tipo: "usuario",
+    id: usuarioId,
+  });
+}
+
+function notificar(
+  cliente: PoolClient,
+  usuarioIds: number[],
+  tipo: TipoNotificacao,
+  mensagem: string,
+  origem: OrigemNotificacao
+): Promise<number[]> {
+  return criarNotificacoes(
+    cliente,
+    usuarioIds.map((usuarioId) => ({
+      usuarioId,
+      tipo,
+      titulo: TITULOS[tipo],
+      mensagem,
+      origem,
+    }))
+  );
+}
+
+const origemEvento = ({ id }: EventoNotificado): OrigemNotificacao => ({
+  tipo: "evento",
+  id,
+});
+
+const juntar = (itens: string[]): string =>
+  itens.length > 1 ? `${itens.slice(0, -1).join(", ")} e ${itens.at(-1)}` : itens.join("");
