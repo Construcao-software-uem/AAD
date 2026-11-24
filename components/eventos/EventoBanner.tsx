@@ -13,9 +13,10 @@ type EventoBannerProps = {
   somenteVisualizacao?: boolean;
   disponibilidade: DisponibilidadeInscricao;
   autenticado: boolean;
+  favoritado?: boolean;
 };
 
-export default function EventoBanner({evento, somenteVisualizacao = false, disponibilidade, autenticado}: EventoBannerProps) {
+export default function EventoBanner({evento, somenteVisualizacao = false, disponibilidade, autenticado, favoritado = false}: EventoBannerProps) {
   const informacoes = [
     {
       icone: "calendar",
@@ -75,7 +76,7 @@ export default function EventoBanner({evento, somenteVisualizacao = false, dispo
               />
             </div>
 
-            <BotaoFavorito />
+            <BotaoFavorito eventoId={evento.id} favoritado={favoritado} autenticado={autenticado} />
           </div>
         )}
       </div>

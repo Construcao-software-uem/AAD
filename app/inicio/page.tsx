@@ -3,15 +3,14 @@ import Link from "next/link";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import BotaoSair from "@/components/perfil/BotaoSair";
 import EventoCard from "@/components/eventos/EventoCard";
 import FiltroEventos from "@/components/eventos/FiltroEventos";
 import CategoriaEventos from "@/components/eventos/CategoriaEventos";
 import CarrosselEventos from "@/components/eventos/CarrosselEventos";
 import Carregando from "@/components/Carregando";
 import { listarIdsEventosInscritos } from "@/services/inscricoes";
-
 import { listarEventosPublicos } from "@/services/eventos";
+import { listarIdsEventosFavoritos } from "@/services/favoritos";
 
 import {
   formatarPeriodoEvento,
@@ -30,6 +29,11 @@ export default function InicioPage() {
 
 async function ConteudoInicio() {
   const usuario = await obterUsuarioLogado();
+
+  const idsEventosFavoritos =
+    usuario?.perfil === "comum"
+      ? await listarIdsEventosFavoritos(usuario.id)
+      : [];
 
   const idsEventosInscritos =
     usuario?.perfil === "comum"
@@ -88,6 +92,8 @@ async function ConteudoInicio() {
                   imagem={evento.imagemCapa}
                   somenteVisualizacao={somenteVisualizacao}
                   inscrito={idsEventosInscritos.includes(evento.id)}
+                  favoritado={idsEventosFavoritos.includes(evento.id)}
+                  autenticado={!!usuario}
                 />
               ))
             )}
@@ -104,15 +110,13 @@ async function ConteudoInicio() {
 
           {(usuario?.perfil === "organizador" ||
             usuario?.perfil === "administrador") && (
-            <Link
-              href="/eventos/gerenciar"
-              className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
-            >
-              Gerenciar eventos
-            </Link>
-          )}
-
-          <BotaoSair />
+              <Link
+                href="/eventos/gerenciar"
+                className="border border-[#05479A] text-[#05479A] rounded-md px-4 py-2 font-semibold transition hover:bg-blue-50"
+              >
+                Gerenciar eventos
+              </Link>
+            )}
         </section>
       </main>
 

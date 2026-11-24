@@ -1,17 +1,18 @@
-import {Suspense} from "react";
-import {notFound} from "next/navigation";
-import {buscarEventoPublicoPorId, listarEventosRelacionados} from "@/services/eventos";
-import { obterUsuarioLogado} from "@/lib/sessao";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { buscarEventoPublicoPorId, listarEventosRelacionados } from "@/services/eventos";
+import { obterUsuarioLogado } from "@/lib/sessao";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EventoBanner from "@/components/eventos/EventoBanner";
 import EventoInformacoes from "@/components/eventos/EventoInformacoes";
 import EventosRelacionados from "@/components/eventos/EventosRelacionados";
 import Link from "next/link";
-import {obterDisponibilidadeInscricao, listarIdsEventosInscritos} from "@/services/inscricoes";
+import { obterDisponibilidadeInscricao, listarIdsEventosInscritos } from "@/services/inscricoes";
+import { listarIdsEventosFavoritos } from "@/services/favoritos";
 
 
-type DetalhesEventoPageProps = {params: Promise<{ id: string }>};
+type DetalhesEventoPageProps = { params: Promise<{ id: string }> };
 
 export default function DetalhesEventoPage({ params }: DetalhesEventoPageProps) {
   return (
@@ -45,10 +46,15 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
 
   const usuario = await obterUsuarioLogado();
 
+  const idsEventosFavoritos =
+    usuario?.perfil === "comum"
+      ? await listarIdsEventosFavoritos(usuario.id)
+      : [];
+
   const idsEventosInscritos =
-  usuario?.perfil === "comum"
-    ? await listarIdsEventosInscritos(usuario.id)
-    : [];
+    usuario?.perfil === "comum"
+      ? await listarIdsEventosInscritos(usuario.id)
+      : [];
 
   const disponibilidade = await obterDisponibilidadeInscricao(
     evento.id,
@@ -87,6 +93,7 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
             somenteVisualizacao={somenteVisualizacao}
             disponibilidade={disponibilidade}
             autenticado={!!usuario}
+            favoritado={idsEventosFavoritos.includes(evento.id)}
           />
 
           <EventoInformacoes evento={evento} />
@@ -95,6 +102,8 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
             eventos={eventosRelacionados}
             somenteVisualizacao={somenteVisualizacao}
             idsEventosInscritos={idsEventosInscritos}
+            idsEventosFavoritos={idsEventosFavoritos}
+            autenticado={!!usuario}
           />
 
         </div>

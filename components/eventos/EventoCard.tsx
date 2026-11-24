@@ -12,9 +12,11 @@ type EventoCardProps = {
     imagem: string;
     somenteVisualizacao?: boolean;
     inscrito?: boolean;
+    favoritado?: boolean;
+    autenticado?: boolean;
 };
 
-export default function EventoCard({ id, titulo, categoria, periodo, horario, local, imagem, somenteVisualizacao, inscrito = false }: EventoCardProps) {
+export default function EventoCard({ id, titulo, categoria, periodo, horario, local, imagem, somenteVisualizacao, inscrito = false, favoritado = false, autenticado = false, }: EventoCardProps) {
     return (
         <article className="relative flex h-full flex-col overflow-hidden rounded-xl bg-white text-black shadow-md">
             <Link
@@ -33,7 +35,7 @@ export default function EventoCard({ id, titulo, categoria, periodo, horario, lo
 
                 {!somenteVisualizacao && (
                     <div className="absolute right-3 top-3 z-10">
-                        <BotaoFavorito />
+                        <BotaoFavorito eventoId={id} favoritado={favoritado} autenticado={autenticado} />
                     </div>
                 )}
             </div>
@@ -96,8 +98,8 @@ export default function EventoCard({ id, titulo, categoria, periodo, horario, lo
 
                     <span
                         className={`shrink-0 rounded-md px-4 py-1 text-sm font-semibold ${inscrito
-                                ? "bg-gray-200 text-gray-600"
-                                : "bg-[#05479A] text-white"
+                            ? "bg-gray-200 text-gray-600"
+                            : "bg-[#05479A] text-white"
                             }`}
                     >
                         {somenteVisualizacao
