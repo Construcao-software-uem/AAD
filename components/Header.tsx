@@ -90,7 +90,7 @@ export default function Header({ usuario }: HeaderProps) {
 
               {usuario.perfil === "organizador" && (
                 <>
-                  <LinkNavegacao href="/organizador/eventos">
+                  <LinkNavegacao href="/eventos/gerenciar">
                     Meus eventos
                   </LinkNavegacao>
 

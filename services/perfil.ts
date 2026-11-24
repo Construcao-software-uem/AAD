@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { removerFotoPerfil, salvarFotoPerfil } from "@/lib/armazenamento-foto";
+import { temCursos, temInteresses } from "@/lib/campos-perfil";
 import { consultar, emTransacao, violouUnicidade } from "@/lib/db";
 import { detectarTipoImagem, type TipoImagem } from "@/lib/imagem";
 import { gerarHashSenha, senhaConfere } from "@/lib/senha";
@@ -87,11 +88,11 @@ export async function buscarPerfil(idUsuario: number): Promise<Perfil> {
 
   if (resultado.rows.length === 0) throw new UsuarioNaoEncontradoError();
 
-  const [cursos, interesses] = await Promise.all([
-    buscarCursosDoUsuario(idUsuario),
-    buscarInteressesDoUsuario(idUsuario),
-  ]);
   const u = resultado.rows[0];
+  const [cursos, interesses] = await Promise.all([
+    temCursos(u.perfil) ? buscarCursosDoUsuario(idUsuario) : [],
+    temInteresses(u.perfil) ? buscarInteressesDoUsuario(idUsuario) : [],
+  ]);
 
   return {
     id: u.id,
@@ -115,7 +116,7 @@ export async function atualizarPerfil(
   const erros = validarAlteracoes(dados, atual);
   if (erros.length > 0) throw new ErroValidacao(erros);
 
-  const imagem = await verificarContraBanco(idUsuario, dados);
+  const imagem = await verificarContraBanco(idUsuario, atual, dados);
   await gravarAlteracoes(idUsuario, atual, dados, imagem);
 
   return buscarPerfil(idUsuario);
@@ -147,11 +148,10 @@ function validarAlteracoes(
   return removerNulos([
     validarNome(dados.nome),
     validarEmail(dados.email),
-    validarCursos(dados.cursos, {
-      multiplo: podeTerVariosCursos(atual),
-      obrigatorio: atual.perfil !== "administrador",
-    }),
-    validarIdsInteresses(dados.interesses),
+    temCursos(atual.perfil)
+      ? validarCursos(dados.cursos, { multiplo: podeTerVariosCursos(atual) })
+      : null,
+    temInteresses(atual.perfil) ? validarIdsInteresses(dados.interesses) : null,
     validarTamanhoFoto(dados.foto),
     ...(dados.trocaSenha ? validarTrocaSenha(dados) : []),
   ]);
@@ -178,9 +178,12 @@ function validarTamanhoFoto(foto: File | null): ErroCampo | null {
 
 async function verificarContraBanco(
   idUsuario: number,
+  atual: Perfil,
   dados: AlteracoesNormalizadas
 ): Promise<ImagemValida | null> {
-  await garantirInteressesExistem(dados.interesses);
+  if (temInteresses(atual.perfil)) {
+    await garantirInteressesExistem(dados.interesses);
+  }
   if (dados.trocaSenha) await conferirSenhaAtual(idUsuario, dados.senhaAtual);
   return dados.foto ? lerImagemValida(dados.foto) : null;
 }
@@ -238,8 +241,12 @@ async function gravarAlteracoes(
         fotoPerfil: novaFoto,
         senhaHash: novoHash,
       });
-      await substituirCursosDoUsuario(cliente, idUsuario, dados.cursos);
-      await substituirInteressesDoUsuario(cliente, idUsuario, dados.interesses);
+      if (temCursos(atual.perfil)) {
+        await substituirCursosDoUsuario(cliente, idUsuario, dados.cursos);
+      }
+      if (temInteresses(atual.perfil)) {
+        await substituirInteressesDoUsuario(cliente, idUsuario, dados.interesses);
+      }
     });
   } catch (erro) {
     await removerFotoPerfil(novaFoto);

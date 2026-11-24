@@ -9,6 +9,7 @@ export function lerDadosEvento(formulario: FormData): Record<string, unknown> {
 
   return {
     ...dados,
+    interesses: formulario.getAll("interesses").map(Number),
     capacidadeMaxima:
       typeof capacidade === "string" && /^\d+$/.test(capacidade) ? Number(capacidade) : NaN,
   };

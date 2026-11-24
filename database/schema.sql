@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS notificacao_envio, notificacao, log_conta, token_recuperacao_senha, usuario_curso, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
+DROP TABLE IF EXISTS log_conta, token_recuperacao_senha, usuario_curso, evento_interesse, usuario_interesse, interesse, log_moderacao, inscricao, evento, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
@@ -77,6 +77,11 @@ CREATE TABLE usuario_interesse (
     usuario_id           INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
     interesse_id         INTEGER NOT NULL REFERENCES interesse(id) ON DELETE CASCADE,
     PRIMARY KEY (usuario_id, interesse_id)
+);
+CREATE TABLE evento_interesse (                                     -- áreas de interesse do evento (recomendação)
+    evento_id            INTEGER NOT NULL REFERENCES evento(id) ON DELETE CASCADE,
+    interesse_id         INTEGER NOT NULL REFERENCES interesse(id) ON DELETE CASCADE,
+    PRIMARY KEY (evento_id, interesse_id)
 );
 CREATE TABLE usuario_curso (
     usuario_id  INTEGER      NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
