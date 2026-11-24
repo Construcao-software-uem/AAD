@@ -98,6 +98,11 @@ export default function ListaEventos({
                 Inscritos: {evento.inscritos} de {evento.capacidade_maxima}
                 {administrador && ` · Organizador: ${evento.organizador_nome}`}
               </p>
+              {evento.status === "rejeitado" && evento.motivo_rejeicao && (
+                <p className="mt-2 rounded-md bg-red-100 p-3 text-sm text-red-800">
+                  <span className="font-medium">Motivo da rejeição:</span> {evento.motivo_rejeicao}
+                </p>
+              )}
 
               {(!cancelado || acaoDestrutiva) && (
                 <div className="mt-3 flex flex-wrap gap-2">

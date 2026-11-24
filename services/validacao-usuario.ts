@@ -97,16 +97,15 @@ export function lerCursos(valor: unknown): string[] {
   return [...new Set(nomes)];
 }
 
-type OpcoesCursos = { multiplo: boolean; obrigatorio?: boolean };
+type OpcoesCursos = { multiplo: boolean };
 
 export function validarCursos(
   cursos: string[],
-  { multiplo, obrigatorio = true }: OpcoesCursos
+  { multiplo }: OpcoesCursos
 ): ErroCampo | null {
   const erro = (mensagem: string): ErroCampo => ({ campo: "cursos", mensagem });
 
   if (cursos.length === 0) {
-    if (!obrigatorio) return null;
     return erro(multiplo ? "Selecione ao menos um curso." : "Selecione o curso.");
   }
   if (!multiplo && cursos.length > 1) return erro("Selecione apenas um curso.");

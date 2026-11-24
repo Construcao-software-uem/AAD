@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { dataAtualEvento } from "@/lib/limites-evento";
 import { exigirPagina } from "@/lib/sessao";
 import { buscarEventoParaEdicao } from "@/services/eventos";
+import { listarInteresses } from "@/services/interesses";
 import FormularioEvento from "../../novo/formulario-evento";
 
 type Props = { params: Promise<{ id: string }> };
@@ -22,7 +23,10 @@ async function EditarEventoAutenticado({ params }: Props) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
 
-  const busca = await buscarEventoParaEdicao(id, usuario);
+  const [busca, interesses] = await Promise.all([
+    buscarEventoParaEdicao(id, usuario),
+    listarInteresses(),
+  ]);
   if (busca.tipo === "nao-encontrado") notFound();
   if (busca.tipo === "acesso-negado") redirect("/inicio");
   // Evento cancelado não pode mais ser editado.
@@ -40,7 +44,11 @@ async function EditarEventoAutenticado({ params }: Props) {
             ? "Alterações feitas pelo administrador não mudam o status do evento."
             : "Ao salvar, o evento volta para a análise do administrador e só fica público depois de aprovado."}
         </p>
-        <FormularioEvento hoje={dataAtualEvento()} evento={busca.evento} />
+        <FormularioEvento
+          hoje={dataAtualEvento()}
+          evento={busca.evento}
+          interessesDisponiveis={interesses}
+        />
       </section>
     </main>
   );
