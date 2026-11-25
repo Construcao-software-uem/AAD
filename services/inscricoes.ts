@@ -252,8 +252,6 @@ export async function cancelarInscricao(
     }
   });
 }
-    return rows.map((registro) => registro.evento_id);
-}
 
 export async function listarInscritosConfirmados(
     cliente: PoolClient,
