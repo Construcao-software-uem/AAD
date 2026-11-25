@@ -93,6 +93,10 @@ export default function Header({ usuario }: HeaderProps) {
                   <LinkNavegacao href="/meus-favoritos">
                     Meus favoritos
                   </LinkNavegacao>
+
+                  <LinkNavegacao href="/meus-amigos">
+                    Meus amigos
+                  </LinkNavegacao>
                 </>
               )}
 

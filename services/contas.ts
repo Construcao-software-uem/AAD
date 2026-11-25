@@ -84,7 +84,7 @@ export async function alterarStatusConta(
 
     const reativada = status === "ativo";
     await registrarAcaoConta(client, contaId, administradorId, reativada ? "reativado" : "desativado");
-    await notificarSituacaoConta(client, contaId, reativada ? "conta_reativada" : "conta_desativada");
+    await notificarSituacaoConta(client, { id: contaId, nome: ""}, reativada ? "conta_reativada" : "conta_desativada");
   });
 }
 

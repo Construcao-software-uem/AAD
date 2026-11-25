@@ -1,7 +1,7 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
 DROP TABLE IF EXISTS notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
-    usuario_interesse, interesse, log_moderacao, inscricao, evento,
+    usuario_interesse, interesse, log_moderacao, inscricao, evento, amizades,
     usuario CASCADE;
 
 CREATE TABLE usuario (
@@ -66,7 +66,7 @@ CREATE TABLE inscricao (
 CREATE TABLE log_moderacao (
     id                SERIAL PRIMARY KEY,
     evento_id         INTEGER,                                      -- H004
-    evento_titulo     VARCHAR(150) NOT NULL,                        
+    evento_titulo     VARCHAR(150) NOT NULL,
     administrador_id  INTEGER      NOT NULL REFERENCES usuario(id),
     acao              VARCHAR(20)  NOT NULL,                        -- aprovado | rejeitado | editado | excluido
     motivo            TEXT,
@@ -117,4 +117,10 @@ CREATE TABLE notificacao_envio (
     status          VARCHAR(20) NOT NULL CHECK (status IN ('pendente', 'enviado', 'falhou')),
     erro            TEXT,
     tentado_em      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE amizades (
+    amigo_origem_id         INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    amigo_alvo_id           INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    PRIMARY KEY (amigo_origem_id, amigo_alvo_id)
 );

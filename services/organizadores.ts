@@ -65,6 +65,6 @@ export async function decidirSolicitacao(
 
     if (resultado.rowCount === 0) throw new SolicitacaoNaoPendenteError();
 
-    await notificarSituacaoConta(client, usuarioId, notificacao);
+    await notificarSituacaoConta(client, { id: usuarioId, nome: "" }, notificacao);
   });
 }
