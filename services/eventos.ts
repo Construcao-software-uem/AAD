@@ -424,7 +424,7 @@ export async function listarEventosDoOrganizador(
   return rows;
 }
 
-const CONSULTA_EVENTOS_PUBLICOS = `
+export const CONSULTA_EVENTOS_PUBLICOS = `
   SELECT
     e.id,
     e.titulo,
@@ -434,6 +434,7 @@ const CONSULTA_EVENTOS_PUBLICOS = `
     e.local,
     e.categoria,
     e.imagem_capa AS "imagemCapa",
+    e.organizador_id AS "organizadorId",
     COALESCE(NULLIF(btrim(u.nome_entidade), ''), u.nome) AS "nomeOrganizador"
   FROM evento e
   JOIN usuario u ON u.id = e.organizador_id

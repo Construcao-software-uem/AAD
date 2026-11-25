@@ -64,4 +64,5 @@ export interface EventoPublico {
   categoria: string;
   imagemCapa: string;
   nomeOrganizador: string;
+  organizadorId: number;
 }

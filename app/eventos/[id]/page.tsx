@@ -9,6 +9,7 @@ import EventoInformacoes from "@/components/eventos/EventoInformacoes";
 import EventosRelacionados from "@/components/eventos/EventosRelacionados";
 import Link from "next/link";
 import {obterDisponibilidadeInscricao, listarIdsEventosInscritos} from "@/services/inscricoes";
+import {estaSeguindo} from "@/services/seguidores";
 
 
 type DetalhesEventoPageProps = {params: Promise<{ id: string }>};
@@ -59,6 +60,11 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
     notFound();
   }
 
+  const seguindoOrganizador =
+    usuario?.perfil === "comum"
+      ? await estaSeguindo(usuario.id, evento.organizadorId)
+      : false;
+
   const somenteVisualizacao =
     usuario?.perfil === "organizador" ||
     usuario?.perfil === "administrador";
@@ -87,6 +93,7 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
             somenteVisualizacao={somenteVisualizacao}
             disponibilidade={disponibilidade}
             autenticado={!!usuario}
+            seguindoOrganizador={seguindoOrganizador}
           />
 
           <EventoInformacoes evento={evento} />
