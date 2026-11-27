@@ -4,9 +4,11 @@ import { opcoesDosEventos, separarTermosBusca } from "@/lib/filtros-eventos";
 import { condicaoBuscaEventos } from "@/services/eventos";
 import { ErroValidacao } from "@/services/autenticacao";
 import { listarInscritosConfirmados } from "@/services/inscricoes";
+import { listarInteressadosNoEvento } from "@/services/interesses";
 import {
   notificarCancelamentoAosInscritos,
   notificarDecisaoModeracao,
+  notificarEventoDeInteresse,
 } from "@/services/notificacoes";
 import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
 
@@ -96,6 +98,11 @@ async function registrarDecisao(
   );
 
   await notificarDecisaoModeracao(client, evento, decisao, motivo);
+
+  if (decisao === "aprovado") {
+    const interessados = await listarInteressadosNoEvento(client, evento.id);
+    await notificarEventoDeInteresse(client, evento, interessados);
+  }
 }
 
 export async function aprovarEvento(

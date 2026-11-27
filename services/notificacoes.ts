@@ -28,6 +28,7 @@ const TITULOS: Record<TipoNotificacao, string> = {
   conta_recusada: "Solicitação de organizador recusada",
   conta_desativada: "Conta desativada",
   conta_reativada: "Conta reativada",
+  evento_relevante: "Evento do seu interesse",
 };
 
 const MENSAGENS_CONTA: Record<TipoNotificacaoConta, string> = {
@@ -250,7 +251,22 @@ export function notificarSituacaoConta(
   });
 }
 
-export async function notificarPersonalizada(
+export function notificarEventoDeInteresse(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  interessados: number[]
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "eventos_relevantes",
+    interessados,
+    "evento_relevante",
+    `Foi publicado o evento "${evento.titulo}", que combina com os seus interesses.`,
+    origemEvento(evento)
+  );
+}
+
+async function notificarPersonalizada(
   cliente: PoolClient,
   categoria: CategoriaNotificacao,
   usuarioIds: number[],
@@ -258,8 +274,9 @@ export async function notificarPersonalizada(
   mensagem: string,
   origem: OrigemNotificacao
 ): Promise<number[]> {
+  const jaNotificados = await listarJaNotificados(cliente, usuarioIds, tipo, origem);
   const canais = await buscarCanaisPreferidos(cliente, categoria, usuarioIds);
-  const destinatarios = usuarioIds.filter((id) => canais.get(id)?.ativa);
+  const destinatarios = usuarioIds.filter((id) => canais.get(id)?.ativa && !jaNotificados.has(id));
 
   return criarNotificacoes(
     cliente,
@@ -272,6 +289,22 @@ export async function notificarPersonalizada(
       porEmail: canais.get(usuarioId)?.email ?? false,
     }))
   );
+}
+
+async function listarJaNotificados(
+  cliente: PoolClient,
+  usuarioIds: number[],
+  tipo: TipoNotificacao,
+  origem: OrigemNotificacao
+): Promise<Set<number>> {
+  const { rows } = await cliente.query<{ usuarioId: number }>(
+    `SELECT DISTINCT usuario_id AS "usuarioId"
+       FROM notificacao
+      WHERE usuario_id = ANY($1::int[])
+        AND tipo = $2 AND origem_tipo = $3 AND origem_id = $4`,
+    [usuarioIds, tipo, origem.tipo, origem.id]
+  );
+  return new Set(rows.map(({ usuarioId }) => usuarioId));
 }
 
 function notificar(
