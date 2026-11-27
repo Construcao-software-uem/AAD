@@ -2,6 +2,8 @@ import { lerId } from "@/lib/rotas";
 import { corpoInvalido, responderErro } from "@/lib/respostas-http";
 import { verificarAcesso } from "@/lib/sessao";
 import { aceitarSolicitacao, cancelarSolicitacao, recusarSolicitacao } from "@/services/amizades";
+import { notificarSolicitacaoAmigoAceita } from "@/services/notificacoes";
+import { pool } from "@/lib/db";
 
 type Contexto = { params: Promise<{ id: string }> };
 
@@ -20,6 +22,16 @@ export async function PATCH(request: Request, { params }: Contexto) {
 
   try {
     const mensagem = await RESPOSTAS[acao](solicitacaoId, acesso.usuario.id);
+
+    // Não existe notificação equivalente para a rejeição para a segurança do solicitado
+    if (acao === "aceitar") {
+      const cliente = await pool.connect();
+
+      notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, { id: solicitacaoId })
+
+      cliente.release();
+    }
+
     return Response.json({ mensagem });
   } catch (erro) {
     return responderErro(erro, "responder solicitação de amizade");

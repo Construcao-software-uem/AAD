@@ -239,7 +239,7 @@ export function notificarSituacaoConta(
   return notificar(cliente, [usuario.id], tipo, MENSAGENS_CONTA[tipo], origemUsuario(usuario));
 }
 
-type UsuarioNotificado = { id: number; nome: string };
+type UsuarioNotificado = { id: number; nome?: string };
 
 export function notificarSolicitacaoAmigo(
   cliente: PoolClient,
@@ -251,7 +251,7 @@ export function notificarSolicitacaoAmigo(
     [usuario.id],
     "amigo_pendente",
     `${solicitante.nome} gostaria de adicionar você como amigo.`,
-    origemUsuario(usuario)
+    origemUsuario(solicitante)
   );
 }
 
@@ -262,9 +262,9 @@ export function notificarSolicitacaoAmigoAceita(
 ): Promise<number[]> {
   return notificar(
     cliente,
-    [usuario.id],
+    [solicitante.id],
     "amigo_aceito",
-    `A solicitação de amizade de ${solicitante.nome} foi aceita.`,
+    `A sua solicitação de amizade para ${usuario.nome} foi aceita.`,
     origemUsuario(usuario)
   );
 }
