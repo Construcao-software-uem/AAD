@@ -19,15 +19,18 @@ export type EventoGerenciavel = {
 export type EventoGestao = {
   id: number;
   titulo: string;
+  descricao: string;
   local: string;
   categoria: string;
   inicio: string;
+  fim: string;
   status: string;
   motivo_rejeicao: string | null;
   capacidade_maxima: number;
   inscritos: number;
   organizador_id: number;
   organizador_nome: string;
+  organizador_responsavel: string;
 };
 
 export type StatusEvento = "pendente" | "aprovado" | "rejeitado" | "cancelado";
