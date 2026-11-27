@@ -1,7 +1,7 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
 DROP TABLE IF EXISTS notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
-    usuario_interesse, interesse, log_moderacao, inscricao, evento, amizades,
+    usuario_interesse, interesse, log_moderacao, inscricao, evento, amizade,
     usuario CASCADE;
 
 CREATE TABLE usuario (
@@ -119,8 +119,14 @@ CREATE TABLE notificacao_envio (
     tentado_em      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE amizades (
-    amigo_origem_id         INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-    amigo_alvo_id           INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-    PRIMARY KEY (amigo_origem_id, amigo_alvo_id)
+CREATE TABLE amizade (
+    id               SERIAL PRIMARY KEY,
+    solicitante_id   INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    destinatario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    status           VARCHAR(20) NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'aceita')),
+    criado_em        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    respondido_em    TIMESTAMPTZ,
+    CHECK (solicitante_id <> destinatario_id)
 );
+CREATE UNIQUE INDEX amizade_par_unico
+    ON amizade (LEAST(solicitante_id, destinatario_id), GREATEST(solicitante_id, destinatario_id));
