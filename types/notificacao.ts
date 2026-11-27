@@ -32,8 +32,21 @@ export interface Notificacao {
 export type NovaNotificacao = Pick<
   Notificacao,
   "usuarioId" | "tipo" | "titulo" | "mensagem" | "origem"
->;
+> & { porEmail: boolean };
 
 export type CanalEnvio = "email";
 
 export type StatusEnvio = "pendente" | "enviado" | "falhou";
+
+export type CategoriaNotificacao =
+  | "eventos_relevantes"
+  | "perfis_seguidos"
+  | "lista_espera"
+  | "amizades"
+  | "lembretes";
+
+export interface PreferenciaNotificacao {
+  categoria: CategoriaNotificacao;
+  ativa: boolean;
+  email: boolean;
+}

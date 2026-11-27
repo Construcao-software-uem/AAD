@@ -2,8 +2,10 @@ import { after } from "next/server";
 import type { PoolClient } from "pg";
 import { consultar } from "@/lib/db";
 import { enviarEmailNotificacao } from "@/lib/email";
+import { buscarCanaisPreferidos } from "@/services/preferencias-notificacao";
 import type {
   CanalEnvio,
+  CategoriaNotificacao,
   Notificacao,
   NovaNotificacao,
   OrigemNotificacao,
@@ -63,10 +65,10 @@ async function criarNotificacoes(
 ): Promise<number[]> {
   if (notificacoes.length === 0) return [];
 
-  const { rows } = await cliente.query<{ id: number }>(
+  const { rows } = await cliente.query<{ id: number; usuarioId: number }>(
     `INSERT INTO notificacao (usuario_id, tipo, titulo, mensagem, origem_tipo, origem_id)
      SELECT * FROM UNNEST($1::int[], $2::text[], $3::text[], $4::text[], $5::text[], $6::int[])
-     RETURNING id`,
+     RETURNING id, usuario_id AS "usuarioId"`,
     [
       notificacoes.map((n) => n.usuarioId),
       notificacoes.map((n) => n.tipo),
@@ -76,10 +78,18 @@ async function criarNotificacoes(
       notificacoes.map((n) => n.origem.id),
     ]
   );
-  const ids = rows.map((linha) => linha.id);
-  const envios = await registrarEnviosPendentes(cliente, ids, "email");
-  after(() => entregarPorEmail(envios));
-  return ids;
+  const destinatariosPorEmail = new Set(
+    notificacoes.filter(({ porEmail }) => porEmail).map(({ usuarioId }) => usuarioId)
+  );
+  const idsPorEmail = rows
+    .filter(({ usuarioId }) => destinatariosPorEmail.has(usuarioId))
+    .map(({ id }) => id);
+
+  if (idsPorEmail.length > 0) {
+    const envios = await registrarEnviosPendentes(cliente, idsPorEmail, "email");
+    after(() => entregarPorEmail(envios));
+  }
+  return rows.map(({ id }) => id);
 }
 
 async function registrarEnviosPendentes(
@@ -240,6 +250,30 @@ export function notificarSituacaoConta(
   });
 }
 
+export async function notificarPersonalizada(
+  cliente: PoolClient,
+  categoria: CategoriaNotificacao,
+  usuarioIds: number[],
+  tipo: TipoNotificacao,
+  mensagem: string,
+  origem: OrigemNotificacao
+): Promise<number[]> {
+  const canais = await buscarCanaisPreferidos(cliente, categoria, usuarioIds);
+  const destinatarios = usuarioIds.filter((id) => canais.get(id)?.ativa);
+
+  return criarNotificacoes(
+    cliente,
+    destinatarios.map((usuarioId) => ({
+      usuarioId,
+      tipo,
+      titulo: TITULOS[tipo],
+      mensagem,
+      origem,
+      porEmail: canais.get(usuarioId)?.email ?? false,
+    }))
+  );
+}
+
 function notificar(
   cliente: PoolClient,
   usuarioIds: number[],
@@ -255,6 +289,7 @@ function notificar(
       titulo: TITULOS[tipo],
       mensagem,
       origem,
+      porEmail: true,
     }))
   );
 }

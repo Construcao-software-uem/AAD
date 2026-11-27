@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS notificacao_envio, notificacao, favorito, log_conta,
+DROP TABLE IF EXISTS preferencia_notificacao, notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
     usuario_interesse, interesse, log_moderacao, inscricao, evento,
     usuario CASCADE;
@@ -117,4 +117,11 @@ CREATE TABLE notificacao_envio (
     status          VARCHAR(20) NOT NULL CHECK (status IN ('pendente', 'enviado', 'falhou')),
     erro            TEXT,
     tentado_em      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE preferencia_notificacao (
+    usuario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    categoria   VARCHAR(30) NOT NULL,
+    ativa       BOOLEAN     NOT NULL,
+    email       BOOLEAN     NOT NULL,
+    PRIMARY KEY (usuario_id, categoria)
 );
