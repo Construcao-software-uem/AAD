@@ -1,5 +1,6 @@
 import { consultar } from "@/lib/db";
 import type {
+  PerfilUsuarioPublico,
   RelacaoAmizade,
   SolicitacaoAmizade,
   SolicitacoesAmizade,
@@ -149,4 +150,45 @@ export async function buscarUsuarios(usuarioId: number, busca: string): Promise<
     [usuarioId, `%${termo.replace(/[\\%_]/g, "\\$&")}%`, LIMITE_BUSCA]
   );
   return rows;
+}
+
+export async function listarAmigos(usuarioId: number): Promise<UsuarioResumo[]> {
+  const { rows } = await consultar<UsuarioResumo>(
+    `SELECT ${camposUsuario("u")}
+       FROM amizade a
+       JOIN usuario u ON u.id = CASE WHEN a.solicitante_id = $1 THEN a.destinatario_id ELSE a.solicitante_id END
+      WHERE a.status = 'aceita' AND $1 IN (a.solicitante_id, a.destinatario_id) AND u.status = 'ativo'
+      ORDER BY u.nome, u.id`,
+    [usuarioId]
+  );
+  return rows;
+}
+
+export async function removerAmizade(usuarioId: number, amigoId: number) {
+  const { rows } = await consultar<{ nome: string }>(
+    `DELETE FROM amizade a
+      USING usuario u
+      WHERE a.status = 'aceita' AND ${mesmoPar("a", "$1::int", "$2::int")} AND u.id = $2
+      RETURNING u.nome`,
+    [usuarioId, amigoId]
+  );
+  if (!rows[0]) throw new ErroAmizade("Amizade não encontrada.", 404);
+  return `Você e ${rows[0].nome} não são mais amigos.`;
+}
+
+export async function buscarPerfilUsuario(
+  usuarioId: number,
+  outroId: number
+): Promise<PerfilUsuarioPublico> {
+  const { rows } = await consultar<PerfilUsuarioPublico>(
+    `SELECT ${camposUsuario("u")}, ${RELACAO},
+            ARRAY(SELECT i.nome FROM usuario_interesse ui JOIN interesse i ON i.id = ui.interesse_id
+                   WHERE ui.usuario_id = u.id ORDER BY i.nome) AS interesses
+       FROM usuario u
+       LEFT JOIN amizade a ON ${mesmoPar("a", "u.id", "$1")}
+      WHERE u.id = $2 AND u.id <> $1 AND ${USUARIO_COMUM_ATIVO}`,
+    [usuarioId, outroId]
+  );
+  if (!rows[0]) throw new ErroAmizade("Usuário não encontrado.", 404);
+  return rows[0];
 }
