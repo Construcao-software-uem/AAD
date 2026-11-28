@@ -583,18 +583,16 @@ export async function listarEventosRelacionados(
   return rows;
 }
 
-export async function buscarEventoFavoritadoCanceladoPorId(
+export async function buscarEventoCanceladoDoUsuarioPorId(
   eventoId: number,
   usuarioId: number
 ): Promise<EventoPublico | null> {
   const { rows } = await pool.query<EventoPublico>(
     `${CONSULTA_EVENTOS_PUBLICOS}
      AND e.id = $2
-     AND EXISTS (
-       SELECT 1
-       FROM favorito f
-       WHERE f.evento_id = e.id
-         AND f.usuario_id = $3
+     AND (
+       EXISTS (SELECT 1 FROM favorito f WHERE f.evento_id = e.id AND f.usuario_id = $3)
+       OR EXISTS (SELECT 1 FROM inscricao i WHERE i.evento_id = e.id AND i.usuario_id = $3)
      )`,
     ["cancelado", eventoId, usuarioId]
   );

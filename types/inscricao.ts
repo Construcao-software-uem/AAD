@@ -15,8 +15,8 @@ export interface InscricaoDoUsuario {
   inscricaoId: number;
   eventoId: number;
   titulo: string;
-  dataHoraInicio: Date;
-  dataHoraFim: Date;
+  dataHoraInicio: string;
+  dataHoraFim: string;
   local: string;
   statusInscricao: StatusInscricao;
   statusEvento: StatusEvento;
