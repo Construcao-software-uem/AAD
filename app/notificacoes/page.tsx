@@ -34,10 +34,11 @@ async function ConteudoNotificacoes() {
           </header>
 
           <ListaNotificacoes
-            notificacoesIniciais={notificacoes.map(({ id, titulo, mensagem, lidaEm, criadoEm }) => ({
+            notificacoesIniciais={notificacoes.map(({ id, titulo, mensagem, link, lidaEm, criadoEm }) => ({
               id,
               titulo,
               mensagem,
+              link: link !== null ? link : "",
               lida: lidaEm !== null,
               data: formatarDataHora(criadoEm),
             }))}

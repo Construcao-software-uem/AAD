@@ -28,6 +28,7 @@ const TITULOS: Record<TipoNotificacao, string> = {
   conta_reativada: "Conta reativada",
   amigo_pendente: "Solicitação de amizade",
   amigo_aceito: "Solicitação de amizade aprovada",
+  convite_evento: "Convite de evento",
 };
 
 const MENSAGENS_CONTA: Record<TipoNotificacaoConta, string> = {
@@ -53,6 +54,7 @@ type LinhaNotificacao = {
   tipo: TipoNotificacao;
   titulo: string;
   mensagem: string;
+  link: string | null;
   origemTipo: TipoOrigemNotificacao;
   origemId: number;
   lidaEm: Date | null;
@@ -145,6 +147,7 @@ export async function listarNotificacoesDoUsuario(
             tipo,
             titulo,
             mensagem,
+            link,
             origem_tipo AS "origemTipo",
             origem_id   AS "origemId",
             lida_em     AS "lidaEm",
@@ -269,12 +272,29 @@ export function notificarSolicitacaoAmigoAceita(
   );
 }
 
+export function notificarConviteEvento(
+  cliente: PoolClient,
+  usuario: UsuarioNotificado,
+  amigo: UsuarioNotificado,
+  evento: EventoNotificado
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    [usuario.id],
+    "convite_evento",
+    `${amigo.nome} convidou você para o evento "${evento.titulo}".`,
+    origemUsuario(usuario),
+    `/eventos/${evento.id}`
+  );
+}
+
 function notificar(
   cliente: PoolClient,
   usuarioIds: number[],
   tipo: TipoNotificacao,
   mensagem: string,
-  origem: OrigemNotificacao
+  origem: OrigemNotificacao,
+  link?: string
 ): Promise<number[]> {
   return criarNotificacoes(
     cliente,
@@ -283,6 +303,7 @@ function notificar(
       tipo,
       titulo: TITULOS[tipo],
       mensagem,
+      link,
       origem,
     }))
   );

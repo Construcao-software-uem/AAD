@@ -9,7 +9,8 @@ export type TipoNotificacao =
   | "conta_desativada"
   | "conta_reativada"
   | "amigo_pendente"
-  | "amigo_aceito";
+  | "amigo_aceito"
+  | "convite_evento";
 
 export type TipoNotificacaoConta = Extract<TipoNotificacao, `conta_${string}`>;
 
@@ -26,6 +27,7 @@ export interface Notificacao {
   tipo: TipoNotificacao;
   titulo: string;
   mensagem: string;
+  link: string | null;
   origem: OrigemNotificacao;
   lidaEm: Date | null;
   criadoEm: Date;
