@@ -29,6 +29,7 @@ const TITULOS: Record<TipoNotificacao, string> = {
   conta_desativada: "Conta desativada",
   conta_reativada: "Conta reativada",
   evento_relevante: "Evento do seu interesse",
+  lembrete_evento: "Lembrete de evento",
 };
 
 const MENSAGENS_CONTA: Record<TipoNotificacaoConta, string> = {
@@ -48,6 +49,10 @@ const TIPO_POR_DECISAO: Record<DecisaoModeracao, TipoNotificacao> = {
 
 type EventoNotificado = { id: number; titulo: string };
 
+type AgendarEntrega = (envioIds: number[]) => void;
+
+const entregarAposResposta: AgendarEntrega = (envioIds) => after(() => entregarPorEmail(envioIds));
+
 type LinhaNotificacao = {
   id: number;
   usuarioId: number;
@@ -62,7 +67,8 @@ type LinhaNotificacao = {
 
 async function criarNotificacoes(
   cliente: PoolClient,
-  notificacoes: NovaNotificacao[]
+  notificacoes: NovaNotificacao[],
+  agendarEntrega: AgendarEntrega = entregarAposResposta
 ): Promise<number[]> {
   if (notificacoes.length === 0) return [];
 
@@ -87,8 +93,7 @@ async function criarNotificacoes(
     .map(({ id }) => id);
 
   if (idsPorEmail.length > 0) {
-    const envios = await registrarEnviosPendentes(cliente, idsPorEmail, "email");
-    after(() => entregarPorEmail(envios));
+    agendarEntrega(await registrarEnviosPendentes(cliente, idsPorEmail, "email"));
   }
   return rows.map(({ id }) => id);
 }
@@ -107,7 +112,7 @@ async function registrarEnviosPendentes(
   return rows.map((linha) => linha.id);
 }
 
-async function entregarPorEmail(envioIds: number[]): Promise<void> {
+export async function entregarPorEmail(envioIds: number[]): Promise<void> {
   const { rows } = await consultar<{ envioId: number; titulo: string; mensagem: string; email: string }>(
     `SELECT e.id AS "envioId", n.titulo, n.mensagem, u.email
        FROM notificacao_envio e
@@ -266,13 +271,31 @@ export function notificarEventoDeInteresse(
   );
 }
 
+export function notificarLembreteDeEvento(
+  cliente: PoolClient,
+  evento: EventoNotificado & { data: string; hora: string },
+  inscritos: number[],
+  agendarEntrega: AgendarEntrega
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "lembretes",
+    inscritos,
+    "lembrete_evento",
+    `O evento "${evento.titulo}", em que você está inscrito, acontece em ${evento.data} às ${evento.hora}.`,
+    origemEvento(evento),
+    agendarEntrega
+  );
+}
+
 async function notificarPersonalizada(
   cliente: PoolClient,
   categoria: CategoriaNotificacao,
   usuarioIds: number[],
   tipo: TipoNotificacao,
   mensagem: string,
-  origem: OrigemNotificacao
+  origem: OrigemNotificacao,
+  agendarEntrega?: AgendarEntrega
 ): Promise<number[]> {
   const jaNotificados = await listarJaNotificados(cliente, usuarioIds, tipo, origem);
   const canais = await buscarCanaisPreferidos(cliente, categoria, usuarioIds);
@@ -287,7 +310,8 @@ async function notificarPersonalizada(
       mensagem,
       origem,
       porEmail: canais.get(usuarioId)?.email ?? false,
-    }))
+    })),
+    agendarEntrega
   );
 }
 

@@ -16,6 +16,7 @@ const LINKS: Record<TipoNotificacao, ((notificacao: DadosLink) => string) | null
   conta_desativada: null,
   conta_reativada: pagina("/inicio"),
   evento_relevante: paginaDoEvento,
+  lembrete_evento: paginaDoEvento,
 };
 
 export function linkDaNotificacao(notificacao: DadosLink): string | null {

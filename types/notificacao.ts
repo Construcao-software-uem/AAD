@@ -8,7 +8,8 @@ export type TipoNotificacao =
   | "conta_recusada"
   | "conta_desativada"
   | "conta_reativada"
-  | "evento_relevante";
+  | "evento_relevante"
+  | "lembrete_evento";
 
 export type TipoNotificacaoConta = Extract<TipoNotificacao, `conta_${string}`>;
 

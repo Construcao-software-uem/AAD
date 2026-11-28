@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS preferencia_notificacao, notificacao_envio, notificacao, favorito, log_conta,
+DROP TABLE IF EXISTS lembrete_evento, preferencia_notificacao, notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
     usuario_interesse, interesse, log_moderacao, inscricao, evento,
     usuario CASCADE;
@@ -124,4 +124,10 @@ CREATE TABLE preferencia_notificacao (
     ativa       BOOLEAN     NOT NULL,
     email       BOOLEAN     NOT NULL,
     PRIMARY KEY (usuario_id, categoria)
+);
+CREATE TABLE lembrete_evento (
+    usuario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    evento_id   INTEGER     NOT NULL REFERENCES evento(id)  ON DELETE CASCADE,
+    gerado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (usuario_id, evento_id)
 );
