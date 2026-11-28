@@ -4,6 +4,7 @@ import Carregando from "@/components/Carregando";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { formatarDataHora } from "@/lib/formatacao";
+import { linkDaNotificacao } from "@/lib/links-notificacao";
 import { exigirPagina } from "@/lib/sessao";
 import { listarNotificacoesDoUsuario } from "@/services/notificacoes";
 import ListaNotificacoes from "./lista-notificacoes";
@@ -43,10 +44,11 @@ async function ConteudoNotificacoes() {
           </header>
 
           <ListaNotificacoes
-            notificacoesIniciais={notificacoes.map(({ id, titulo, mensagem, lidaEm, criadoEm }) => ({
+            notificacoesIniciais={notificacoes.map(({ id, tipo, titulo, mensagem, origem, lidaEm, criadoEm }) => ({
               id,
               titulo,
               mensagem,
+              link: linkDaNotificacao({ tipo, origem }),
               lida: lidaEm !== null,
               data: formatarDataHora(criadoEm),
             }))}
