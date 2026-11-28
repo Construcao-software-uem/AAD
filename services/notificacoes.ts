@@ -54,7 +54,6 @@ type LinhaNotificacao = {
   tipo: TipoNotificacao;
   titulo: string;
   mensagem: string;
-  link: string | null;
   origemTipo: TipoOrigemNotificacao;
   origemId: number;
   lidaEm: Date | null;
@@ -147,7 +146,6 @@ export async function listarNotificacoesDoUsuario(
             tipo,
             titulo,
             mensagem,
-            link,
             origem_tipo AS "origemTipo",
             origem_id   AS "origemId",
             lida_em     AS "lidaEm",
@@ -236,22 +234,25 @@ export function notificarAlteracaoAosInscritos(
 
 export function notificarSituacaoConta(
   cliente: PoolClient,
-  usuario: UsuarioNotificado,
+  usuarioId: number,
   tipo: TipoNotificacaoConta
 ): Promise<number[]> {
-  return notificar(cliente, [usuario.id], tipo, MENSAGENS_CONTA[tipo], origemUsuario(usuario));
+  return notificar(cliente, [usuarioId], tipo, MENSAGENS_CONTA[tipo], {
+    tipo: "usuario",
+    id: usuarioId,
+  });
 }
 
-type UsuarioNotificado = { id: number; nome?: string };
+type UsuarioNotificado = { id: number; nome: string };
 
 export function notificarSolicitacaoAmigo(
   cliente: PoolClient,
-  usuario: UsuarioNotificado,
+  destinatarioId: number,
   solicitante: UsuarioNotificado
 ): Promise<number[]> {
   return notificar(
     cliente,
-    [usuario.id],
+    [destinatarioId],
     "amigo_pendente",
     `${solicitante.nome} gostaria de adicionar você como amigo.`,
     origemUsuario(solicitante)
@@ -261,11 +262,11 @@ export function notificarSolicitacaoAmigo(
 export function notificarSolicitacaoAmigoAceita(
   cliente: PoolClient,
   usuario: UsuarioNotificado,
-  solicitante: UsuarioNotificado
+  solicitanteId: number
 ): Promise<number[]> {
   return notificar(
     cliente,
-    [solicitante.id],
+    [solicitanteId],
     "amigo_aceito",
     `A sua solicitação de amizade para ${usuario.nome} foi aceita.`,
     origemUsuario(usuario)
@@ -274,17 +275,16 @@ export function notificarSolicitacaoAmigoAceita(
 
 export function notificarConviteEvento(
   cliente: PoolClient,
-  usuario: UsuarioNotificado,
+  destinatarioId: number,
   amigo: UsuarioNotificado,
   evento: EventoNotificado
 ): Promise<number[]> {
   return notificar(
     cliente,
-    [usuario.id],
+    [destinatarioId],
     "convite_evento",
     `${amigo.nome} convidou você para o evento "${evento.titulo}".`,
-    origemUsuario(usuario),
-    `/eventos/${evento.id}`
+    origemEvento(evento)
   );
 }
 
@@ -293,8 +293,7 @@ function notificar(
   usuarioIds: number[],
   tipo: TipoNotificacao,
   mensagem: string,
-  origem: OrigemNotificacao,
-  link?: string
+  origem: OrigemNotificacao
 ): Promise<number[]> {
   return criarNotificacoes(
     cliente,
@@ -303,7 +302,6 @@ function notificar(
       tipo,
       titulo: TITULOS[tipo],
       mensagem,
-      link,
       origem,
     }))
   );
@@ -314,7 +312,7 @@ const origemEvento = ({ id }: EventoNotificado): OrigemNotificacao => ({
   id,
 });
 
-const origemUsuario = ({ id }: UsuarioNotificado): OrigemNotificacao => ({
+const origemUsuario = ({ id }: Pick<UsuarioNotificado, "id">): OrigemNotificacao => ({
   tipo: "usuario",
   id,
 });

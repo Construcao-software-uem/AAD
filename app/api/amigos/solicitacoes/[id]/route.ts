@@ -27,7 +27,7 @@ export async function PATCH(request: Request, { params }: Contexto) {
     if (acao === "aceitar") {
       const cliente = await pool.connect();
 
-      notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, { id: solicitacaoId })
+      notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, solicitacaoId)
 
       cliente.release();
     }

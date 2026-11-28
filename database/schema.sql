@@ -104,7 +104,6 @@ CREATE TABLE notificacao (
     tipo         VARCHAR(40)  NOT NULL,
     titulo       VARCHAR(150) NOT NULL,
     mensagem     TEXT         NOT NULL,
-    link         TEXT,
     origem_tipo  VARCHAR(20)  NOT NULL,
     origem_id    INTEGER      NOT NULL,                             -- sem FK: a origem pode ter sido excluída
     lida_em      TIMESTAMPTZ,

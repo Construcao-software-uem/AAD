@@ -27,7 +27,6 @@ export interface Notificacao {
   tipo: TipoNotificacao;
   titulo: string;
   mensagem: string;
-  link: string | null;
   origem: OrigemNotificacao;
   lidaEm: Date | null;
   criadoEm: Date;

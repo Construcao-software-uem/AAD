@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     const mensagem = await enviarSolicitacao(acesso.usuario.id, usuarioId);
     await notificarSolicitacaoAmigo(
       cliente,
-      { id: usuarioId },
+      usuarioId,
       { id: acesso.usuario.id, nome: acesso.usuario.nome }
     )
 
