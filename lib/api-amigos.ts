@@ -69,7 +69,7 @@ export const listarAmigosNoEvento = (eventoId: number) =>
 export const compartilharEvento = (eventoId: number, amigosIds: number[]) =>
   requisitar<RespostaMensagem>(
     `/api/eventos/${eventoId}/compartilhar`,
-    enviarJson("POST", { amigosIds })
+    enviarJson("POST", amigosIds)
   );
 
 export const buscarPrivacidade = () =>
