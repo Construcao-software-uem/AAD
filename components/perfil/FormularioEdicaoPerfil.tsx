@@ -16,6 +16,7 @@ import AvatarPerfil from "@/components/perfil/AvatarPerfil";
 import CampoFormulario from "@/components/perfil/CampoFormulario";
 import MensagemErro from "@/components/perfil/MensagemErro";
 import Aviso from "@/components/ui/Aviso";
+import { temCursos, temInteresses } from "@/lib/campos-perfil";
 import type { Interesse, Perfil } from "@/types/perfil";
 
 type FormularioEdicaoPerfilProps = {
@@ -277,6 +278,7 @@ export default function FormularioEdicaoPerfil({
         </div>
       </Secao>
 
+      {temCursos(perfil.perfil) && (
       <Secao
         titulo={multiplosCursos ? "Cursos" : "Curso"}
         descricao={multiplosCursos ? "Você pode selecionar mais de um curso." : undefined}
@@ -289,7 +291,9 @@ export default function FormularioEdicaoPerfil({
         />
         <MensagemErro id="cursos-erro" texto={erros.cursos} />
       </Secao>
+      )}
 
+      {temInteresses(perfil.perfil) && (
       <Secao
         titulo="Seus interesses"
         descricao="Usamos seus interesses para recomendar eventos."
@@ -306,6 +310,7 @@ export default function FormularioEdicaoPerfil({
         </div>
         <MensagemErro id="interesses-erro" texto={erros.interesses} />
       </Secao>
+      )}
 
       <Secao
         titulo="Alterar senha"

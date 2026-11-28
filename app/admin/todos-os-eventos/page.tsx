@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { exigirPagina } from "@/lib/sessao";
 import {
-  listarCategoriasDeEventos,
+  listarOpcoesEventosAdmin,
   listarTodosEventos,
 } from "@/services/administracao";
 import {
@@ -10,7 +10,6 @@ import {
   ROTULOS_STATUS_EVENTO,
   formatarDataHora,
 } from "@/lib/formatacao";
-import type { StatusEvento } from "@/types/evento";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -44,9 +43,9 @@ async function Conteudo({ searchParams }: { searchParams: SearchParams }) {
   const categoria = primeiro(params.categoria);
   const busca = primeiro(params.busca);
 
-  const [eventos, categorias] = await Promise.all([
+  const [eventos, { categorias, statusDisponiveis }] = await Promise.all([
     listarTodosEventos({ status, categoria, busca }),
-    listarCategoriasDeEventos(),
+    listarOpcoesEventosAdmin(),
   ]);
 
   const temFiltro = Boolean(status || categoria || busca);
@@ -71,15 +70,15 @@ async function Conteudo({ searchParams }: { searchParams: SearchParams }) {
           className="grid gap-4 rounded-xl bg-slate-50 p-5 shadow-sm sm:grid-cols-4"
         >
           <label className="text-sm font-medium sm:col-span-1">
-            Buscar por título
-            <input type="text" name="busca" defaultValue={busca} className={campo} />
+            Buscar eventos
+            <input type="search" name="busca" placeholder="Título, descrição, organizador ou local" defaultValue={busca} className={campo} />
           </label>
 
           <label className="text-sm font-medium">
             Status
             <select name="status" defaultValue={status} className={campo}>
               <option value="">Todos</option>
-              {(Object.keys(ROTULOS_STATUS_EVENTO) as StatusEvento[]).map((s) => (
+              {statusDisponiveis.map((s) => (
                 <option key={s} value={s}>
                   {ROTULOS_STATUS_EVENTO[s]}
                 </option>

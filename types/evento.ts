@@ -12,20 +12,25 @@ export type EventoGerenciavel = {
   fim: string;
   status: string;
   organizador_id: number;
+  interesses: number[];
 };
 
 // Uma linha da tela "Gerenciar eventos".
 export type EventoGestao = {
   id: number;
   titulo: string;
+  descricao: string;
   local: string;
   categoria: string;
   inicio: string;
+  fim: string;
   status: string;
+  motivo_rejeicao: string | null;
   capacidade_maxima: number;
   inscritos: number;
   organizador_id: number;
   organizador_nome: string;
+  organizador_responsavel: string;
 };
 
 export type StatusEvento = "pendente" | "aprovado" | "rejeitado" | "cancelado";

@@ -8,6 +8,7 @@ import BotaoSeguir from "@/components/seguidores/BotaoSeguir";
 import { exigirPagina } from "@/lib/sessao";
 import { rotuloTipoOrganizador } from "@/lib/rotulo-organizador";
 import { listarIdsEventosInscritos } from "@/services/inscricoes";
+import { listarIdsEventosFavoritos } from "@/services/favoritos";
 import {
   listarEventosDosSeguidos,
   listarOrganizadoresSeguidos,
@@ -27,11 +28,13 @@ async function ConteudoSeguindo() {
   // Só usuário comum segue perfis; os demais voltam para /inicio.
   const usuario = await exigirPagina(["comum"]);
 
-  const [organizadores, eventos, idsEventosInscritos] = await Promise.all([
-    listarOrganizadoresSeguidos(usuario.id),
-    listarEventosDosSeguidos(usuario.id),
-    listarIdsEventosInscritos(usuario.id),
-  ]);
+  const [organizadores, eventos, idsEventosInscritos, idsEventosFavoritos] =
+    await Promise.all([
+      listarOrganizadoresSeguidos(usuario.id),
+      listarEventosDosSeguidos(usuario.id),
+      listarIdsEventosInscritos(usuario.id),
+      listarIdsEventosFavoritos(usuario.id),
+    ]);
 
   return (
     <>
@@ -100,6 +103,8 @@ async function ConteudoSeguindo() {
               eventos={eventos}
               somenteVisualizacao={false}
               idsEventosInscritos={idsEventosInscritos}
+              idsEventosFavoritos={idsEventosFavoritos}
+              autenticado
               mensagemVazia={
                 organizadores.length === 0
                   ? "Siga organizadores para ver os eventos deles aqui."

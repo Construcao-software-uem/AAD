@@ -9,10 +9,14 @@ export default function EventosRelacionados({
   eventos,
   somenteVisualizacao = false,
   idsEventosInscritos = [],
+  idsEventosFavoritos = [],
+  autenticado = false,
 }: {
   eventos: EventoPublico[];
   somenteVisualizacao?: boolean;
   idsEventosInscritos?: number[];
+  idsEventosFavoritos?: number[];
+  autenticado?: boolean;
 }) {
   if (eventos.length === 0) return null;
 
@@ -41,6 +45,8 @@ export default function EventosRelacionados({
             imagem={evento.imagemCapa}
             somenteVisualizacao={somenteVisualizacao}
             inscrito={idsEventosInscritos.includes(evento.id)}
+            favoritado={idsEventosFavoritos.includes(evento.id)}
+            autenticado={autenticado}
           />
         ))}
       </div>

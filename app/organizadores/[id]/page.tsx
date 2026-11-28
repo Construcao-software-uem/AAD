@@ -11,6 +11,7 @@ import { obterUsuarioLogado } from "@/lib/sessao";
 import { lerId } from "@/lib/rotas";
 import { rotuloTipoOrganizador } from "@/lib/rotulo-organizador";
 import { listarIdsEventosInscritos } from "@/services/inscricoes";
+import { listarIdsEventosFavoritos } from "@/services/favoritos";
 import {
   buscarPerfilOrganizador,
   estaSeguindo,
@@ -49,11 +50,13 @@ async function ConteudoPerfilOrganizador({
   const usuario = await obterUsuarioLogado();
   const ehComum = usuario?.perfil === "comum";
 
-  const [eventos, seguindo, idsEventosInscritos] = await Promise.all([
-    listarEventosPublicosDoOrganizador(organizador.id),
-    ehComum ? estaSeguindo(usuario.id, organizador.id) : false,
-    ehComum ? listarIdsEventosInscritos(usuario.id) : [],
-  ]);
+  const [eventos, seguindo, idsEventosInscritos, idsEventosFavoritos] =
+    await Promise.all([
+      listarEventosPublicosDoOrganizador(organizador.id),
+      ehComum ? estaSeguindo(usuario.id, organizador.id) : false,
+      ehComum ? listarIdsEventosInscritos(usuario.id) : [],
+      ehComum ? listarIdsEventosFavoritos(usuario.id) : [],
+    ]);
 
   // Organizador e administrador só visualizam, como no resto do sistema.
   const somenteVisualizacao = !!usuario && !ehComum;
@@ -110,6 +113,8 @@ async function ConteudoPerfilOrganizador({
               eventos={eventos}
               somenteVisualizacao={somenteVisualizacao}
               idsEventosInscritos={idsEventosInscritos}
+              idsEventosFavoritos={idsEventosFavoritos}
+              autenticado={!!usuario}
               mensagemVazia="Este perfil ainda não tem eventos publicados."
             />
           </section>

@@ -32,16 +32,38 @@ export function validarIdsInteresses(ids: number[]): ErroCampo | null {
   return ids.every(ehIdValido) ? null : erroInteresses();
 }
 
-export async function garantirInteressesExistem(ids: number[]): Promise<void> {
-  if (ids.length === 0) return;
+export async function interessesExistem(
+  ids: number[],
+  cliente?: PoolClient
+): Promise<boolean> {
+  if (ids.length === 0) return true;
 
-  const resultado = await consultar<{ id: number }>(
-    "SELECT id FROM interesse WHERE id = ANY($1::int[])",
-    [ids]
-  );
-  if (resultado.rows.length !== ids.length) {
+  const sql = "SELECT id FROM interesse WHERE id = ANY($1::int[])";
+  const resultado = cliente
+    ? await cliente.query<{ id: number }>(sql, [ids])
+    : await consultar<{ id: number }>(sql, [ids]);
+  return resultado.rows.length === ids.length;
+}
+
+export async function garantirInteressesExistem(ids: number[]): Promise<void> {
+  if (!(await interessesExistem(ids))) {
     throw new ErroValidacao([erroInteresses()]);
   }
+}
+
+export async function substituirInteressesDoEvento(
+  cliente: PoolClient,
+  idEvento: number,
+  ids: number[]
+): Promise<void> {
+  await cliente.query("DELETE FROM evento_interesse WHERE evento_id = $1", [
+    idEvento,
+  ]);
+  await cliente.query(
+    `INSERT INTO evento_interesse (evento_id, interesse_id)
+     SELECT $1, UNNEST($2::int[])`,
+    [idEvento, ids]
+  );
 }
 
 export async function substituirInteressesDoUsuario(
@@ -65,7 +87,7 @@ const ehIdValido = (valor: unknown): valor is number =>
   valor > 0 &&
   valor <= ID_MAXIMO_POSTGRES;
 
-const erroInteresses = (): ErroCampo => ({
+export const erroInteresses = (): ErroCampo => ({
   campo: "interesses",
   mensagem: MENSAGEM_INTERESSES_INVALIDOS,
 });

@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import AvatarPerfil from "@/components/perfil/AvatarPerfil";
 import CampoPerfil from "@/components/perfil/CampoPerfil";
+import { temCursos, temInteresses } from "@/lib/campos-perfil";
 import { exigirPagina } from "@/lib/sessao";
 import { buscarPerfil } from "@/services/perfil";
 import BotaoSair from "@/components/perfil/BotaoSair";
@@ -43,11 +44,14 @@ async function ConteudoPerfil() {
             </div>
 
             <dl className="mt-8 space-y-6">
+              {temCursos(perfil.perfil) && (
               <CampoPerfil rotulo={perfil.cursos.length > 1 ? "Cursos" : "Curso"}>
                 {perfil.cursos.length === 0
                   ? TEXTO_NAO_INFORMADO
                   : perfil.cursos.join(", ")}
               </CampoPerfil>
+              )}
+              {temInteresses(perfil.perfil) && (
               <CampoPerfil rotulo="Interesses">
                 {perfil.interesses.length === 0 ? (
                   <span className="text-gray-600">{TEXTO_SEM_INTERESSES}</span>
@@ -64,6 +68,7 @@ async function ConteudoPerfil() {
                   </ul>
                 )}
               </CampoPerfil>
+              )}
             </dl>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">

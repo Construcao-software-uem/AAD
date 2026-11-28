@@ -1,20 +1,31 @@
-import {Suspense} from "react";
-import {notFound} from "next/navigation";
-import {buscarEventoPublicoPorId, listarEventosRelacionados} from "@/services/eventos";
-import { obterUsuarioLogado} from "@/lib/sessao";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import {
+  buscarEventoPublicoPorId,
+  listarEventosRelacionados,
+  buscarEventoFavoritadoCanceladoPorId,
+} from "@/services/eventos";
+import { obterUsuarioLogado } from "@/lib/sessao";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EventoBanner from "@/components/eventos/EventoBanner";
 import EventoInformacoes from "@/components/eventos/EventoInformacoes";
 import EventosRelacionados from "@/components/eventos/EventosRelacionados";
 import Link from "next/link";
-import {obterDisponibilidadeInscricao, listarIdsEventosInscritos} from "@/services/inscricoes";
-import {estaSeguindo} from "@/services/seguidores";
+import {
+  obterDisponibilidadeInscricao,
+  listarIdsEventosInscritos,
+} from "@/services/inscricoes";
+import { listarIdsEventosFavoritos } from "@/services/favoritos";
+import { estaSeguindo } from "@/services/seguidores";
 
+type DetalhesEventoPageProps = {
+  params: Promise<{ id: string }>;
+};
 
-type DetalhesEventoPageProps = {params: Promise<{ id: string }>};
-
-export default function DetalhesEventoPage({ params }: DetalhesEventoPageProps) {
+export default function DetalhesEventoPage({
+  params,
+}: DetalhesEventoPageProps) {
   return (
     <Suspense fallback={<Carregando />}>
       <ConteudoDetalhesEvento params={params} />
@@ -30,7 +41,9 @@ function Carregando() {
   );
 }
 
-async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
+async function ConteudoDetalhesEvento({
+  params,
+}: DetalhesEventoPageProps) {
   const { id } = await params;
   const eventoId = Number(id);
 
@@ -38,18 +51,27 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
     notFound();
   }
 
-  const evento = await buscarEventoPublicoPorId(eventoId);
+  const usuario = await obterUsuarioLogado();
+
+  const evento =
+    (await buscarEventoPublicoPorId(eventoId)) ??
+    (usuario?.perfil === "comum"
+      ? await buscarEventoFavoritadoCanceladoPorId(eventoId, usuario.id)
+      : null);
 
   if (!evento) {
     notFound();
   }
 
-  const usuario = await obterUsuarioLogado();
+  const idsEventosFavoritos =
+    usuario?.perfil === "comum"
+      ? await listarIdsEventosFavoritos(usuario.id)
+      : [];
 
   const idsEventosInscritos =
-  usuario?.perfil === "comum"
-    ? await listarIdsEventosInscritos(usuario.id)
-    : [];
+    usuario?.perfil === "comum"
+      ? await listarIdsEventosInscritos(usuario.id)
+      : [];
 
   const disponibilidade = await obterDisponibilidadeInscricao(
     evento.id,
@@ -80,7 +102,6 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
 
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white">
         <div className="mx-auto max-w-7xl space-y-6 px-6 py-8">
-
           <Link
             href="/inicio"
             className="inline-flex items-center gap-1 text-sm font-semibold text-[#05479A] hover:underline"
@@ -94,6 +115,7 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
             disponibilidade={disponibilidade}
             autenticado={!!usuario}
             seguindoOrganizador={seguindoOrganizador}
+            favoritado={idsEventosFavoritos.includes(evento.id)}
           />
 
           <EventoInformacoes evento={evento} />
@@ -102,8 +124,9 @@ async function ConteudoDetalhesEvento({ params }: DetalhesEventoPageProps) {
             eventos={eventosRelacionados}
             somenteVisualizacao={somenteVisualizacao}
             idsEventosInscritos={idsEventosInscritos}
+            idsEventosFavoritos={idsEventosFavoritos}
+            autenticado={!!usuario}
           />
-
         </div>
       </main>
 

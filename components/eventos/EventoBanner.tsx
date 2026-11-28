@@ -15,10 +15,14 @@ type EventoBannerProps = {
   somenteVisualizacao?: boolean;
   disponibilidade: DisponibilidadeInscricao;
   autenticado: boolean;
+  favoritado?: boolean;
   seguindoOrganizador?: boolean;
 };
 
-export default function EventoBanner({evento, somenteVisualizacao = false, disponibilidade, autenticado, seguindoOrganizador = false}: EventoBannerProps) {
+export default function EventoBanner({ evento, somenteVisualizacao = false, disponibilidade, autenticado, favoritado = false, seguindoOrganizador = false }: EventoBannerProps) {
+  const cancelado = disponibilidade.statusEvento === "cancelado";
+  const encerrado = disponibilidade.encerrado;
+
   const informacoes = [
     {
       icone: "calendar",
@@ -85,24 +89,41 @@ export default function EventoBanner({evento, somenteVisualizacao = false, dispo
           ))}
         </div>
 
-        <p className="text-sm font-medium">
-          {disponibilidade.vagasRestantes > 0
-            ? `${disponibilidade.vagasRestantes} vagas disponíveis`
-            : "O evento não possui vagas."}
-        </p>
+        {cancelado ? (
+          <span className="w-fit rounded-full bg-red-100 px-4 py-1 text-sm font-semibold text-red-700">
+            Evento cancelado
+          </span>
+        ) : encerrado ? (
+          <span className="w-fit rounded-full bg-gray-200 px-4 py-1 text-sm font-semibold text-gray-700">
+            Evento encerrado
+          </span>
+        ) : (
+          <p className="text-sm font-medium">
+            {disponibilidade.vagasRestantes > 0
+              ? `${disponibilidade.vagasRestantes} vagas disponíveis`
+              : "O evento não possui vagas."}
+          </p>
+        )}
 
         {!somenteVisualizacao && (
-          <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3">
+          {!cancelado && !encerrado && (
             <div className="max-w-xs flex-1">
               <BotaoInscricao
                 disponibilidade={disponibilidade}
                 autenticado={autenticado}
               />
             </div>
+          )}
 
-            <BotaoFavorito />
-          </div>
-        )}
+          <BotaoFavorito
+            eventoId={evento.id}
+            favoritado={favoritado}
+            autenticado={autenticado}
+            redirecionarAoRemover={cancelado ? "/meus-favoritos" : undefined}
+          />
+        </div>
+)}
       </div>
 
       <div className="relative aspect-video overflow-hidden rounded-xl">

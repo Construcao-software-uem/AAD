@@ -9,6 +9,8 @@ type GradeEventosProps = {
   eventos: EventoPublico[];
   somenteVisualizacao: boolean;
   idsEventosInscritos: number[];
+  idsEventosFavoritos: number[];
+  autenticado: boolean;
   mensagemVazia: string;
 };
 
@@ -16,6 +18,8 @@ export default function GradeEventos({
   eventos,
   somenteVisualizacao,
   idsEventosInscritos,
+  idsEventosFavoritos,
+  autenticado,
   mensagemVazia,
 }: GradeEventosProps) {
   if (eventos.length === 0) {
@@ -36,6 +40,8 @@ export default function GradeEventos({
           imagem={evento.imagemCapa}
           somenteVisualizacao={somenteVisualizacao}
           inscrito={idsEventosInscritos.includes(evento.id)}
+          favoritado={idsEventosFavoritos.includes(evento.id)}
+          autenticado={autenticado}
         />
       ))}
     </div>

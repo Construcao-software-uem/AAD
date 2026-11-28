@@ -1,10 +1,22 @@
-export const DESCRICAO_MINIMA = 100;
+export const DESCRICAO_MINIMA = 15;
 export const DESCRICAO_MAXIMA = 2000;
 export const MESES_PARA_INICIO = 6;
 export const MESES_DE_DURACAO = 3;
 
+export const FUSO_HORARIO_EVENTOS = "America/Sao_Paulo";
+
+export const SITUACOES_EVENTOS = {
+  proximos: "Próximos",
+  "em-andamento": "Em andamento",
+  encerrados: "Encerrados",
+};
+
+export function periodoInvertido(de: string | null, ate: string | null) {
+  return Boolean(de && ate && de > ate);
+}
+
 const calendario = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "America/Sao_Paulo",
+  timeZone: FUSO_HORARIO_EVENTOS,
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
