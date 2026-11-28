@@ -46,6 +46,7 @@ async function ConteudoNotificacoes() {
           <ListaNotificacoes
             notificacoesIniciais={notificacoes.map(({ id, tipo, titulo, mensagem, origem, lidaEm, criadoEm }) => ({
               id,
+              tipo,
               titulo,
               mensagem,
               link: linkDaNotificacao({ tipo, origem }),

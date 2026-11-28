@@ -1,11 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { TipoNotificacao } from "@/types/notificacao";
+
+const ICONES: Record<TipoNotificacao, string> = {
+  evento_aprovado: "check",
+  evento_rejeitado: "circle-alert",
+  evento_excluido: "circle-alert",
+  evento_cancelado: "circle-alert",
+  evento_alterado: "pen",
+  conta_aprovada: "id-card",
+  conta_recusada: "id-card",
+  conta_desativada: "lock",
+  conta_reativada: "user",
+  evento_relevante: "star",
+  lembrete_evento: "clock",
+};
 
 type NotificacaoListada = {
   id: number;
+  tipo: TipoNotificacao;
   titulo: string;
   mensagem: string;
   link: string | null;
@@ -46,12 +63,14 @@ export default function ListaNotificacoes({
       {notificacoes.map((notificacao) => (
         <li
           key={notificacao.id}
-          className={`rounded-2xl border shadow-sm ${
-            notificacao.lida ? "border-slate-200 bg-white" : "border-blue-200 bg-blue-50"
+          className={`overflow-hidden rounded-2xl border transition ${
+            notificacao.lida
+              ? "border-slate-200 bg-slate-50"
+              : "border-blue-200 border-l-4 border-l-[#05479A] bg-white shadow-md"
           }`}
         >
           {notificacao.link ? (
-            <Link href={notificacao.link} className="block rounded-2xl p-5 transition hover:bg-blue-100/60">
+            <Link href={notificacao.link} className="block p-5 hover:bg-blue-50">
               <ConteudoNotificacao notificacao={notificacao} />
             </Link>
           ) : (
@@ -66,20 +85,40 @@ export default function ListaNotificacoes({
 }
 
 function ConteudoNotificacao({ notificacao }: { notificacao: NotificacaoListada }) {
+  const { lida } = notificacao;
+
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className={notificacao.lida ? "font-medium text-slate-700" : "font-semibold text-slate-900"}>
-          {notificacao.titulo}
+    <div className="flex items-start gap-4">
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+          lida ? "bg-slate-200" : "bg-[#05479A]"
+        }`}
+      >
+        <Image
+          src={`/icons/${ICONES[notificacao.tipo]}.svg`}
+          alt=""
+          width={20}
+          height={20}
+          className={lida ? "opacity-60" : "brightness-0 invert"}
+        />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className={lida ? "font-semibold text-slate-700" : "text-lg font-bold text-[#05479A]"}>
+            {notificacao.titulo}
+          </p>
+          {!lida && (
+            <span className="rounded-full bg-[#05479A] px-3 py-1 text-xs font-semibold text-white">
+              Nova
+            </span>
+          )}
+        </div>
+        <p className={`mt-1 wrap-anywhere ${lida ? "text-sm text-gray-600" : "text-base text-gray-900"}`}>
+          {notificacao.mensagem}
         </p>
-        {!notificacao.lida && (
-          <span className="rounded-full bg-[#05479A] px-3 py-1 text-xs font-semibold text-white">
-            Nova
-          </span>
-        )}
+        <p className="mt-2 text-xs text-gray-500">{notificacao.data}</p>
       </div>
-      <p className="mt-1 text-sm text-gray-600 wrap-anywhere">{notificacao.mensagem}</p>
-      <p className="mt-2 text-xs text-gray-500">{notificacao.data}</p>
-    </>
+    </div>
   );
 }
