@@ -17,6 +17,7 @@ import {
   listarIdsEventosInscritos,
 } from "@/services/inscricoes";
 import { listarIdsEventosFavoritos } from "@/services/favoritos";
+import { estaSeguindo } from "@/services/seguidores";
 
 type DetalhesEventoPageProps = {
   params: Promise<{ id: string }>;
@@ -81,6 +82,11 @@ async function ConteudoDetalhesEvento({
     notFound();
   }
 
+  const seguindoOrganizador =
+    usuario?.perfil === "comum"
+      ? await estaSeguindo(usuario.id, evento.organizadorId)
+      : false;
+
   const somenteVisualizacao =
     usuario?.perfil === "organizador" ||
     usuario?.perfil === "administrador";
@@ -108,6 +114,7 @@ async function ConteudoDetalhesEvento({
             somenteVisualizacao={somenteVisualizacao}
             disponibilidade={disponibilidade}
             autenticado={!!usuario}
+            seguindoOrganizador={seguindoOrganizador}
             favoritado={idsEventosFavoritos.includes(evento.id)}
           />
 

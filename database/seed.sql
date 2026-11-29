@@ -17,6 +17,7 @@ INSERT INTO inscricao (usuario_id, evento_id) VALUES (3, 1);
 INSERT INTO interesse (nome) VALUES
     ('Tecnologia'), ('Intercâmbio'),('Biologia'),('Artes'),('Competição'),('Cultural'),('Esporte');
 INSERT INTO usuario_interesse (usuario_id, interesse_id) VALUES (3, 1), (3, 2);
+INSERT INTO seguidor (usuario_id, organizador_id) VALUES (3, 2);
 INSERT INTO evento_interesse (evento_id, interesse_id) VALUES (1, 1), (2, 1), (3, 1), (4, 1), (4, 5);
 INSERT INTO usuario_curso (usuario_id, curso) VALUES
     (2, 'Ciência da Computação'),

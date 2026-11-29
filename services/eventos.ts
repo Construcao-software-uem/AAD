@@ -506,7 +506,7 @@ export function condicaoBuscaEventos(parametro: number, incluirNomeOrganizador =
   )`;
 }
 
-const CONSULTA_EVENTOS_PUBLICOS = `
+export const CONSULTA_EVENTOS_PUBLICOS = `
   SELECT
     e.id,
     e.titulo,
@@ -516,6 +516,7 @@ const CONSULTA_EVENTOS_PUBLICOS = `
     e.local,
     e.categoria,
     e.imagem_capa AS "imagemCapa",
+    e.organizador_id AS "organizadorId",
     ${NOME_ORGANIZADOR} AS "nomeOrganizador"
   FROM evento e
   JOIN usuario u ON u.id = e.organizador_id
