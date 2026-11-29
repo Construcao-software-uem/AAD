@@ -1,7 +1,7 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS seguidor, notificacao_envio, notificacao, favorito, log_conta,
+DROP TABLE IF EXISTS privacidade_amizade, seguidor, notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
-    usuario_interesse, interesse, log_moderacao, inscricao, evento,
+    usuario_interesse, interesse, log_moderacao, inscricao, evento, amizade,
     usuario CASCADE;
 
 CREATE TABLE usuario (
@@ -66,7 +66,7 @@ CREATE TABLE inscricao (
 CREATE TABLE log_moderacao (
     id                SERIAL PRIMARY KEY,
     evento_id         INTEGER,                                      -- H004
-    evento_titulo     VARCHAR(150) NOT NULL,                        
+    evento_titulo     VARCHAR(150) NOT NULL,
     administrador_id  INTEGER      NOT NULL REFERENCES usuario(id),
     acao              VARCHAR(20)  NOT NULL,                        -- aprovado | rejeitado | editado | excluido
     motivo            TEXT,
@@ -125,4 +125,21 @@ CREATE TABLE notificacao_envio (
     status          VARCHAR(20) NOT NULL CHECK (status IN ('pendente', 'enviado', 'falhou')),
     erro            TEXT,
     tentado_em      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE amizade (
+    id               SERIAL PRIMARY KEY,
+    solicitante_id   INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    destinatario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    status           VARCHAR(20) NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'aceita')),
+    criado_em        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    respondido_em    TIMESTAMPTZ,
+    CHECK (solicitante_id <> destinatario_id)
+);
+CREATE UNIQUE INDEX amizade_par_unico
+    ON amizade (LEAST(solicitante_id, destinatario_id), GREATEST(solicitante_id, destinatario_id));
+CREATE TABLE privacidade_amizade (
+    usuario_id          INTEGER PRIMARY KEY REFERENCES usuario(id) ON DELETE CASCADE,
+    mostrar_inscricoes  BOOLEAN NOT NULL,
+    mostrar_favoritos   BOOLEAN NOT NULL
 );
