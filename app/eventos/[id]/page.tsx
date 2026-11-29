@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import {
   buscarEventoPublicoPorId,
   listarEventosRelacionados,
-  buscarEventoFavoritadoCanceladoPorId,
+  buscarEventoCanceladoDoUsuarioPorId,
 } from "@/services/eventos";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import Header from "@/components/Header";
@@ -57,7 +57,7 @@ async function ConteudoDetalhesEvento({
   const evento =
     (await buscarEventoPublicoPorId(eventoId)) ??
     (usuario?.perfil === "comum"
-      ? await buscarEventoFavoritadoCanceladoPorId(eventoId, usuario.id)
+      ? await buscarEventoCanceladoDoUsuarioPorId(eventoId, usuario.id)
       : null);
 
   if (!evento) {

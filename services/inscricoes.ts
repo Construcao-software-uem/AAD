@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
+import { FUSO_HORARIO_EVENTOS } from "@/lib/limites-evento";
 import type { StatusEvento } from "@/types/evento";
 import { notificarInscricaoEfetivada } from "@/services/notificacoes";
 import type {
@@ -198,12 +199,12 @@ export async function listarInscricoesDoUsuario(
        i.id AS "inscricaoId",
        e.id AS "eventoId",
        e.titulo,
-       e.data_hora_inicio AS "dataHoraInicio",
-       e.data_hora_fim AS "dataHoraFim",
+       to_char(e.data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraInicio",
+       to_char(e.data_hora_fim, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraFim",
        e.local,
        i.status AS "statusInscricao",
        e.status AS "statusEvento",
-       (e.data_hora_fim <= NOW()) AS encerrado
+       (e.data_hora_fim <= (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')) AS encerrado
      FROM inscricao i
      JOIN evento e ON e.id = i.evento_id
      WHERE i.usuario_id = $1

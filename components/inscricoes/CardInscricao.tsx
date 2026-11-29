@@ -18,10 +18,10 @@ export default function CardInscricao({ inscricao }: CardInscricaoProps) {
         inscricao.statusEvento === "aprovado" &&
         !inscricao.encerrado;
     const encerrado = confirmada && inscricao.encerrado;
+    const eventoCancelado = inscricao.statusEvento === "cancelado";
 
 
-    const inicio = inscricao.dataHoraInicio.toISOString();
-    const fim = inscricao.dataHoraFim.toISOString();
+    const { dataHoraInicio: inicio, dataHoraFim: fim } = inscricao;
 
     return (
         <article className="flex flex-col gap-4 rounded-xl bg-slate-50 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -32,14 +32,18 @@ export default function CardInscricao({ inscricao }: CardInscricaoProps) {
                     </h2>
 
                     <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${encerrado
-                                ? "bg-gray-200 text-gray-700"
-                                : confirmada
-                                    ? "bg-green-100 text-green-700"
-                                    : "bg-red-100 text-red-700"
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${eventoCancelado
+                                ? "bg-red-100 text-red-700"
+                                : encerrado
+                                    ? "bg-gray-200 text-gray-700"
+                                    : confirmada
+                                        ? "bg-green-100 text-green-700"
+                                        : "bg-red-100 text-red-700"
                             }`}
                     >
-                        {encerrado ? "Evento encerrado" : confirmada ? "Confirmada" : "Cancelada"}
+                        {eventoCancelado
+                            ? "Evento cancelado"
+                            : encerrado ? "Evento encerrado" : confirmada ? "Confirmada" : "Cancelada"}
                     </span>
                 </div>
 
