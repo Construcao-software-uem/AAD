@@ -1,5 +1,5 @@
 import { lerIdEvento, respostaIdInvalido } from "@/lib/api-eventos";
-import { pool } from "@/lib/db";
+import { transacao } from "@/lib/db";
 import { responderErro } from "@/lib/respostas-http";
 import { verificarAcesso } from "@/lib/sessao";
 import { listarAmigos } from "@/services/amizades";
@@ -19,12 +19,12 @@ export async function GET(_request: Request, { params }: Contexto) {
     const eventoId = lerIdEvento((await params).id);
     if (eventoId === null) return respostaIdInvalido();
 
-    const cliente = await pool.connect();
+    let inscritos: number[];
+    await transacao(async cliente => {
+      inscritos = await listarInscritosConfirmados(cliente, eventoId); // TODO - Se necessário, usar função listarInscritos da branch de estatísticas
+    });
 
-    const inscritos = await listarInscritosConfirmados(cliente, eventoId); // TODO - Se necessário, usar função listarInscritos da branch de estatísticas
     const interessados = (await buscarInteressesDoEvento(eventoId)).flatMap(interesse => interesse.id);
-
-    cliente.release();
 
     const resultado: AmigoNoEvento[] = usuarios
       .filter(usuario => inscritos.includes(usuario.id) || interessados.includes(usuario.id))

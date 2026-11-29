@@ -1,13 +1,10 @@
 import { lerIdEvento, respostaIdInvalido } from "@/lib/api-eventos";
-import { pool } from "@/lib/db";
+import { transacao } from "@/lib/db";
 import { responderErro } from "@/lib/respostas-http";
 import { verificarAcesso } from "@/lib/sessao";
 import { listarAmigos } from "@/services/amizades";
 import { buscarEventoPublicoPorId } from "@/services/eventos";
-import { listarInscritosConfirmados } from "@/services/inscricoes";
-import { buscarInteressesDoEvento } from "@/services/interesses";
 import { notificarConviteEvento } from "@/services/notificacoes";
-import { AmigoNoEvento } from "@/types/amizade";
 
 type Contexto = { params: Promise<{ id: string }> };
 
@@ -47,22 +44,37 @@ export async function POST(request: Request, { params }: Contexto) {
   }
 
   try {
-    const cliente = await pool.connect();
+    transacao(async cliente => {
+      if (eventoPublico === null) {
+        return Response.json(
+          {
+            titulo: "Evento inválido",
+            mensagem: "Não foi possível obter o evento solicitado.",
+          },
+          { status: 400 }
+        );
+      }
 
-    amigos.forEach(amigoId => {
-      notificarConviteEvento(
-        cliente,
-        amigoId,
-        {
-          nome: acesso.usuario.nome,
-          id: acesso.usuario.id
-        },
-        {
-          id: eventoPublico?.id ?? 0,
-          titulo: eventoPublico?.titulo ?? "erro"
+      const amigosPessoa = (await listarAmigos(acesso.usuario.id))
+        .flatMap(amigo => amigo.id);
+
+      amigos.forEach(amigoId => {
+        if (amigosPessoa.includes(amigoId)) {
+          notificarConviteEvento(
+            cliente,
+            amigoId,
+            {
+              nome: acesso.usuario.nome,
+              id: acesso.usuario.id
+            },
+            {
+              id: eventoPublico.id,
+              titulo: eventoPublico.titulo
+            }
+          )
         }
-      )
-    });
+      });
+    })
 
 
 

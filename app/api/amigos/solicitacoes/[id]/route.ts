@@ -3,7 +3,7 @@ import { corpoInvalido, responderErro } from "@/lib/respostas-http";
 import { verificarAcesso } from "@/lib/sessao";
 import { aceitarSolicitacao, cancelarSolicitacao, recusarSolicitacao } from "@/services/amizades";
 import { notificarSolicitacaoAmigoAceita } from "@/services/notificacoes";
-import { pool } from "@/lib/db";
+import { transacao } from "@/lib/db";
 
 type Contexto = { params: Promise<{ id: string }> };
 
@@ -25,11 +25,9 @@ export async function PATCH(request: Request, { params }: Contexto) {
 
     // Não existe notificação equivalente para a rejeição para a segurança do solicitado
     if (acao === "aceitar") {
-      const cliente = await pool.connect();
-
-      notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, solicitacaoId)
-
-      cliente.release();
+      await transacao(async cliente => {
+        notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, solicitacaoId)
+      });
     }
 
     return Response.json({ mensagem });
