@@ -25,8 +25,8 @@ for (const arquivo of ["schema.sql", "seed.sql"]) {
     await db.query(sql);
     console.log(`${arquivo} executado`);
 }
-console.log("Contas de teste (senha Senha1234):");
-console.log("  Admin: admin@aad.test");
-console.log("  Organizadores: organizador@aad.test, professora@aad.test, empresajr@aad.test");
-console.log("  Comuns: aluno@aad.test, maria@aad.test, joao@aad.test");
+console.log("Usuario: usuario@aad.test")
+console.log("Organizador: organizador@aad.test")
+console.log("Admin: admin@aad.test")
+console.log("Senhas: Senha1234")
 await db.end();
