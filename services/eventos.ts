@@ -22,6 +22,7 @@ import {
   DESCRICAO_MAXIMA,
   DESCRICAO_MINIMA,
   FUSO_HORARIO_EVENTOS,
+  MAX_TEMAS,
   MESES_DE_DURACAO,
   MESES_PARA_INICIO,
   somarMeses,
@@ -115,11 +116,11 @@ function validarDadosEvento(
     campos.push({ campo: "capacidadeMaxima", mensagem: "Informe um número inteiro de vagas entre 1 e 2.147.483.647." });
   }
 
-  const interesses = Array.isArray(dados.interesses)
-    ? [...new Set(dados.interesses as unknown[])].map(Number)
-    : [];
-  if (interesses.length === 0) {
-    campos.push({ campo: "interesses", mensagem: "Selecione ao menos uma área de interesse." });
+  const interesses = Array.isArray(dados.interesses) ? dados.interesses : [];
+  if (interesses.length === 0 || interesses.length > MAX_TEMAS) {
+    campos.push({ campo: "interesses", mensagem: `Selecione de 1 a ${MAX_TEMAS} temas.` });
+  } else if (new Set(interesses).size !== interesses.length) {
+    campos.push({ campo: "interesses", mensagem: "Selecione temas distintos." });
   } else {
     const erro = validarIdsInteresses(interesses);
     if (erro) campos.push(erro);
@@ -558,7 +559,7 @@ export async function listarEventosPublicos(
 }
 
 export const CONSULTA_EVENTOS_ELEGIVEIS = `${CONSULTA_EVENTOS_PUBLICOS}
-     AND e.data_hora_fim > NOW()
+     AND e.data_hora_fim > (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')
      AND NOT EXISTS (
        SELECT 1 FROM inscricao i
        WHERE i.usuario_id = $2 AND i.evento_id = e.id AND i.status = 'confirmada'
