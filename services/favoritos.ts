@@ -14,6 +14,14 @@ export async function listarIdsEventosFavoritos(
   return rows.map((registro) => registro.evento_id);
 }
 
+export async function listarIdsQueFavoritaram(eventoId: number): Promise<number[]> {
+  const { rows } = await consultar<{ usuarioId: number }>(
+    `SELECT usuario_id AS "usuarioId" FROM favorito WHERE evento_id = $1`,
+    [eventoId]
+  );
+  return rows.map(({ usuarioId }) => usuarioId);
+}
+
 export async function favoritarEvento(
   usuarioId: number,
   eventoId: number

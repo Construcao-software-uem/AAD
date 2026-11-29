@@ -3,7 +3,7 @@ import { transacao } from "@/lib/db";
 import { responderErro } from "@/lib/respostas-http";
 import { verificarAcesso } from "@/lib/sessao";
 import { listarAmigos } from "@/services/amizades";
-import { listarIdsEventosFavoritos } from "@/services/favoritos";
+import { listarIdsQueFavoritaram } from "@/services/favoritos";
 import { listarInscritosConfirmados } from "@/services/inscricoes";
 import { AmigoNoEvento } from "@/types/amizade";
 
@@ -24,12 +24,7 @@ export async function GET(_request: Request, { params }: Contexto) {
       inscritos = await listarInscritosConfirmados(cliente, eventoId); // TODO - Se necessário, usar função listarInscritos da branch de estatísticas
     });
 
-    const interessados = usuarios
-      .flatMap(usuario => usuario.id)
-      .filter(async usuario =>
-        (await listarIdsEventosFavoritos(usuario))
-          .includes(eventoId)
-      );
+    const interessados = await listarIdsQueFavoritaram(eventoId);
 
     const resultado: AmigoNoEvento[] = usuarios
       .filter(usuario => inscritos.includes(usuario.id) || interessados.includes(usuario.id))
