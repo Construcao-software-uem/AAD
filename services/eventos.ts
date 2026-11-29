@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg"
 import { consultar, pool } from "@/lib/db";
+import { ACENTOS_COMBINANTES, separarTermosBusca } from "@/lib/filtros-eventos";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
@@ -20,6 +21,7 @@ import {
   dataHoraValida,
   DESCRICAO_MAXIMA,
   DESCRICAO_MINIMA,
+  FUSO_HORARIO_EVENTOS,
   MESES_DE_DURACAO,
   MESES_PARA_INICIO,
   somarMeses,
@@ -459,10 +461,12 @@ export async function cancelarEvento(id: number, gestor: Gestor): Promise<Result
 
 export async function listarEventosParaGestao(gestor: Gestor) {
   const { rows } = await consultar<EventoGestao>(
-    `SELECT e.id, e.titulo, e.local, e.categoria,
+    `SELECT e.id, e.titulo, e.descricao, e.local, e.categoria,
             to_char(e.data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI') AS inicio,
+            to_char(e.data_hora_fim, 'YYYY-MM-DD"T"HH24:MI:SS') AS fim,
             e.status, e.motivo_rejeicao, e.capacidade_maxima, e.organizador_id,
-            u.nome AS organizador_nome,
+            ${NOME_ORGANIZADOR} AS organizador_nome,
+            u.nome AS organizador_responsavel,
             (SELECT COUNT(*)::int FROM inscricao i
               WHERE i.evento_id = e.id AND i.status = 'confirmada') AS inscritos
        FROM evento e
@@ -491,7 +495,18 @@ export async function listarEventosDoOrganizador(
   return rows;
 }
 
-const CONSULTA_EVENTOS_PUBLICOS = `
+const NOME_ORGANIZADOR = "COALESCE(NULLIF(btrim(u.nome_entidade), ''), u.nome)";
+
+export function condicaoBuscaEventos(parametro: number, incluirNomeOrganizador = false) {
+  const nomeOrganizador = incluirNomeOrganizador ? ", u.nome" : "";
+  return `NOT EXISTS (
+    SELECT 1 FROM unnest($${parametro}::text[]) AS termos(termo)
+    WHERE strpos(regexp_replace(normalize(lower(concat_ws(' ', e.titulo, e.descricao, e.local,
+      e.categoria, ${NOME_ORGANIZADOR}${nomeOrganizador})), NFD), '${ACENTOS_COMBINANTES}', '', 'g'), termo) = 0
+  )`;
+}
+
+export const CONSULTA_EVENTOS_PUBLICOS = `
   SELECT
     e.id,
     e.titulo,
@@ -501,17 +516,42 @@ const CONSULTA_EVENTOS_PUBLICOS = `
     e.local,
     e.categoria,
     e.imagem_capa AS "imagemCapa",
-    COALESCE(NULLIF(btrim(u.nome_entidade), ''), u.nome) AS "nomeOrganizador"
+    e.organizador_id AS "organizadorId",
+    ${NOME_ORGANIZADOR} AS "nomeOrganizador"
   FROM evento e
   JOIN usuario u ON u.id = e.organizador_id
   WHERE e.status = $1
 `;
 
-export async function listarEventosPublicos(): Promise<EventoPublico[]> {
+type FiltrosEventosPublicos = {
+  categoria?: string | null;
+  organizador?: string | null;
+  de?: string | null;
+  ate?: string | null;
+  situacao?: string | null;
+};
+
+export async function listarEventosPublicos(
+  busca = "",
+  { categoria = null, organizador = null, de = null, ate = null, situacao = null }: FiltrosEventosPublicos = {}
+): Promise<EventoPublico[]> {
+  const agora = `(CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')`;
+  const termos = separarTermosBusca(busca);
   const { rows } = await pool.query<EventoPublico>(
     `${CONSULTA_EVENTOS_PUBLICOS}
+     AND ${condicaoBuscaEventos(2)}
+     AND ($3::text IS NULL OR e.categoria = $3)
+     AND ($4::text IS NULL OR ${NOME_ORGANIZADOR} = $4)
+     AND ($5::date IS NULL OR e.data_hora_fim > $5::date)
+     AND ($6::date IS NULL OR e.data_hora_inicio < $6::date + 1)
+     AND CASE $7::text
+       WHEN 'proximos' THEN e.data_hora_inicio > ${agora}
+       WHEN 'em-andamento' THEN e.data_hora_inicio <= ${agora} AND e.data_hora_fim > ${agora}
+       WHEN 'encerrados' THEN e.data_hora_fim <= ${agora}
+       ELSE TRUE
+     END
      ORDER BY e.criado_em DESC, e.id DESC`,
-    ["aprovado"]
+    ["aprovado", termos, categoria, organizador, de, ate, situacao]
   );
 
   return rows;

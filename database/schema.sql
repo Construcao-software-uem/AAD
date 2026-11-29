@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS privacidade_amizade, notificacao_envio, notificacao, favorito, log_conta,
+DROP TABLE IF EXISTS privacidade_amizade, seguidor, notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
     usuario_interesse, interesse, log_moderacao, inscricao, evento, amizade,
     usuario CASCADE;
@@ -91,6 +91,14 @@ CREATE TABLE usuario_curso (
     curso       VARCHAR(100) NOT NULL,
     PRIMARY KEY (usuario_id, curso)
 );
+CREATE TABLE seguidor (
+    usuario_id      INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,  -- quem segue
+    organizador_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,  -- quem é seguido
+    criado_em       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (usuario_id, organizador_id),                                       -- H020: sem relação duplicada
+    CHECK (usuario_id <> organizador_id)
+);
+CREATE INDEX idx_seguidor_organizador ON seguidor (organizador_id);
 
 CREATE TABLE favorito (
     usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,

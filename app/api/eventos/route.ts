@@ -1,6 +1,37 @@
 import { lerDadosEvento } from "@/lib/api-eventos";
 import { verificarAcesso } from "@/lib/sessao";
-import { criarEvento } from "@/services/eventos";
+import { criarEvento, listarEventosPublicos } from "@/services/eventos";
+import { respostaErroInterno } from "@/lib/api-eventos";
+import { dataHoraValida, periodoInvertido, SITUACOES_EVENTOS } from "@/lib/limites-evento";
+
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const busca = params.get("busca") ?? "";
+  const categoria = params.get("categoria") || null;
+  const organizador = params.get("organizador") || null;
+  const de = params.get("de") || null;
+  const ate = params.get("ate") || null;
+  const situacao = params.get("situacao") || null;
+
+  if (
+    (de && !dataHoraValida(`${de}T00:00`)) ||
+    (ate && !dataHoraValida(`${ate}T00:00`)) ||
+    periodoInvertido(de, ate)
+  ) {
+    return Response.json({ mensagem: "Informe um período válido." }, { status: 400 });
+  }
+
+  if (situacao && !Object.hasOwn(SITUACOES_EVENTOS, situacao)) {
+    return Response.json({ mensagem: "Informe uma situação válida." }, { status: 400 });
+  }
+
+  try {
+    const eventos = await listarEventosPublicos(busca, { categoria, organizador, de, ate, situacao });
+    return Response.json(eventos, { headers: { "Cache-Control": "no-store" } });
+  } catch (erro) {
+    return respostaErroInterno("Erro ao consultar eventos públicos:", erro);
+  }
+}
 
 export async function POST(request: Request) {
   try {
