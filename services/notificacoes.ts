@@ -29,6 +29,7 @@ const TITULOS: Record<TipoNotificacao, string> = {
   conta_desativada: "Conta desativada",
   conta_reativada: "Conta reativada",
   evento_relevante: "Evento do seu interesse",
+  evento_perfil_seguido: "Novo evento de quem você segue",
   lembrete_evento: "Lembrete de evento",
 };
 
@@ -256,6 +257,21 @@ export function notificarSituacaoConta(
   });
 }
 
+export function notificarEventoDePerfilSeguido(
+  cliente: PoolClient,
+  evento: EventoNotificado & { organizadorNome: string },
+  seguidores: number[]
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "perfis_seguidos",
+    seguidores,
+    "evento_perfil_seguido",
+    `${evento.organizadorNome} publicou o evento "${evento.titulo}".`,
+    origemEvento(evento)
+  );
+}
+
 export function notificarEventoDeInteresse(
   cliente: PoolClient,
   evento: EventoNotificado,
@@ -297,7 +313,7 @@ async function notificarPersonalizada(
   origem: OrigemNotificacao,
   agendarEntrega?: AgendarEntrega
 ): Promise<number[]> {
-  const jaNotificados = await listarJaNotificados(cliente, usuarioIds, tipo, origem);
+  const jaNotificados = await listarJaNotificados(cliente, usuarioIds, tiposEquivalentes(tipo), origem);
   const canais = await buscarCanaisPreferidos(cliente, categoria, usuarioIds);
   const destinatarios = usuarioIds.filter((id) => canais.get(id)?.ativa && !jaNotificados.has(id));
 
@@ -315,18 +331,23 @@ async function notificarPersonalizada(
   );
 }
 
+const TIPOS_DA_MESMA_PUBLICACAO: TipoNotificacao[] = ["evento_perfil_seguido", "evento_relevante"];
+
+const tiposEquivalentes = (tipo: TipoNotificacao): TipoNotificacao[] =>
+  TIPOS_DA_MESMA_PUBLICACAO.includes(tipo) ? TIPOS_DA_MESMA_PUBLICACAO : [tipo];
+
 async function listarJaNotificados(
   cliente: PoolClient,
   usuarioIds: number[],
-  tipo: TipoNotificacao,
+  tipos: TipoNotificacao[],
   origem: OrigemNotificacao
 ): Promise<Set<number>> {
   const { rows } = await cliente.query<{ usuarioId: number }>(
     `SELECT DISTINCT usuario_id AS "usuarioId"
        FROM notificacao
       WHERE usuario_id = ANY($1::int[])
-        AND tipo = $2 AND origem_tipo = $3 AND origem_id = $4`,
-    [usuarioIds, tipo, origem.tipo, origem.id]
+        AND tipo = ANY($2::text[]) AND origem_tipo = $3 AND origem_id = $4`,
+    [usuarioIds, tipos, origem.tipo, origem.id]
   );
   return new Set(rows.map(({ usuarioId }) => usuarioId));
 }

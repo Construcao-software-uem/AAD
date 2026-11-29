@@ -17,6 +17,7 @@ const ICONES: Record<TipoNotificacao, string> = {
   conta_desativada: "lock",
   conta_reativada: "user",
   evento_relevante: "star",
+  evento_perfil_seguido: "user",
   lembrete_evento: "clock",
 };
 

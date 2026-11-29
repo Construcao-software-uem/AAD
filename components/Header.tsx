@@ -96,6 +96,12 @@ export default function Header({ usuario }: HeaderProps) {
                 </>
               )}
 
+              {usuario.perfil === "comum" && (
+                <LinkNavegacao href="/seguindo">
+                  Seguindo
+                </LinkNavegacao>
+              )}
+
               {usuario.perfil === "organizador" && (
                 <>
                   <LinkNavegacao href="/eventos/gerenciar">

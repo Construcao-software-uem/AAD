@@ -41,6 +41,7 @@ INSERT INTO favorito (usuario_id, evento_id) VALUES (3, 7), (3, 8), (8, 1), (9, 
 INSERT INTO interesse (nome) VALUES
     ('Tecnologia'), ('Intercâmbio'),('Biologia'),('Artes'),('Competição'),('Cultural'),('Esporte');
 INSERT INTO usuario_interesse (usuario_id, interesse_id) VALUES (3, 1), (3, 2), (8, 3), (8, 4), (9, 1), (9, 7);
+INSERT INTO seguidor (usuario_id, organizador_id) VALUES (3, 2), (3, 6), (8, 7);
 INSERT INTO evento_interesse (evento_id, interesse_id) VALUES
     (1, 1), (2, 1), (3, 1), (4, 1), (4, 5), (5, 1), (6, 1), (7, 3), (8, 4), (8, 6), (9, 1), (10, 1), (10, 5), (11, 2);
 INSERT INTO usuario_curso (usuario_id, curso) VALUES

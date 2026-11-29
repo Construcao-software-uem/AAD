@@ -1,14 +1,16 @@
 import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
 import { opcoesDosEventos, separarTermosBusca } from "@/lib/filtros-eventos";
-import { condicaoBuscaEventos } from "@/services/eventos";
+import { condicaoBuscaEventos, NOME_ORGANIZADOR } from "@/services/eventos";
 import { ErroValidacao } from "@/services/autenticacao";
 import { listarInscritosConfirmados } from "@/services/inscricoes";
 import { listarInteressadosNoEvento } from "@/services/interesses";
+import { listarIdsSeguidoresDoOrganizador } from "@/services/seguidores";
 import {
   notificarCancelamentoAosInscritos,
   notificarDecisaoModeracao,
   notificarEventoDeInteresse,
+  notificarEventoDePerfilSeguido,
 } from "@/services/notificacoes";
 import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
 
@@ -76,11 +78,13 @@ async function registrarDecisao(
     id: number;
     titulo: string;
     organizadorId: number;
+    organizadorNome: string;
   }>(
-    `UPDATE evento
+    `UPDATE evento e
         SET status = $2, motivo_rejeicao = $3
-      WHERE id = $1 AND status = 'pendente'
-      RETURNING id, titulo, organizador_id AS "organizadorId"`,
+       FROM usuario u
+      WHERE e.id = $1 AND e.status = 'pendente' AND u.id = e.organizador_id
+      RETURNING e.id, e.titulo, e.organizador_id AS "organizadorId", ${NOME_ORGANIZADOR} AS "organizadorNome"`,
     [eventoId, decisao, motivo]
   );
 
@@ -100,8 +104,8 @@ async function registrarDecisao(
   await notificarDecisaoModeracao(client, evento, decisao, motivo);
 
   if (decisao === "aprovado") {
-    const interessados = await listarInteressadosNoEvento(client, evento.id);
-    await notificarEventoDeInteresse(client, evento, interessados);
+    await notificarEventoDePerfilSeguido(client, evento, await listarIdsSeguidoresDoOrganizador(evento.organizadorId));
+    await notificarEventoDeInteresse(client, evento, await listarInteressadosNoEvento(client, evento.id));
   }
 }
 

@@ -1,6 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import BotaoFavorito from "@/components/eventos/BotaoFavorito";
 import BotaoInscricao from "@/components/eventos/BotaoInscricao";
+import BotaoSeguir from "@/components/seguidores/BotaoSeguir";
 import {
   formatarPeriodoEvento,
   formatarHorarioEvento,
@@ -14,9 +16,10 @@ type EventoBannerProps = {
   disponibilidade: DisponibilidadeInscricao;
   autenticado: boolean;
   favoritado?: boolean;
+  seguindoOrganizador?: boolean;
 };
 
-export default function EventoBanner({ evento, somenteVisualizacao = false, disponibilidade, autenticado, favoritado = false }: EventoBannerProps) {
+export default function EventoBanner({ evento, somenteVisualizacao = false, disponibilidade, autenticado, favoritado = false, seguindoOrganizador = false }: EventoBannerProps) {
   const cancelado = disponibilidade.statusEvento === "cancelado";
   const encerrado = disponibilidade.encerrado;
 
@@ -45,6 +48,28 @@ export default function EventoBanner({ evento, somenteVisualizacao = false, disp
         <h1 className=" text-3xl font-bold lg:text-4xl">
           {evento.titulo}
         </h1>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm">
+            Organizado por{" "}
+            <Link
+              href={`/organizadores/${evento.organizadorId}`}
+              className="font-semibold underline"
+            >
+              {evento.nomeOrganizador}
+            </Link>
+          </p>
+
+          {!somenteVisualizacao && (
+            <BotaoSeguir
+              organizadorId={evento.organizadorId}
+              organizadorNome={evento.nomeOrganizador}
+              seguindoInicial={seguindoOrganizador}
+              autenticado={autenticado}
+              variante="claro"
+            />
+          )}
+        </div>
 
         <div className="grid gap-4 rounded-xl border border-white/30 bg-white/20 p-4 sm:grid-cols-3">
           {informacoes.map(({ icone, valor }) => (
