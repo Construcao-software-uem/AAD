@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS privacidade_amizade, seguidor, notificacao_envio, notificacao, favorito, log_conta,
+DROP TABLE IF EXISTS lista_espera, privacidade_amizade, seguidor, notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
     usuario_interesse, interesse, log_moderacao, inscricao, evento, amizade,
     usuario CASCADE;
@@ -62,6 +62,16 @@ CREATE TABLE inscricao (
     presenca_confirmada  BOOLEAN     NOT NULL DEFAULT FALSE,
     UNIQUE (usuario_id, evento_id)                                  -- H012: sem inscrição duplicada
 );
+
+CREATE TABLE lista_espera (                                         -- H018
+    id          SERIAL PRIMARY KEY,                                 -- a ordem da fila é a ordem do id
+    usuario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    evento_id   INTEGER     NOT NULL REFERENCES evento(id)  ON DELETE CASCADE,
+    status      VARCHAR(20) NOT NULL DEFAULT 'ativa' CHECK (status IN ('ativa', 'contemplada', 'desistiu')),
+    criado_em   TIMESTAMP   NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX lista_espera_ativa_unica ON lista_espera (evento_id, usuario_id) WHERE status = 'ativa';  -- sem entrada duplicada
+CREATE INDEX lista_espera_fila ON lista_espera (evento_id, id) WHERE status = 'ativa';
 
 CREATE TABLE log_moderacao (
     id                SERIAL PRIMARY KEY,

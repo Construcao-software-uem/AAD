@@ -4,8 +4,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Carregando from "@/components/Carregando";
 import CardInscricao from "@/components/inscricoes/CardInscricao";
+import CardListaEspera from "@/components/inscricoes/CardListaEspera";
 import { exigirPagina } from "@/lib/sessao";
-import { listarInscricoesDoUsuario } from "@/services/inscricoes";
+import {
+  listarInscricoesDoUsuario,
+  listarListaEsperaDoUsuario,
+} from "@/services/inscricoes";
 
 export default function MinhasInscricoesPage() {
   return (
@@ -17,7 +21,10 @@ export default function MinhasInscricoesPage() {
 
 async function ConteudoMinhasInscricoes() {
   const usuario = await exigirPagina(["comum"]);
-  const inscricoes = await listarInscricoesDoUsuario(usuario.id);
+  const [inscricoes, listaEspera] = await Promise.all([
+    listarInscricoesDoUsuario(usuario.id),
+    listarListaEsperaDoUsuario(usuario.id),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -42,7 +49,7 @@ async function ConteudoMinhasInscricoes() {
             </p>
           </header>
 
-          {inscricoes.length === 0 ? (
+          {inscricoes.length === 0 && listaEspera.length === 0 ? (
             <div className="space-y-4 rounded-xl bg-slate-50 p-8 text-center shadow-sm">
               <p className="text-gray-600">
                 Você não possui inscrições no momento.
@@ -56,13 +63,31 @@ async function ConteudoMinhasInscricoes() {
               </Link>
             </div>
           ) : (
-            <ul className="space-y-4">
-              {inscricoes.map((inscricao) => (
-                <li key={inscricao.inscricaoId}>
-                  <CardInscricao inscricao={inscricao} />
-                </li>
-              ))}
-            </ul>
+            <>
+              {inscricoes.length > 0 && (
+                <ul className="space-y-4">
+                  {inscricoes.map((inscricao) => (
+                    <li key={inscricao.inscricaoId}>
+                      <CardInscricao inscricao={inscricao} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {listaEspera.length > 0 && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold">Lista de espera</h2>
+
+                  <ul className="space-y-4">
+                    {listaEspera.map((entrada) => (
+                      <li key={entrada.entradaId}>
+                        <CardListaEspera entrada={entrada} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
           )}
         </section>
       </main>

@@ -8,6 +8,7 @@ export interface DisponibilidadeInscricao {
   vagasRestantes: number;
   statusEvento: StatusEvento;
   statusInscricao: StatusInscricao | null;
+  posicaoListaEspera: number | null;
   encerrado: boolean;
 }
 
@@ -19,6 +20,18 @@ export interface InscricaoDoUsuario {
   dataHoraFim: Date;
   local: string;
   statusInscricao: StatusInscricao;
+  statusEvento: StatusEvento;
+  encerrado: boolean;
+}
+
+export interface EntradaListaEsperaDoUsuario {
+  entradaId: number;
+  eventoId: number;
+  titulo: string;
+  dataHoraInicio: Date;
+  dataHoraFim: Date;
+  local: string;
+  posicao: number;
   statusEvento: StatusEvento;
   encerrado: boolean;
 }

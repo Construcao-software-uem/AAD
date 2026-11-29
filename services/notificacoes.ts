@@ -22,6 +22,7 @@ const TITULOS: Record<TipoNotificacao, string> = {
   evento_excluido: "Evento excluído",
   evento_cancelado: "Evento cancelado",
   evento_alterado: "Evento alterado",
+  inscricao_efetivada: "Vaga liberada: inscrição confirmada",
   conta_aprovada: "Solicitação de organizador aprovada",
   conta_recusada: "Solicitação de organizador recusada",
   conta_desativada: "Conta desativada",
@@ -228,6 +229,20 @@ export function notificarAlteracaoAosInscritos(
     inscritos,
     "evento_alterado",
     `O evento "${evento.titulo}", em que você está inscrito, teve alteração de ${juntar(alteracoes)}.`,
+    origemEvento(evento)
+  );
+}
+
+export function notificarInscricaoEfetivada(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  usuarioIds: number[]
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    usuarioIds,
+    "inscricao_efetivada",
+    `Uma vaga foi liberada no evento "${evento.titulo}" e sua inscrição foi confirmada automaticamente pela lista de espera.`,
     origemEvento(evento)
   );
 }

@@ -17,49 +17,65 @@ export default function BotaoInscricao({
 }: BotaoInscricaoProps) {
     const router = useRouter();
 
-    const [popup, setPopup] = useState<"login" | "confirmacao" | null>(null);
+    const [popup, setPopup] = useState<
+        "login" | "confirmacao" | "entrarFila" | "sairFila" | null
+    >(null);
     const [enviando, setEnviando] = useState(false);
     const [inscricaoConfirmada, setInscricaoConfirmada] = useState(false);
+    const [naFilaLocal, setNaFilaLocal] = useState<boolean | null>(null);
 
     const [feedback, setFeedback] = useState<{
+        titulo?: string;
         mensagem: string;
         sucesso: boolean;
     } | null>(null);
 
+    const posicaoFila = disponibilidade.posicaoListaEspera;
+    const naFila = naFilaLocal ?? posicaoFila !== null;
+
     function aoClicar() {
         if (!autenticado) {
             setPopup("login");
+        } else if (semVagas) {
+            setPopup(naFila ? "sairFila" : "entrarFila");
         } else {
             setPopup("confirmacao");
         }
     }
 
-    async function confirmarInscricao() {
+    async function executar(acao: "inscrever" | "entrarFila" | "sairFila") {
         if (enviando) return;
 
         setEnviando(true);
         setFeedback(null);
 
+        const rota = acao === "inscrever" ? "inscricao" : "lista-espera";
+        const metodo = acao === "sairFila" ? "DELETE" : "POST";
+
         try {
             const resposta = await fetch(
-                `/api/eventos/${disponibilidade.eventoId}/inscricao`,
-                { method: "POST" }
+                `/api/eventos/${disponibilidade.eventoId}/${rota}`,
+                { method: metodo }
             );
 
             const dados = await resposta.json();
 
             setFeedback({
+                titulo: dados.titulo,
                 mensagem: dados.mensagem,
                 sucesso: resposta.ok,
             });
 
             if (resposta.ok) {
-                setInscricaoConfirmada(true);
-                router.refresh();
+                if (acao === "inscrever") setInscricaoConfirmada(true);
+                if (acao === "entrarFila") setNaFilaLocal(true);
+                if (acao === "sairFila") setNaFilaLocal(false);
             }
+
+            router.refresh();
         } catch {
             setFeedback({
-                mensagem: "Não foi possível realizar a inscrição. Tente novamente.",
+                mensagem: "Não foi possível concluir a ação. Tente novamente.",
                 sucesso: false,
             });
         } finally {
@@ -78,8 +94,7 @@ export default function BotaoInscricao({
         disponibilidade.statusEvento === "aprovado" &&
         !disponibilidade.encerrado;
 
-    const desabilitado =
-        jaInscrito || semVagas || !eventoDisponivel || enviando;
+    const desabilitado = jaInscrito || !eventoDisponivel || enviando;
 
     let textoBotao = "Inscrever-se";
 
@@ -88,7 +103,7 @@ export default function BotaoInscricao({
     } else if (!eventoDisponivel) {
         textoBotao = "Indisponível";
     } else if (semVagas) {
-        textoBotao = "Esgotado";
+        textoBotao = naFila ? "Sair da lista de espera" : "Entrar na lista de espera";
     } else if (enviando) {
         textoBotao = "Realizando inscrição...";
     }
@@ -117,12 +132,18 @@ export default function BotaoInscricao({
                 {textoBotao}
             </button>
 
+            {!jaInscrito && semVagas && naFila && posicaoFila !== null && (
+                <p className="mt-2 text-sm font-medium">
+                    Você está na posição {posicaoFila} da lista de espera.
+                </p>
+            )}
+
             {feedback && (
                 <Aviso
                     tipo={feedback.sucesso ? "sucesso" : "erro"}
-                    titulo={feedback.sucesso
-                        ? "Inscrição confirmada!"
-                        : "Falha na inscrição"}
+                    titulo={feedback.titulo ?? (feedback.sucesso
+                        ? "Ação concluída"
+                        : "Falha na operação")}
                     mensagem={feedback.mensagem}
                     onFechar={() => setFeedback(null)}
                     fixo
@@ -146,7 +167,25 @@ export default function BotaoInscricao({
                 titulo="Confirmar inscrição"
                 mensagem="Deseja confirmar sua inscrição neste evento?"
                 textoConfirmar={enviando ? "Confirmando..." : "Confirmar"}
-                onConfirmar={confirmarInscricao}
+                onConfirmar={() => executar("inscrever")}
+                onCancelar={() => setPopup(null)}
+            />
+
+            <PopupConfirmacao
+                aberto={popup === "entrarFila"}
+                titulo="Lista de espera"
+                mensagem="Este evento não tem vagas. Deseja entrar na lista de espera? Se uma vaga for liberada, sua inscrição será confirmada automaticamente."
+                textoConfirmar={enviando ? "Entrando..." : "Entrar na lista"}
+                onConfirmar={() => executar("entrarFila")}
+                onCancelar={() => setPopup(null)}
+            />
+
+            <PopupConfirmacao
+                aberto={popup === "sairFila"}
+                titulo="Sair da lista de espera"
+                mensagem="Tem certeza de que deseja sair da lista de espera? Você perderá sua posição na fila."
+                textoConfirmar={enviando ? "Saindo..." : "Sair da lista"}
+                onConfirmar={() => executar("sairFila")}
                 onCancelar={() => setPopup(null)}
             />
         </>
