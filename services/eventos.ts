@@ -179,6 +179,21 @@ export async function listarEventosPublicos(): Promise<EventoPublico[]> {
   return rows;
 }
 
+export const CONSULTA_EVENTOS_ELEGIVEIS = `${CONSULTA_EVENTOS_PUBLICOS}
+     AND e.data_hora_fim > NOW()
+     AND NOT EXISTS (
+       SELECT 1 FROM inscricao i
+       WHERE i.usuario_id = $2 AND i.evento_id = e.id AND i.status = 'confirmada'
+     )`;
+
+export async function listarEventosElegiveis(usuarioId: number): Promise<EventoPublico[]> {
+  const { rows } = await consultar<EventoPublico>(
+    `${CONSULTA_EVENTOS_ELEGIVEIS} ORDER BY e.data_hora_inicio ASC, e.id ASC`,
+    ["aprovado", usuarioId]
+  );
+  return rows;
+}
+
 export async function buscarEventoPublicoPorId(
   id: number
 ): Promise<EventoPublico | null> {
