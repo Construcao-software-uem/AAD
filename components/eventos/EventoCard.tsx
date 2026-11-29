@@ -1,16 +1,13 @@
+import type { EventoPublico } from "@/types/evento";
+import { formatarPeriodoEvento, formatarHorarioEvento } from "@/lib/formatacao-evento";
 import BotaoFavorito from "@/components/eventos/BotaoFavorito";
 import Image from "next/image";
 import Link from "next/link";
 import type { StatusEvento } from "@/types/evento";
 
 type EventoCardProps = {
-    id: number;
-    titulo: string;
-    categoria: string;
-    periodo: string;
-    horario: string;
-    local: string;
-    imagem: string;
+    evento: Pick<EventoPublico, "id" | "titulo" | "categoria" | "local" | "imagemCapa" | "dataHoraInicio" | "dataHoraFim">;
+    temaSeguido?: string;
     somenteVisualizacao?: boolean;
     inscrito?: boolean;
     favoritado?: boolean;
@@ -20,13 +17,8 @@ type EventoCardProps = {
 };
 
 export default function EventoCard({
-    id,
-    titulo,
-    categoria,
-    periodo,
-    horario,
-    local,
-    imagem,
+    evento,
+    temaSeguido,
     somenteVisualizacao = false,
     inscrito = false,
     favoritado = false,
@@ -34,6 +26,7 @@ export default function EventoCard({
     statusEvento = "aprovado",
     encerrado = false,
 }: EventoCardProps) {
+    const { id, titulo, categoria, local, imagemCapa, dataHoraInicio, dataHoraFim } = evento;
     const indisponivel = statusEvento !== "aprovado" || encerrado;
 
     return (
@@ -46,7 +39,7 @@ export default function EventoCard({
 
             <div className="relative aspect-video bg-blue-100">
                 <Image
-                    src={imagem}
+                    src={imagemCapa}
                     alt={titulo}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -91,6 +84,8 @@ export default function EventoCard({
                     </span>
                 </div>
 
+                {temaSeguido && <p className="text-sm text-gray-600">Você segue {temaSeguido}</p>}
+
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <p className="mb-1 text-xs text-gray-500">
@@ -105,7 +100,7 @@ export default function EventoCard({
                                 height={16}
                                 className="shrink-0"
                             />
-                            <span>{periodo}</span>
+                            <span>{formatarPeriodoEvento(dataHoraInicio, dataHoraFim)}</span>
                         </p>
                     </div>
 
@@ -122,7 +117,7 @@ export default function EventoCard({
                                 height={16}
                                 className="shrink-0"
                             />
-                            <span>{horario}</span>
+                            <span>{formatarHorarioEvento(dataHoraInicio, dataHoraFim)}</span>
                         </p>
                     </div>
                 </div>

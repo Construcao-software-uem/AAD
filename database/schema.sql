@@ -101,6 +101,19 @@ CREATE TABLE usuario_curso (
     curso       VARCHAR(100) NOT NULL,
     PRIMARY KEY (usuario_id, curso)
 );
+
+CREATE TABLE amizade (
+    id               SERIAL PRIMARY KEY,
+    solicitante_id   INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    destinatario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    status           VARCHAR(20) NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'aceita')),
+    criado_em        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    respondido_em    TIMESTAMPTZ,
+    CHECK (solicitante_id <> destinatario_id)
+);
+CREATE UNIQUE INDEX amizade_par_unico
+    ON amizade (LEAST(solicitante_id, destinatario_id), GREATEST(solicitante_id, destinatario_id));
+
 CREATE TABLE seguidor (
     usuario_id      INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,  -- quem segue
     organizador_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,  -- quem é seguido
