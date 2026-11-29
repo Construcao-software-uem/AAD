@@ -1,9 +1,9 @@
 import EventoCard from "@/components/eventos/EventoCard";
 import { listarRecomendacoes } from "@/services/recomendacoes";
 
-type Props = { usuarioId: number; somenteVisualizacao: boolean };
+type Props = { usuarioId: number; idsEventosFavoritos: number[]; somenteVisualizacao: boolean };
 
-export default async function Recomendacoes({ usuarioId, somenteVisualizacao }: Props) {
+export default async function Recomendacoes({ usuarioId, idsEventosFavoritos, somenteVisualizacao }: Props) {
   let resultado;
   try {
     resultado = await listarRecomendacoes(usuarioId);
@@ -25,6 +25,8 @@ export default async function Recomendacoes({ usuarioId, somenteVisualizacao }: 
             <EventoCard
               key={evento.id}
               evento={evento}
+              autenticado
+              favoritado={idsEventosFavoritos.includes(evento.id)}
               temaSeguido={"temas" in evento ? evento.temas[0]?.nome : undefined}
               somenteVisualizacao={somenteVisualizacao}
             />

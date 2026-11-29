@@ -72,7 +72,8 @@ export default function LoginPage() {
                 return;
             }
 
-            router.push(corpo?.redirecionarPara ?? "/inicio");
+            router.replace(corpo?.redirecionarPara ?? "/inicio");
+            router.refresh();
         } catch {
             mostrarErro(
                 "",

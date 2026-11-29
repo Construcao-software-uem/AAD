@@ -17,9 +17,15 @@ INSERT INTO inscricao (usuario_id, evento_id) VALUES (3, 1);
 INSERT INTO interesse (nome) VALUES
     ('Tecnologia'), ('Intercâmbio'),('Biologia'),('Artes'),('Competição'),('Cultural'),('Esporte');
 INSERT INTO usuario_interesse (usuario_id, interesse_id) VALUES (3, 1), (3, 2);
+INSERT INTO seguidor (usuario_id, organizador_id) VALUES (3, 2);
+INSERT INTO evento_interesse (evento_id, interesse_id) VALUES (1, 1), (2, 1), (3, 1), (4, 1), (4, 5);
 INSERT INTO usuario_curso (usuario_id, curso) VALUES
     (2, 'Ciência da Computação'),
     (2, 'Engenharia de Software'),
     (3, 'Ciência da Computação'),
     (4, 'Ciência da Computação'),
     (5, 'Ciência da Computação');
+INSERT INTO notificacao (usuario_id, tipo, titulo, mensagem, origem_tipo, origem_id, lida_em) VALUES
+    (2, 'evento_aprovado',  'Evento aprovado',   'Seu evento "Semana Acadêmica de Informática" foi aprovado e já está público.', 'evento',  1, NOW()),
+    (3, 'evento_alterado',  'Evento alterado',   'O evento "Semana Acadêmica de Informática", em que você está inscrito, teve alteração de local.', 'evento', 1, NULL),
+    (2, 'conta_aprovada',   'Solicitação de organizador aprovada', 'Sua solicitação para ser organizador foi aprovada. Você já pode criar eventos.', 'usuario', 2, NOW());

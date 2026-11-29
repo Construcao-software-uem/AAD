@@ -38,7 +38,7 @@ test("recomendações de eventos", async (t) => {
   const { listarRecomendacoes } = await import("@/services/recomendacoes");
   const { default: modulo } = await import("@/components/eventos/Recomendacoes");
   const renderizar = async (usuarioId) => renderToStaticMarkup(
-    await modulo.default({ usuarioId, somenteVisualizacao: false })
+    await modulo.default({ usuarioId, idsEventosFavoritos: [], somenteVisualizacao: true })
   );
   await db.query("BEGIN");
   const schema = readFileSync(new URL("database/schema.sql", raiz), "utf8");
@@ -84,7 +84,7 @@ test("recomendações de eventos", async (t) => {
   await t.test("expõe apenas campos públicos e temas, inclusive no card social", async () => {
     const { eventos } = await listarRecomendacoes(1);
     const campos = ["id","titulo","descricao","local","categoria","imagemCapa","nomeOrganizador",
-      "dataHoraInicio","dataHoraFim","temas"].sort();
+      "organizadorId","dataHoraInicio","dataHoraFim","temas"].sort();
     for (const evento of eventos) assert.deepEqual(Object.keys(evento).sort(), campos);
     assert.deepEqual(eventos.find(e => e.id === 6).temas, []);
     assert.equal(eventos[0].categoria, "Oficina");

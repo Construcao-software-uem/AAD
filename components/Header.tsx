@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { rotaInicialPorPerfil } from "@/lib/navegacao";
+import { contarNotificacoesNaoLidas } from "@/services/notificacoes";
 
 import type { Usuario } from "@/types/usuario";
 
 type HeaderProps = {
-  usuario?: Pick<Usuario, "nome" | "perfil"> | null;
+  usuario?: Pick<Usuario, "id" | "nome" | "perfil"> | null;
 };
 
 function LinkNavegacao({
@@ -23,10 +24,28 @@ function LinkNavegacao({
   );
 }
 
+async function LinkNotificacoes({ usuarioId }: { usuarioId: number }) {
+  const naoLidas = await contarNotificacoesNaoLidas(usuarioId);
+
+  return (
+    <Link href="/notificacoes" className="flex items-center gap-2 hover:underline">
+      Notificações
+      {naoLidas > 0 && (
+        <span
+          aria-label={`${naoLidas} não lidas`}
+          className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#05479A]"
+        >
+          {naoLidas}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 export default function Header({ usuario }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 bg-linear-to-b from-[#05479A] to-[#001629] text-white">
-      <div className="flex items-center justify-between px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
         <Link href={rotaInicialPorPerfil(usuario?.perfil)} className="flex items-center gap-2">
           <Image
             src="/icons/graduation-cap.svg"
@@ -39,14 +58,16 @@ export default function Header({ usuario }: HeaderProps) {
 
         <nav
           aria-label="Navegação principal"
-          className="flex items-center gap-6"
+          className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2"
         >
           {usuario ? (
             <>
               {usuario.perfil !== "comum" && (
-                <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
-                  Início
-                </LinkNavegacao>
+                <>
+                  <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
+                    Início
+                  </LinkNavegacao>
+                </>
               )}
 
               {usuario.perfil === "administrador" ? (
@@ -64,14 +85,26 @@ export default function Header({ usuario }: HeaderProps) {
               </LinkNavegacao>
 
               {usuario.perfil === "comum" && (
-                <LinkNavegacao href="/minhas-inscricoes">
-                  Minhas inscrições
+                <>
+                  <LinkNavegacao href="/minhas-inscricoes">
+                    Minhas inscrições
+                  </LinkNavegacao>
+
+                  <LinkNavegacao href="/meus-favoritos">
+                    Meus favoritos
+                  </LinkNavegacao>
+                </>
+              )}
+
+              {usuario.perfil === "comum" && (
+                <LinkNavegacao href="/seguindo">
+                  Seguindo
                 </LinkNavegacao>
               )}
 
               {usuario.perfil === "organizador" && (
                 <>
-                  <LinkNavegacao href="/organizador/eventos">
+                  <LinkNavegacao href="/eventos/gerenciar">
                     Meus eventos
                   </LinkNavegacao>
 
@@ -93,9 +126,11 @@ export default function Header({ usuario }: HeaderProps) {
                 </>
               )}
 
+              <LinkNotificacoes usuarioId={usuario.id} />
+
               <Link
                 href="/perfil"
-                className="rounded-full border border-white/60 px-3 py-1 hover:bg-white/10"
+                className="min-w-0 rounded-full border border-white/60 px-3 py-1 wrap-anywhere hover:bg-white/10"
               >
                 {usuario.nome}
               </Link>

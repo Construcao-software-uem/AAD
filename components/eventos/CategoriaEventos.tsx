@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
+import { opcoesDosEventos } from "@/lib/filtros-eventos";
+
 
 const TODAS_AS_CATEGORIAS = "Todos os eventos";
-const categorias = [TODAS_AS_CATEGORIAS, ...CATEGORIAS_EVENTO];
 
-export default function CategoriaEventos() {
-  const [categoriaSelecionada, setCategoriaSelecionada] =
-    useState(TODAS_AS_CATEGORIAS);
+export default function CategoriaEventos({ selecionada, aoSelecionar, categoriasDisponiveis = [] }: {
+  selecionada: string;
+  categoriasDisponiveis?: string[];
+  aoSelecionar: (categoria: string) => void;
+}) {
+  const categorias = [TODAS_AS_CATEGORIAS, ...opcoesDosEventos(categoriasDisponiveis)];
+  const categoriaSelecionada = selecionada || TODAS_AS_CATEGORIAS;
 
   return (
     <div
@@ -20,7 +23,7 @@ export default function CategoriaEventos() {
           key={categoria}
           type="button"
           aria-pressed={categoriaSelecionada === categoria}
-          onClick={() => setCategoriaSelecionada(categoria)}
+          onClick={() => aoSelecionar(categoria === TODAS_AS_CATEGORIAS ? "" : categoria)}
           className={`cursor-pointer rounded-full px-4 py-1 text-sm font-medium transition ${
             categoriaSelecionada === categoria
               ? "bg-[#05479A] text-white"

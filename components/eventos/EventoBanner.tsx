@@ -1,6 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import BotaoFavorito from "@/components/eventos/BotaoFavorito";
 import BotaoInscricao from "@/components/eventos/BotaoInscricao";
+import BotaoSeguir from "@/components/seguidores/BotaoSeguir";
 import {
   formatarPeriodoEvento,
   formatarHorarioEvento,
@@ -13,9 +15,14 @@ type EventoBannerProps = {
   somenteVisualizacao?: boolean;
   disponibilidade: DisponibilidadeInscricao;
   autenticado: boolean;
+  favoritado?: boolean;
+  seguindoOrganizador?: boolean;
 };
 
-export default function EventoBanner({evento, somenteVisualizacao = false, disponibilidade, autenticado}: EventoBannerProps) {
+export default function EventoBanner({ evento, somenteVisualizacao = false, disponibilidade, autenticado, favoritado = false, seguindoOrganizador = false }: EventoBannerProps) {
+  const cancelado = disponibilidade.statusEvento === "cancelado";
+  const encerrado = disponibilidade.encerrado;
+
   const informacoes = [
     {
       icone: "calendar",
@@ -42,6 +49,28 @@ export default function EventoBanner({evento, somenteVisualizacao = false, dispo
           {evento.titulo}
         </h1>
 
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm">
+            Organizado por{" "}
+            <Link
+              href={`/organizadores/${evento.organizadorId}`}
+              className="font-semibold underline"
+            >
+              {evento.nomeOrganizador}
+            </Link>
+          </p>
+
+          {!somenteVisualizacao && (
+            <BotaoSeguir
+              organizadorId={evento.organizadorId}
+              organizadorNome={evento.nomeOrganizador}
+              seguindoInicial={seguindoOrganizador}
+              autenticado={autenticado}
+              variante="claro"
+            />
+          )}
+        </div>
+
         <div className="grid gap-4 rounded-xl border border-white/30 bg-white/20 p-4 sm:grid-cols-3">
           {informacoes.map(({ icone, valor }) => (
             <div key={icone} className="flex items-center gap-3">
@@ -60,24 +89,41 @@ export default function EventoBanner({evento, somenteVisualizacao = false, dispo
           ))}
         </div>
 
-        <p className="text-sm font-medium">
-          {disponibilidade.vagasRestantes > 0
-            ? `${disponibilidade.vagasRestantes} vagas disponíveis`
-            : "O evento não possui vagas."}
-        </p>
+        {cancelado ? (
+          <span className="w-fit rounded-full bg-red-100 px-4 py-1 text-sm font-semibold text-red-700">
+            Evento cancelado
+          </span>
+        ) : encerrado ? (
+          <span className="w-fit rounded-full bg-gray-200 px-4 py-1 text-sm font-semibold text-gray-700">
+            Evento encerrado
+          </span>
+        ) : (
+          <p className="text-sm font-medium">
+            {disponibilidade.vagasRestantes > 0
+              ? `${disponibilidade.vagasRestantes} vagas disponíveis`
+              : "O evento não possui vagas."}
+          </p>
+        )}
 
         {!somenteVisualizacao && (
-          <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3">
+          {!cancelado && !encerrado && (
             <div className="max-w-xs flex-1">
               <BotaoInscricao
                 disponibilidade={disponibilidade}
                 autenticado={autenticado}
               />
             </div>
+          )}
 
-            <BotaoFavorito />
-          </div>
-        )}
+          <BotaoFavorito
+            eventoId={evento.id}
+            favoritado={favoritado}
+            autenticado={autenticado}
+            redirecionarAoRemover={cancelado ? "/meus-favoritos" : undefined}
+          />
+        </div>
+)}
       </div>
 
       <div className="relative aspect-video overflow-hidden rounded-xl">

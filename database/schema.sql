@@ -1,5 +1,8 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS log_conta, token_recuperacao_senha, usuario_curso, evento_interesse, usuario_interesse, interesse, log_moderacao, inscricao, evento, amizade, usuario CASCADE;
+DROP TABLE IF EXISTS seguidor, notificacao_envio, notificacao, favorito, log_conta,
+    token_recuperacao_senha, usuario_curso, evento_interesse,
+    usuario_interesse, interesse, log_moderacao, inscricao, evento,
+    amizade, usuario CASCADE;
 
 CREATE TABLE usuario (
     id                     SERIAL PRIMARY KEY,
@@ -100,3 +103,39 @@ CREATE TABLE amizade (
 );
 CREATE UNIQUE INDEX amizade_par_unico
     ON amizade (LEAST(solicitante_id, destinatario_id), GREATEST(solicitante_id, destinatario_id));
+
+CREATE TABLE seguidor (
+    usuario_id      INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,  -- quem segue
+    organizador_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,  -- quem é seguido
+    criado_em       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (usuario_id, organizador_id),                                       -- H020: sem relação duplicada
+    CHECK (usuario_id <> organizador_id)
+);
+CREATE INDEX idx_seguidor_organizador ON seguidor (organizador_id);
+
+CREATE TABLE favorito (
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    evento_id INTEGER NOT NULL REFERENCES evento(id) ON DELETE CASCADE,
+    criado_em TIMESTAMP NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (usuario_id, evento_id)
+);
+CREATE TABLE notificacao (
+    id           SERIAL PRIMARY KEY,
+    usuario_id   INTEGER      NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    tipo         VARCHAR(40)  NOT NULL,
+    titulo       VARCHAR(150) NOT NULL,
+    mensagem     TEXT         NOT NULL,
+    origem_tipo  VARCHAR(20)  NOT NULL,
+    origem_id    INTEGER      NOT NULL,                             -- sem FK: a origem pode ter sido excluída
+    lida_em      TIMESTAMPTZ,
+    criado_em    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+CREATE INDEX notificacao_usuario_criado_em ON notificacao (usuario_id, criado_em DESC);
+CREATE TABLE notificacao_envio (
+    id              SERIAL PRIMARY KEY,
+    notificacao_id  INTEGER     NOT NULL REFERENCES notificacao(id) ON DELETE CASCADE,
+    canal           VARCHAR(20) NOT NULL,
+    status          VARCHAR(20) NOT NULL CHECK (status IN ('pendente', 'enviado', 'falhou')),
+    erro            TEXT,
+    tentado_em      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
