@@ -3,12 +3,13 @@ import { consultar, transacao } from "@/lib/db";
 import { opcoesDosEventos, separarTermosBusca } from "@/lib/filtros-eventos";
 import { condicaoBuscaEventos } from "@/services/eventos";
 import { ErroValidacao } from "@/services/autenticacao";
-import { listarInscritosConfirmados } from "@/services/inscricoes";
+import { listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
 import {
   notificarCancelamentoAosInscritos,
   notificarDecisaoModeracao,
 } from "@/services/notificacoes";
 import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
+
 
 const LIMITE_MOTIVO = 500;
 
@@ -95,7 +96,13 @@ async function registrarDecisao(
     [evento.id, evento.titulo, administradorId, decisao, motivo]
   );
 
-  await notificarDecisaoModeracao(client, evento, decisao, motivo);
+    await notificarDecisaoModeracao(client, evento, decisao, motivo);
+
+  // H018: o evento acabou de ficar aprovado; se sobraram vagas (ex.: a capacidade
+  // aumentou durante uma edição pendente), a lista de espera é promovida.
+  if (decisao === "aprovado") {
+    await promoverFilaDoEvento(client, evento.id);
+  }
 }
 
 export async function aprovarEvento(

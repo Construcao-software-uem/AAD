@@ -22,10 +22,14 @@ const TITULOS: Record<TipoNotificacao, string> = {
   evento_excluido: "Evento excluído",
   evento_cancelado: "Evento cancelado",
   evento_alterado: "Evento alterado",
+  inscricao_efetivada: "Vaga liberada: inscrição confirmada",
   conta_aprovada: "Solicitação de organizador aprovada",
   conta_recusada: "Solicitação de organizador recusada",
   conta_desativada: "Conta desativada",
   conta_reativada: "Conta reativada",
+  amigo_pendente: "Solicitação de amizade",
+  amigo_aceito: "Solicitação de amizade aprovada",
+  convite_evento: "Convite de evento",
 };
 
 const MENSAGENS_CONTA: Record<TipoNotificacaoConta, string> = {
@@ -229,6 +233,20 @@ export function notificarAlteracaoAosInscritos(
   );
 }
 
+export function notificarInscricaoEfetivada(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  usuarioIds: number[]
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    usuarioIds,
+    "inscricao_efetivada",
+    `Uma vaga foi liberada no evento "${evento.titulo}" e sua inscrição foi confirmada automaticamente pela lista de espera.`,
+    origemEvento(evento)
+  );
+}
+
 export function notificarSituacaoConta(
   cliente: PoolClient,
   usuarioId: number,
@@ -238,6 +256,51 @@ export function notificarSituacaoConta(
     tipo: "usuario",
     id: usuarioId,
   });
+}
+
+type UsuarioNotificado = { id: number; nome: string };
+
+export function notificarSolicitacaoAmigo(
+  cliente: PoolClient,
+  destinatarioId: number,
+  solicitante: UsuarioNotificado
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    [destinatarioId],
+    "amigo_pendente",
+    `${solicitante.nome} gostaria de adicionar você como amigo.`,
+    origemUsuario(solicitante)
+  );
+}
+
+export function notificarSolicitacaoAmigoAceita(
+  cliente: PoolClient,
+  usuario: UsuarioNotificado,
+  solicitanteId: number
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    [solicitanteId],
+    "amigo_aceito",
+    `A sua solicitação de amizade para ${usuario.nome} foi aceita.`,
+    origemUsuario(usuario)
+  );
+}
+
+export function notificarConviteEvento(
+  cliente: PoolClient,
+  destinatarioId: number,
+  amigo: UsuarioNotificado,
+  evento: EventoNotificado
+): Promise<number[]> {
+  return notificar(
+    cliente,
+    [destinatarioId],
+    "convite_evento",
+    `${amigo.nome} convidou você para o evento "${evento.titulo}".`,
+    origemEvento(evento)
+  );
 }
 
 function notificar(
@@ -261,6 +324,11 @@ function notificar(
 
 const origemEvento = ({ id }: EventoNotificado): OrigemNotificacao => ({
   tipo: "evento",
+  id,
+});
+
+const origemUsuario = ({ id }: Pick<UsuarioNotificado, "id">): OrigemNotificacao => ({
+  tipo: "usuario",
   id,
 });
 

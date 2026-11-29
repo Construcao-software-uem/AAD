@@ -1,5 +1,6 @@
 import { EmailJaCadastradoError, ErroValidacao,} from "@/services/autenticacao";
 import { UsuarioNaoEncontradoError } from "@/services/perfil";
+import { ErroAmizade } from "@/services/amizades";
 
 export function corpoInvalido(
   mensagem = "O corpo da requisição deve ser um objeto JSON."
@@ -27,6 +28,13 @@ export function responderErro(erro: unknown, contexto: string): Response {
         campos: [{ campo: "email", mensagem: "Este e-mail já está cadastrado." }],
       },
       { status: 409 }
+    );
+  }
+
+  if (erro instanceof ErroAmizade) {
+    return Response.json(
+      { titulo: "Ação não permitida", mensagem: erro.message },
+      { status: erro.status }
     );
   }
 

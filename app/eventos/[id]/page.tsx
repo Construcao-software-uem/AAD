@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import EventoBanner from "@/components/eventos/EventoBanner";
 import EventoInformacoes from "@/components/eventos/EventoInformacoes";
 import EventosRelacionados from "@/components/eventos/EventosRelacionados";
+import AmigosNoEvento from "@/components/amigos/AmigosNoEvento";
 import Link from "next/link";
 import {
   obterDisponibilidadeInscricao,
@@ -117,6 +118,8 @@ async function ConteudoDetalhesEvento({
             seguindoOrganizador={seguindoOrganizador}
             favoritado={idsEventosFavoritos.includes(evento.id)}
           />
+
+          {usuario?.perfil === "comum" && <AmigosNoEvento eventoId={evento.id} />}
 
           <EventoInformacoes evento={evento} />
 

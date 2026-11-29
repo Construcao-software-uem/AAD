@@ -4,7 +4,7 @@ import { ACENTOS_COMBINANTES, separarTermosBusca } from "@/lib/filtros-eventos";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
-import { listarInscritosConfirmados } from "@/services/inscricoes";
+import { listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
 import {
   notificarAlteracaoAosInscritos,
   notificarCancelamentoAosInscritos,
@@ -365,6 +365,10 @@ export async function editarEvento(
     if (alteracoes.length > 0) {
       const inscritos = await listarInscritosConfirmados(cliente, id);
       await notificarAlteracaoAosInscritos(cliente, { id, titulo: valores.titulo }, inscritos, alteracoes);
+    }
+    // H018: capacidade maior = vagas novas; quem está na lista de espera entra (só se o evento seguir aprovado).
+    if (valores.capacidadeMaxima > evento.capacidade_maxima) {
+      await promoverFilaDoEvento(cliente, id);
     }
     await substituirInteressesDoEvento(cliente, id, valores.interesses);
     await cliente.query("COMMIT");
