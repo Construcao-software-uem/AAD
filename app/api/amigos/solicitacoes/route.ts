@@ -26,13 +26,9 @@ export async function POST(request: Request) {
 
   try {
     const mensagem = await enviarSolicitacao(acesso.usuario.id, usuarioId);
-    await transacao(async cliente => {
-      await notificarSolicitacaoAmigo(
-        cliente,
-        usuarioId,
-        { id: acesso.usuario.id, nome: acesso.usuario.nome }
-      )
-    });
+    await transacao((cliente) =>
+      notificarSolicitacaoAmigo(cliente, usuarioId, { id: acesso.usuario.id, nome: acesso.usuario.nome })
+    );
 
     return Response.json({ mensagem }, { status: 201 });
   } catch (erro) {

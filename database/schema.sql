@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS notificacao_envio, notificacao, favorito, log_conta,
+DROP TABLE IF EXISTS privacidade_amizade, notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
     usuario_interesse, interesse, log_moderacao, inscricao, evento, amizade,
     usuario CASCADE;
@@ -130,3 +130,8 @@ CREATE TABLE amizade (
 );
 CREATE UNIQUE INDEX amizade_par_unico
     ON amizade (LEAST(solicitante_id, destinatario_id), GREATEST(solicitante_id, destinatario_id));
+CREATE TABLE privacidade_amizade (
+    usuario_id          INTEGER PRIMARY KEY REFERENCES usuario(id) ON DELETE CASCADE,
+    mostrar_inscricoes  BOOLEAN NOT NULL,
+    mostrar_favoritos   BOOLEAN NOT NULL
+);

@@ -7,8 +7,6 @@ import { transacao } from "@/lib/db";
 
 type Contexto = { params: Promise<{ id: string }> };
 
-const RESPOSTAS = { aceitar: aceitarSolicitacao, recusar: recusarSolicitacao };
-
 export async function PATCH(request: Request, { params }: Contexto) {
   const acesso = await verificarAcesso(["comum"]);
   if (!acesso.ok) return acesso.resposta;
@@ -21,21 +19,15 @@ export async function PATCH(request: Request, { params }: Contexto) {
   if (acao !== "aceitar" && acao !== "recusar") return corpoInvalido("Informe se deseja aceitar ou recusar.");
 
   try {
-    const mensagem = await RESPOSTAS[acao](solicitacaoId, acesso.usuario.id);
-
-    // Não existe notificação equivalente para a rejeição para a segurança do solicitado
-    if (acao === "aceitar") {
-      const solicitanteId = await aceitarSolicitacao(solicitacaoId, acesso.usuario.id);
-
-      await transacao(async cliente => {
-        notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, solicitanteId);
-      });
-
-      return Response.json({ mensagem });
-    } else {
-      const mensagem = recusarSolicitacao(solicitacaoId, acesso.usuario.id);
-      return Response.json({ mensagem });
+    if (acao === "recusar") {
+      return Response.json({ mensagem: await recusarSolicitacao(solicitacaoId, acesso.usuario.id) });
     }
+
+    const solicitanteId = await aceitarSolicitacao(solicitacaoId, acesso.usuario.id);
+    await transacao((cliente) =>
+      notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, solicitanteId)
+    );
+    return Response.json({ mensagem: "Solicitação aceita. Agora vocês são amigos." });
   } catch (erro) {
     return responderErro(erro, "responder solicitação de amizade");
   }

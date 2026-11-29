@@ -1,6 +1,8 @@
 import { consultar } from "@/lib/db";
 import type {
+  AmigoNoEvento,
   PerfilUsuarioPublico,
+  PrivacidadeAmizades,
   RelacaoAmizade,
   SolicitacaoAmizade,
   SolicitacoesAmizade,
@@ -106,14 +108,14 @@ export async function listarSolicitacoes(usuarioId: number): Promise<Solicitacoe
 }
 
 export async function aceitarSolicitacao(solicitacaoId: number, usuarioId: number): Promise<number> {
-  const { rows } = await consultar(
+  const { rows } = await consultar<{ solicitanteId: number }>(
     `UPDATE amizade
         SET status = 'aceita', respondido_em = NOW()
       WHERE id = $1 AND destinatario_id = $2 AND status = 'pendente'
       RETURNING solicitante_id AS "solicitanteId"`,
     [solicitacaoId, usuarioId]
   );
-  if (!rows || !rows[0]) throw solicitacaoNaoEncontrada();
+  if (!rows[0]) throw solicitacaoNaoEncontrada();
   return rows[0].solicitanteId;
 }
 
@@ -192,4 +194,46 @@ export async function buscarPerfilUsuario(
   );
   if (!rows[0]) throw new ErroAmizade("Usuário não encontrado.", 404);
   return rows[0];
+}
+
+const PRIVACIDADE_PADRAO: PrivacidadeAmizades = { mostrarInscricoes: true, mostrarFavoritos: true };
+
+export async function buscarPrivacidade(usuarioId: number): Promise<PrivacidadeAmizades> {
+  const { rows } = await consultar<PrivacidadeAmizades>(
+    `SELECT mostrar_inscricoes AS "mostrarInscricoes", mostrar_favoritos AS "mostrarFavoritos"
+       FROM privacidade_amizade
+      WHERE usuario_id = $1`,
+    [usuarioId]
+  );
+  return rows[0] ?? PRIVACIDADE_PADRAO;
+}
+
+export async function salvarPrivacidade(usuarioId: number, privacidade: PrivacidadeAmizades) {
+  await consultar(
+    `INSERT INTO privacidade_amizade (usuario_id, mostrar_inscricoes, mostrar_favoritos)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (usuario_id)
+     DO UPDATE SET mostrar_inscricoes = EXCLUDED.mostrar_inscricoes, mostrar_favoritos = EXCLUDED.mostrar_favoritos`,
+    [usuarioId, privacidade.mostrarInscricoes, privacidade.mostrarFavoritos]
+  );
+  return "Privacidade atualizada.";
+}
+
+export async function listarAmigosNoEvento(usuarioId: number, eventoId: number): Promise<AmigoNoEvento[]> {
+  const { rows } = await consultar<AmigoNoEvento>(
+    `SELECT ${camposUsuario("u")},
+            CASE WHEN i.id IS NOT NULL THEN 'inscrito' ELSE 'interessado' END AS participacao
+       FROM amizade a
+       JOIN usuario u ON u.id = CASE WHEN a.solicitante_id = $1 THEN a.destinatario_id ELSE a.solicitante_id END
+       LEFT JOIN privacidade_amizade p ON p.usuario_id = u.id
+       LEFT JOIN inscricao i ON i.usuario_id = u.id AND i.evento_id = $2 AND i.status = 'confirmada'
+                            AND COALESCE(p.mostrar_inscricoes, TRUE)
+       LEFT JOIN favorito f ON f.usuario_id = u.id AND f.evento_id = $2
+                           AND COALESCE(p.mostrar_favoritos, TRUE)
+      WHERE a.status = 'aceita' AND $1 IN (a.solicitante_id, a.destinatario_id) AND u.status = 'ativo'
+        AND (i.id IS NOT NULL OR f.usuario_id IS NOT NULL)
+      ORDER BY (i.id IS NULL), u.nome, u.id`,
+    [usuarioId, eventoId]
+  );
+  return rows;
 }

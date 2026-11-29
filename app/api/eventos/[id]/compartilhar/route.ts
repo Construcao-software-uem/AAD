@@ -1,12 +1,19 @@
-import { lerIdEvento, respostaIdInvalido } from "@/lib/api-eventos";
+import { lerIdEvento, respostaIdInvalido, respostaNaoEncontrado } from "@/lib/api-eventos";
 import { transacao } from "@/lib/db";
-import { responderErro } from "@/lib/respostas-http";
+import { lerId } from "@/lib/rotas";
+import { corpoInvalido, responderErro } from "@/lib/respostas-http";
 import { verificarAcesso } from "@/lib/sessao";
 import { listarAmigos } from "@/services/amizades";
 import { buscarEventoPublicoPorId } from "@/services/eventos";
 import { notificarConviteEvento } from "@/services/notificacoes";
 
 type Contexto = { params: Promise<{ id: string }> };
+
+const lerIdsAmigos = (corpo: unknown): number[] | null => {
+  if (!Array.isArray(corpo) || corpo.length === 0) return null;
+  const ids = corpo.map((valor) => (typeof valor === "number" ? lerId(String(valor)) : null));
+  return ids.every((id) => id !== null) ? [...new Set(ids as number[])] : null;
+};
 
 export async function POST(request: Request, { params }: Contexto) {
   const acesso = await verificarAcesso(["comum"]);
@@ -15,74 +22,30 @@ export async function POST(request: Request, { params }: Contexto) {
   const eventoId = lerIdEvento((await params).id);
   if (eventoId === null) return respostaIdInvalido();
 
-  const eventoPublico = await buscarEventoPublicoPorId(eventoId);
-
-  let amigos: number[];
-
-  try {
-    const corpo = await request.json();
-
-    if (corpo === null || !Array.isArray(corpo)) {
-      return Response.json(
-        {
-          titulo: "Dados inválidos",
-          mensagem: "O corpo da requisição deve ser um objeto JSON.",
-        },
-        { status: 400 }
-      );
-    }
-
-    amigos = corpo as number[];
-  } catch {
-    return Response.json(
-      {
-        titulo: "JSON inválido",
-        mensagem: "Não foi possível interpretar o corpo da requisição.",
-      },
-      { status: 400 }
-    );
-  }
+  const amigosIds = lerIdsAmigos(await request.json().catch(() => null));
+  if (amigosIds === null) return corpoInvalido("Selecione pelo menos um amigo para compartilhar.");
 
   try {
-    transacao(async cliente => {
-      if (eventoPublico === null) {
-        return Response.json(
-          {
-            titulo: "Evento inválido",
-            mensagem: "Não foi possível obter o evento solicitado.",
-          },
-          { status: 400 }
-        );
+    const evento = await buscarEventoPublicoPorId(eventoId);
+    if (!evento) return respostaNaoEncontrado();
+
+    const amigos = new Set((await listarAmigos(acesso.usuario.id)).map(({ id }) => id));
+    const destinatarios = amigosIds.filter((id) => amigos.has(id));
+    if (destinatarios.length === 0) return corpoInvalido("Só é possível compartilhar com seus amigos.");
+
+    const remetente = { id: acesso.usuario.id, nome: acesso.usuario.nome };
+    await transacao(async (cliente) => {
+      for (const amigoId of destinatarios) {
+        await notificarConviteEvento(cliente, amigoId, remetente, evento);
       }
+    });
 
-      const amigosPessoa = (await listarAmigos(acesso.usuario.id))
-        .flatMap(amigo => amigo.id);
-
-      amigos.forEach(amigoId => {
-        if (amigosPessoa.includes(amigoId)) {
-          notificarConviteEvento(
-            cliente,
-            amigoId,
-            {
-              nome: acesso.usuario.nome,
-              id: acesso.usuario.id
-            },
-            {
-              id: eventoPublico.id,
-              titulo: eventoPublico.titulo
-            }
-          )
-        }
-      });
-    })
-
-
-
+    const plural = destinatarios.length > 1 ? "amigos" : "amigo";
     return Response.json(
-      { mensagem: "Convites enviados com sucesso!" },
+      { mensagem: `Evento compartilhado com ${destinatarios.length} ${plural}.` },
       { status: 201 }
     );
   } catch (erro) {
-    return responderErro(erro, "convidar amigos para um evento");
+    return responderErro(erro, "compartilhar evento");
   }
 }
