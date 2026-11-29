@@ -1,9 +1,5 @@
 import EventoCard from "@/components/eventos/EventoCard";
 import type { EventoPublico } from "@/types/evento";
-import {
-  formatarPeriodoEvento,
-  formatarHorarioEvento,
-} from "@/lib/formatacao-evento";
 
 export default function EventosRelacionados({
   eventos,
@@ -26,19 +22,7 @@ export default function EventosRelacionados({
         {eventos.map((evento) => (
           <EventoCard
             key={evento.id}
-            id={evento.id}
-            titulo={evento.titulo}
-            categoria={evento.categoria}
-            periodo={formatarPeriodoEvento(
-              evento.dataHoraInicio,
-              evento.dataHoraFim
-            )}
-            horario={formatarHorarioEvento(
-              evento.dataHoraInicio,
-              evento.dataHoraFim
-            )}
-            local={evento.local}
-            imagem={evento.imagemCapa}
+            evento={evento}
             somenteVisualizacao={somenteVisualizacao}
             inscrito={idsEventosInscritos.includes(evento.id)}
           />

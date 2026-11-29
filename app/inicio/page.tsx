@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import Header from "@/components/Header";
+import Recomendacoes from "@/components/eventos/Recomendacoes";
 import Footer from "@/components/Footer";
 import EventoCard from "@/components/eventos/EventoCard";
 import FiltroEventos from "@/components/eventos/FiltroEventos";
@@ -11,10 +12,6 @@ import { listarIdsEventosInscritos } from "@/services/inscricoes";
 
 import { listarEventosPublicos } from "@/services/eventos";
 
-import {
-  formatarPeriodoEvento,
-  formatarHorarioEvento,
-} from "@/lib/formatacao-evento";
 
 export default function InicioPage() {
   return (
@@ -47,6 +44,14 @@ async function ConteudoInicio() {
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
         <CarrosselEventos eventos={eventos} somenteVisualizacao={somenteVisualizacao} idsEventosInscritos={idsEventosInscritos}/>
 
+        {usuario && (
+          <section className="mx-auto max-w-7xl px-6 pt-10" aria-label="Sugestões de eventos">
+            <Suspense fallback={<p role="status">Carregando sugestões...</p>}>
+              <Recomendacoes usuarioId={usuario.id} somenteVisualizacao={somenteVisualizacao} />
+            </Suspense>
+          </section>
+        )}
+
         <section className="mx-auto max-w-7xl px-6 py-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <h1 className="text-3xl font-bold">
@@ -67,19 +72,7 @@ async function ConteudoInicio() {
               eventos.map((evento) => (
                 <EventoCard
                   key={evento.id}
-                  id={evento.id}
-                  titulo={evento.titulo}
-                  categoria={evento.categoria}
-                  periodo={formatarPeriodoEvento(
-                    evento.dataHoraInicio,
-                    evento.dataHoraFim
-                  )}
-                  horario={formatarHorarioEvento(
-                    evento.dataHoraInicio,
-                    evento.dataHoraFim
-                  )}
-                  local={evento.local}
-                  imagem={evento.imagemCapa}
+                  evento={evento}
                   somenteVisualizacao={somenteVisualizacao}
                   inscrito={idsEventosInscritos.includes(evento.id)}
                 />
