@@ -36,11 +36,14 @@ test("recomendações de eventos", async (t) => {
   // O serviço e os dados de teste compartilham uma única sessão temporária.
   globalThis.aadPool = db;
   const { listarRecomendacoes } = await import("@/services/recomendacoes");
+  const { lerDadosEvento } = await import("@/lib/api-eventos");
+  const { criarEvento } = await import("@/services/eventos");
   const { default: modulo } = await import("@/components/eventos/Recomendacoes");
   const renderizar = async (usuarioId) => renderToStaticMarkup(
     await modulo.default({ usuarioId, idsEventosFavoritos: [], somenteVisualizacao: true })
   );
   await db.query("BEGIN");
+  await db.query("SET LOCAL TIME ZONE 'America/Sao_Paulo'");
   const schema = readFileSync(new URL("database/schema.sql", raiz), "utf8");
   // Usa as restrições reais. Executa apenas as criações, em tabelas temporárias.
   await db.query(schema.slice(schema.indexOf("CREATE TABLE usuario ("))
@@ -72,6 +75,59 @@ test("recomendações de eventos", async (t) => {
   `);
 
   const ids = (resultado) => resultado.eventos.map((evento) => evento.id);
+  await t.test("valida a seleção de temas enviada pelo formulário", async () => {
+    for (const [selecao, aceita] of [
+      [["1"], true], [["1","2"], true], [["1","2","3"], true],
+      [[], false], [["1","1"], false], [["1","2","3","4"], false],
+      [["0"], false], [["0x1"], false], [["1e0"], false],
+    ]) {
+      const form = new FormData();
+      for (const id of selecao) form.append("interesses", id);
+      // os demais campos ficam vazios para testar a validacao antes da gravacao
+      const resultado = await criarEvento(lerDadosEvento(form), 1);
+      assert.equal(resultado.tipo, "invalido");
+      assert.equal(resultado.campos.some(c => c.campo === "interesses"), !aceita);
+    }
+  });
+  await t.test("desempata pela adesão dos seguidores de cada tema", async () => {
+    await db.query("SAVEPOINT confianca");
+    try {
+      await db.query(`
+        INSERT INTO usuario_interesse SELECT n, 1 FROM generate_series(2,20) n;
+        INSERT INTO usuario_interesse SELECT n, 2 FROM generate_series(6,13) n;
+        INSERT INTO evento_interesse VALUES (5,2);
+        INSERT INTO inscricao (evento_id, usuario_id) VALUES (5,6);
+        INSERT INTO inscricao (evento_id, usuario_id, status) VALUES (5,7,'cancelada');
+      `);
+      const ordem = async () => ids(await listarRecomendacoes(1));
+      // com nove seguidores, a taxa do segundo tema ainda nao participa
+      assert.deepEqual(await ordem(), [2,1,6,4,3,5]);
+      await db.query("INSERT INTO usuario_interesse VALUES (14,2)");
+      // 1/10 empata com 2/20; a popularidade favorece o evento 4
+      assert.deepEqual(await ordem(), [2,1,6,4,5,3]);
+      await db.query("UPDATE inscricao SET status = 'confirmada' WHERE evento_id = 5 AND usuario_id = 7");
+      // 2/10 supera 2/20, preservando a prioridade dos eventos com sinal social
+      assert.deepEqual(await ordem(), [2,1,6,5,4,3]);
+      await db.query("UPDATE usuario SET status = 'desativado' WHERE id = 14");
+      // ao cair para nove seguidores ativos, o segundo tema perde peso
+      assert.deepEqual(await ordem(), [2,1,6,4,5,3]);
+    } finally {
+      await db.query("ROLLBACK TO SAVEPOINT confianca");
+    }
+  });
+  await t.test("usa o horário do evento mesmo com o banco em UTC", async () => {
+    await db.query("SAVEPOINT horario");
+    try {
+      await db.query("SET LOCAL TIME ZONE 'UTC'");
+      await db.query(`UPDATE evento
+        SET data_hora_inicio = (now() AT TIME ZONE 'America/Sao_Paulo') - interval '1 hour',
+            data_hora_fim = (now() AT TIME ZONE 'America/Sao_Paulo') + interval '10 minutes'
+        WHERE id = 5`);
+      assert.ok(ids(await listarRecomendacoes(1)).includes(5));
+    } finally {
+      await db.query("ROLLBACK TO SAVEPOINT horario");
+    }
+  });
   await t.test("combina os sinais, aplica exclusões e desempata por popularidade e data", async () => {
     const resultado = await listarRecomendacoes(1);
     assert.equal(resultado.tipo, "recomendados");
