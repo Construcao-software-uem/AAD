@@ -67,3 +67,5 @@ INSERT INTO notificacao (usuario_id, tipo, titulo, mensagem, origem_tipo, origem
 INSERT INTO preferencia_notificacao (usuario_id, categoria, ativa, email) VALUES
     (3, 'lembretes', TRUE,  FALSE),
     (8, 'lembretes', FALSE, FALSE);
+
+INSERT INTO amizade (solicitante_id, destinatario_id) VALUES (4, 3);

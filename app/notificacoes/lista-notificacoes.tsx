@@ -12,6 +12,7 @@ const ICONES: Record<TipoNotificacao, string> = {
   evento_excluido: "circle-alert",
   evento_cancelado: "circle-alert",
   evento_alterado: "pen",
+  inscricao_efetivada: "book-open-check",
   conta_aprovada: "id-card",
   conta_recusada: "id-card",
   conta_desativada: "lock",
@@ -19,6 +20,9 @@ const ICONES: Record<TipoNotificacao, string> = {
   evento_relevante: "star",
   evento_perfil_seguido: "user",
   lembrete_evento: "clock",
+  amigo_pendente: "user",
+  amigo_aceito: "check",
+  convite_evento: "mail",
 };
 
 type NotificacaoListada = {

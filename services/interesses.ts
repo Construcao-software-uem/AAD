@@ -28,6 +28,20 @@ export async function buscarInteressesDoUsuario(
   return resultado.rows;
 }
 
+export async function buscarInteressesDoEvento(
+  idEvento: number
+): Promise<Interesse[]> {
+  const resultado = await consultar<Interesse>(
+    `SELECT i.id, i.nome
+       FROM interesse i
+       JOIN evento_interesse ei ON ei.interesse_id = i.id
+      WHERE ei.evento_id = $1
+      ORDER BY i.nome`,
+    [idEvento]
+  );
+  return resultado.rows;
+}
+
 export function validarIdsInteresses(ids: number[]): ErroCampo | null {
   return ids.every(ehIdValido) ? null : erroInteresses();
 }

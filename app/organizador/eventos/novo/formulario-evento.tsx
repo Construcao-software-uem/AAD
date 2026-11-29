@@ -7,6 +7,7 @@ import {
   dataHoraValida,
   DESCRICAO_MAXIMA,
   DESCRICAO_MINIMA,
+  MAX_TEMAS,
   MESES_DE_DURACAO,
   MESES_PARA_INICIO,
   somarMeses,
@@ -38,6 +39,7 @@ export default function FormularioEvento({
   interessesDisponiveis: Interesse[];
 }) {
   const router = useRouter();
+  const [temas, setTemas] = useState(evento?.interesses ?? []);
   const [retorno, setRetorno] = useState<Retorno>();
   const [enviando, setEnviando] = useState(false);
   const [inicio, setInicio] = useState(evento?.inicio ?? "");
@@ -73,6 +75,11 @@ export default function FormularioEvento({
     if (envioEmAndamento.current || retorno?.sucesso) return;
 
     const formulario = evento_.currentTarget;
+    if (temas.length === 0 || temas.length > MAX_TEMAS) {
+      setRetorno({ sucesso: false, mensagem: "Verifique os temas do evento.",
+        campos: [{ campo: "interesses", mensagem: `Selecione de 1 a ${MAX_TEMAS} temas.` }] });
+      return;
+    }
     const dados = new FormData(formulario);
     envioEmAndamento.current = true;
     setEnviando(true);
@@ -86,6 +93,7 @@ export default function FormularioEvento({
       const { titulo, mensagem, campos } = await resposta.json();
       if (resposta.ok && !evento) {
         formulario.reset();
+        setTemas([]);
         setInicio("");
         setCaracteres(0);
       }
@@ -187,9 +195,10 @@ export default function FormularioEvento({
             </div>
           );
         })}
-        <AreasInteresse
+        <TemasEvento
           disponiveis={interessesDisponiveis}
-          selecionados={evento?.interesses ?? []}
+          selecionados={temas}
+          atualizarTemas={setTemas}
           erro={retorno?.campos?.find(({ campo }) => campo === "interesses")?.mensagem}
         />
       </fieldset>
@@ -239,13 +248,15 @@ export default function FormularioEvento({
   );
 }
 
-function AreasInteresse({
+function TemasEvento({
   disponiveis,
   selecionados,
+  atualizarTemas,
   erro,
 }: {
   disponiveis: Interesse[];
   selecionados: number[];
+  atualizarTemas: (ids: number[]) => void;
   erro?: string;
 }) {
   return (
@@ -256,9 +267,9 @@ function AreasInteresse({
       aria-invalid={erro ? true : undefined}
       className="min-w-0 sm:col-span-2"
     >
-      <legend className="mb-2 block text-sm font-semibold">Áreas de interesse</legend>
+      <legend className="mb-2 block text-sm font-semibold">Temas do evento</legend>
       <p id="dica-interesses" className="mb-3 text-xs text-gray-600">
-        Selecione ao menos uma. Usamos as áreas para recomendar o evento a quem tem esses interesses.
+        Selecione de 1 a {MAX_TEMAS} temas. Para trocar um tema, desmarque uma opção.
       </p>
       <div className="flex flex-wrap gap-2">
         {disponiveis.map((interesse) => (
@@ -267,10 +278,14 @@ function AreasInteresse({
               type="checkbox"
               name="interesses"
               value={interesse.id}
-              defaultChecked={selecionados.includes(interesse.id)}
+              checked={selecionados.includes(interesse.id)}
+              disabled={selecionados.length >= MAX_TEMAS && !selecionados.includes(interesse.id)}
+              onChange={(e) => atualizarTemas(e.target.checked
+                ? [...selecionados, interesse.id]
+                : selecionados.filter((id) => id !== interesse.id))}
               className="peer sr-only"
             />
-            <span className="inline-block rounded-full border border-gray-300 bg-white px-4 py-1 text-sm text-gray-700 transition hover:bg-blue-50 peer-checked:border-blue-200 peer-checked:bg-blue-200 peer-checked:font-medium peer-checked:text-[#05479A] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600">
+            <span className="inline-block rounded-full border border-gray-300 bg-white px-4 py-1 text-sm text-gray-700 transition hover:bg-blue-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:border-blue-200 peer-checked:bg-blue-200 peer-checked:font-medium peer-checked:text-[#05479A] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600">
               {interesse.nome}
             </span>
           </label>

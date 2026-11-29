@@ -24,6 +24,7 @@ const TITULOS: Record<TipoNotificacao, string> = {
   evento_excluido: "Evento excluído",
   evento_cancelado: "Evento cancelado",
   evento_alterado: "Evento alterado",
+  inscricao_efetivada: "Vaga liberada: inscrição confirmada",
   conta_aprovada: "Solicitação de organizador aprovada",
   conta_recusada: "Solicitação de organizador recusada",
   conta_desativada: "Conta desativada",
@@ -31,6 +32,9 @@ const TITULOS: Record<TipoNotificacao, string> = {
   evento_relevante: "Evento do seu interesse",
   evento_perfil_seguido: "Novo evento de quem você segue",
   lembrete_evento: "Lembrete de evento",
+  amigo_pendente: "Solicitação de amizade",
+  amigo_aceito: "Solicitação de amizade aprovada",
+  convite_evento: "Convite de evento",
 };
 
 const MENSAGENS_CONTA: Record<TipoNotificacaoConta, string> = {
@@ -246,6 +250,36 @@ export function notificarAlteracaoAosInscritos(
   );
 }
 
+export function notificarInscricaoEfetivada(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  usuarioIds: number[]
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "lista_espera",
+    usuarioIds,
+    "inscricao_efetivada",
+    `Uma vaga foi liberada no evento "${evento.titulo}" e sua inscrição foi confirmada automaticamente pela lista de espera.`,
+    origemEvento(evento)
+  );
+}
+
+export function notificarCancelamentoAListaEspera(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  usuarioIds: number[]
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "lista_espera",
+    usuarioIds,
+    "evento_cancelado",
+    `O evento "${evento.titulo}", em cuja lista de espera você estava, foi cancelado.`,
+    origemEvento(evento)
+  );
+}
+
 export function notificarSituacaoConta(
   cliente: PoolClient,
   usuarioId: number,
@@ -256,6 +290,8 @@ export function notificarSituacaoConta(
     id: usuarioId,
   });
 }
+
+type UsuarioNotificado = { id: number; nome: string };
 
 export function notificarEventoDePerfilSeguido(
   cliente: PoolClient,
@@ -268,6 +304,52 @@ export function notificarEventoDePerfilSeguido(
     seguidores,
     "evento_perfil_seguido",
     `${evento.organizadorNome} publicou o evento "${evento.titulo}".`,
+    origemEvento(evento)
+  );
+}
+
+export function notificarSolicitacaoAmigo(
+  cliente: PoolClient,
+  destinatarioId: number,
+  solicitante: UsuarioNotificado
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "amizades",
+    [destinatarioId],
+    "amigo_pendente",
+    `${solicitante.nome} gostaria de adicionar você como amigo.`,
+    origemUsuario(solicitante)
+  );
+}
+
+export function notificarSolicitacaoAmigoAceita(
+  cliente: PoolClient,
+  usuario: UsuarioNotificado,
+  solicitanteId: number
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "amizades",
+    [solicitanteId],
+    "amigo_aceito",
+    `A sua solicitação de amizade para ${usuario.nome} foi aceita.`,
+    origemUsuario(usuario)
+  );
+}
+
+export function notificarConviteEvento(
+  cliente: PoolClient,
+  destinatarioId: number,
+  amigo: UsuarioNotificado,
+  evento: EventoNotificado
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "amizades",
+    [destinatarioId],
+    "convite_evento",
+    `${amigo.nome} convidou você para o evento "${evento.titulo}".`,
     origemEvento(evento)
   );
 }
@@ -313,7 +395,9 @@ async function notificarPersonalizada(
   origem: OrigemNotificacao,
   agendarEntrega?: AgendarEntrega
 ): Promise<number[]> {
-  const jaNotificados = await listarJaNotificados(cliente, usuarioIds, tiposEquivalentes(tipo), origem);
+  const jaNotificados = TIPOS_SEM_REPETICAO.includes(tipo)
+    ? await listarJaNotificados(cliente, usuarioIds, tiposEquivalentes(tipo), origem)
+    : new Set<number>();
   const canais = await buscarCanaisPreferidos(cliente, categoria, usuarioIds);
   const destinatarios = usuarioIds.filter((id) => canais.get(id)?.ativa && !jaNotificados.has(id));
 
@@ -332,6 +416,8 @@ async function notificarPersonalizada(
 }
 
 const TIPOS_DA_MESMA_PUBLICACAO: TipoNotificacao[] = ["evento_perfil_seguido", "evento_relevante"];
+
+const TIPOS_SEM_REPETICAO: TipoNotificacao[] = [...TIPOS_DA_MESMA_PUBLICACAO, "lembrete_evento"];
 
 const tiposEquivalentes = (tipo: TipoNotificacao): TipoNotificacao[] =>
   TIPOS_DA_MESMA_PUBLICACAO.includes(tipo) ? TIPOS_DA_MESMA_PUBLICACAO : [tipo];
@@ -374,6 +460,11 @@ function notificar(
 
 const origemEvento = ({ id }: EventoNotificado): OrigemNotificacao => ({
   tipo: "evento",
+  id,
+});
+
+const origemUsuario = ({ id }: Pick<UsuarioNotificado, "id">): OrigemNotificacao => ({
+  tipo: "usuario",
   id,
 });
 

@@ -4,13 +4,17 @@ export type TipoNotificacao =
   | "evento_excluido"
   | "evento_cancelado"
   | "evento_alterado"
+  | "inscricao_efetivada"
   | "conta_aprovada"
   | "conta_recusada"
   | "conta_desativada"
   | "conta_reativada"
   | "evento_relevante"
   | "evento_perfil_seguido"
-  | "lembrete_evento";
+  | "lembrete_evento"
+  | "amigo_pendente"
+  | "amigo_aceito"
+  | "convite_evento";
 
 export type TipoNotificacaoConta = Extract<TipoNotificacao, `conta_${string}`>;
 

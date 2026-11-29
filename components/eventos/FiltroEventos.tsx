@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import ControlesFiltroEventos from "@/components/eventos/ControlesFiltroEventos";
 import { FILTROS_EVENTOS_VAZIOS, opcoesDosEventos } from "@/lib/filtros-eventos";
 import EventoCard from "@/components/eventos/EventoCard";
-import { formatarHorarioEvento, formatarPeriodoEvento } from "@/lib/formatacao-evento";
 import { periodoInvertido, SITUACOES_EVENTOS } from "@/lib/limites-evento";
 import type { EventoPublico } from "@/types/evento";
 
@@ -94,13 +93,7 @@ export default function FiltroEventos({ eventosIniciais, idsEventosInscritos, id
           {eventos.map((evento) => (
             <EventoCard
               key={evento.id}
-              id={evento.id}
-              titulo={evento.titulo}
-              categoria={evento.categoria}
-              periodo={formatarPeriodoEvento(evento.dataHoraInicio, evento.dataHoraFim)}
-              horario={formatarHorarioEvento(evento.dataHoraInicio, evento.dataHoraFim)}
-              local={evento.local}
-              imagem={evento.imagemCapa}
+              evento={evento}
               somenteVisualizacao={somenteVisualizacao}
               inscrito={idsEventosInscritos.includes(evento.id)}
               favoritado={idsEventosFavoritos.includes(evento.id)}

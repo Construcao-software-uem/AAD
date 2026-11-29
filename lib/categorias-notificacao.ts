@@ -11,11 +11,11 @@ export const CATEGORIAS_NOTIFICACAO: Record<CategoriaNotificacao, { titulo: stri
   },
   lista_espera: {
     titulo: "Lista de espera",
-    descricao: "Quando você conseguir uma vaga em um evento da lista de espera.",
+    descricao: "Vagas liberadas e cancelamentos dos eventos em que você está na lista de espera.",
   },
   amizades: {
     titulo: "Amizades",
-    descricao: "Solicitações de amizade recebidas e aceitas.",
+    descricao: "Solicitações de amizade e convites de amigos para eventos.",
   },
   lembretes: {
     titulo: "Lembretes",

@@ -3,6 +3,7 @@ import Carregando from "@/components/Carregando";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import FormularioEdicaoPerfil from "@/components/perfil/FormularioEdicaoPerfil";
+import PrivacidadeAmigos from "@/components/perfil/PrivacidadeAmigos";
 import { exigirPagina } from "@/lib/sessao";
 import { listarInteresses } from "@/services/interesses";
 import { buscarPerfil, podeTerVariosCursos } from "@/services/perfil";
@@ -35,6 +36,7 @@ async function ConteudoEdicao() {
             interessesDisponiveis={interessesDisponiveis}
             multiplosCursos={podeTerVariosCursos(perfil)}
           />
+          {usuario.perfil === "comum" && <PrivacidadeAmigos />}
         </section>
       </main>
       <Footer />

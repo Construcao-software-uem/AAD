@@ -3,16 +3,18 @@ import { consultar, transacao } from "@/lib/db";
 import { opcoesDosEventos, separarTermosBusca } from "@/lib/filtros-eventos";
 import { condicaoBuscaEventos, NOME_ORGANIZADOR } from "@/services/eventos";
 import { ErroValidacao } from "@/services/autenticacao";
-import { listarInscritosConfirmados } from "@/services/inscricoes";
+import { encerrarListaEspera, listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
 import { listarInteressadosNoEvento } from "@/services/interesses";
 import { listarIdsSeguidoresDoOrganizador } from "@/services/seguidores";
 import {
+  notificarCancelamentoAListaEspera,
   notificarCancelamentoAosInscritos,
   notificarDecisaoModeracao,
   notificarEventoDeInteresse,
   notificarEventoDePerfilSeguido,
 } from "@/services/notificacoes";
 import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
+
 
 const LIMITE_MOTIVO = 500;
 
@@ -104,6 +106,7 @@ async function registrarDecisao(
   await notificarDecisaoModeracao(client, evento, decisao, motivo);
 
   if (decisao === "aprovado") {
+    await promoverFilaDoEvento(client, evento.id);
     await notificarEventoDePerfilSeguido(client, evento, await listarIdsSeguidoresDoOrganizador(evento.organizadorId));
     await notificarEventoDeInteresse(client, evento, await listarInteressadosNoEvento(client, evento.id));
   }
@@ -251,6 +254,7 @@ export async function excluirEvento(
   await transacao(async (client) => {
     await client.query("SELECT 1 FROM evento WHERE id = $1 FOR UPDATE", [eventoId]);
     const inscritos = await listarInscritosConfirmados(client, eventoId);
+    const listaEspera = await encerrarListaEspera(client, eventoId);
     const { rows } = await client.query<{
       id: number;
       titulo: string;
@@ -273,5 +277,6 @@ export async function excluirEvento(
 
     await notificarDecisaoModeracao(client, evento, "excluido", motivoLimpo);
     await notificarCancelamentoAosInscritos(client, evento, inscritos);
+    await notificarCancelamentoAListaEspera(client, evento, listaEspera);
   });
 }

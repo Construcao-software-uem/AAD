@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import Header from "@/components/Header";
+import Recomendacoes from "@/components/eventos/Recomendacoes";
 import Footer from "@/components/Footer";
 import FiltroEventos from "@/components/eventos/FiltroEventos";
 import CarrosselEventos from "@/components/eventos/CarrosselEventos";
@@ -49,6 +50,14 @@ async function ConteudoInicio() {
           somenteVisualizacao={somenteVisualizacao}
           idsEventosInscritos={idsEventosInscritos}
         />
+
+        {usuario && (
+          <section className="mx-auto max-w-7xl px-6 pt-10" aria-label="Sugestões de eventos">
+            <Suspense fallback={<p role="status">Carregando sugestões...</p>}>
+              <Recomendacoes idsEventosFavoritos={idsEventosFavoritos} usuarioId={usuario.id} somenteVisualizacao={somenteVisualizacao} />
+            </Suspense>
+          </section>
+        )}
 
         <section className="mx-auto max-w-7xl px-6 py-10">
           <h1 className="mb-6 text-3xl font-bold">Eventos em destaque</h1>

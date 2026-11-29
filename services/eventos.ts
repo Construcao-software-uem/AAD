@@ -4,9 +4,10 @@ import { ACENTOS_COMBINANTES, separarTermosBusca } from "@/lib/filtros-eventos";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
-import { listarInscritosConfirmados } from "@/services/inscricoes";
+import { encerrarListaEspera, listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
 import {
   notificarAlteracaoAosInscritos,
+  notificarCancelamentoAListaEspera,
   notificarCancelamentoAosInscritos,
   notificarDecisaoModeracao,
 } from "@/services/notificacoes";
@@ -22,6 +23,7 @@ import {
   DESCRICAO_MAXIMA,
   DESCRICAO_MINIMA,
   FUSO_HORARIO_EVENTOS,
+  MAX_TEMAS,
   MESES_DE_DURACAO,
   MESES_PARA_INICIO,
   somarMeses,
@@ -115,11 +117,11 @@ function validarDadosEvento(
     campos.push({ campo: "capacidadeMaxima", mensagem: "Informe um número inteiro de vagas entre 1 e 2.147.483.647." });
   }
 
-  const interesses = Array.isArray(dados.interesses)
-    ? [...new Set(dados.interesses as unknown[])].map(Number)
-    : [];
-  if (interesses.length === 0) {
-    campos.push({ campo: "interesses", mensagem: "Selecione ao menos uma área de interesse." });
+  const interesses = Array.isArray(dados.interesses) ? dados.interesses : [];
+  if (interesses.length === 0 || interesses.length > MAX_TEMAS) {
+    campos.push({ campo: "interesses", mensagem: `Selecione de 1 a ${MAX_TEMAS} temas.` });
+  } else if (new Set(interesses).size !== interesses.length) {
+    campos.push({ campo: "interesses", mensagem: "Selecione temas distintos." });
   } else {
     const erro = validarIdsInteresses(interesses);
     if (erro) campos.push(erro);
@@ -365,6 +367,10 @@ export async function editarEvento(
       const inscritos = await listarInscritosConfirmados(cliente, id);
       await notificarAlteracaoAosInscritos(cliente, { id, titulo: valores.titulo }, inscritos, alteracoes);
     }
+    // H018: capacidade maior = vagas novas; quem está na lista de espera entra (só se o evento seguir aprovado).
+    if (valores.capacidadeMaxima > evento.capacidade_maxima) {
+      await promoverFilaDoEvento(cliente, id);
+    }
     await substituirInteressesDoEvento(cliente, id, valores.interesses);
     await cliente.query("COMMIT");
     confirmado = true;
@@ -379,7 +385,7 @@ export async function editarEvento(
       if (!confirmado && nomeCapaNova) await removerCapa(nomeCapaNova);
     }
   }
-} 
+}
 
 type ResultadoExclusao =
   | { tipo: "nao-encontrado" }
@@ -446,6 +452,7 @@ export async function cancelarEvento(id: number, gestor: Gestor): Promise<Result
     await cliente.query("UPDATE evento SET status = 'cancelado' WHERE id = $1", [id]);
     const inscritos = await listarInscritosConfirmados(cliente, id);
     await notificarCancelamentoAosInscritos(cliente, busca.evento, inscritos);
+    await notificarCancelamentoAListaEspera(cliente, busca.evento, await encerrarListaEspera(cliente, id));
     await cliente.query("COMMIT");
     confirmado = true;
 
@@ -554,6 +561,21 @@ export async function listarEventosPublicos(
     ["aprovado", termos, categoria, organizador, de, ate, situacao]
   );
 
+  return rows;
+}
+
+export const CONSULTA_EVENTOS_ELEGIVEIS = `${CONSULTA_EVENTOS_PUBLICOS}
+     AND e.data_hora_fim > (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')
+     AND NOT EXISTS (
+       SELECT 1 FROM inscricao i
+       WHERE i.usuario_id = $2 AND i.evento_id = e.id AND i.status = 'confirmada'
+     )`;
+
+export async function listarEventosElegiveis(usuarioId: number): Promise<EventoPublico[]> {
+  const { rows } = await consultar<EventoPublico>(
+    `${CONSULTA_EVENTOS_ELEGIVEIS} ORDER BY e.data_hora_inicio ASC, e.id ASC`,
+    ["aprovado", usuarioId]
+  );
   return rows;
 }
 

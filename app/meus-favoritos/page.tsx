@@ -7,10 +7,6 @@ import EventoCard from "@/components/eventos/EventoCard";
 import { exigirPagina } from "@/lib/sessao";
 import { listarFavoritosDoUsuario } from "@/services/favoritos";
 import { listarIdsEventosInscritos } from "@/services/inscricoes";
-import {
-  formatarPeriodoEvento,
-  formatarHorarioEvento,
-} from "@/lib/formatacao-evento";
 
 export default function MeusFavoritosPage() {
   return (
@@ -69,19 +65,9 @@ async function ConteudoFavoritos() {
               {favoritos.map((evento) => (
                 <EventoCard
                   key={evento.eventoId}
-                  id={evento.eventoId}
-                  titulo={evento.titulo}
-                  categoria={evento.categoria}
-                  periodo={formatarPeriodoEvento(
-                    evento.dataHoraInicio.toISOString(),
-                    evento.dataHoraFim.toISOString()
-                  )}
-                  horario={formatarHorarioEvento(
-                    evento.dataHoraInicio.toISOString(),
-                    evento.dataHoraFim.toISOString()
-                  )}
-                  local={evento.local}
-                  imagem={evento.imagemCapa}
+                  evento={{ ...evento, id: evento.eventoId,
+                    dataHoraInicio: evento.dataHoraInicio.toISOString(),
+                    dataHoraFim: evento.dataHoraFim.toISOString() }}
                   inscrito={idsEventosInscritos.includes(evento.eventoId)}
                   statusEvento={evento.statusEvento}
                   encerrado={evento.encerrado}
