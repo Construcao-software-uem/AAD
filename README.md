@@ -2,7 +2,7 @@
 
 Projeto desenvolvido na disciplina de Construção de Software da Universidade Estadual de Maringá (UEM).
 
-A Agenda Acadêmica Digital tem como objetivo centralizar a divulgação e a consulta de eventos acadêmicos, como palestras, cursos, workshops e semanas acadêmicas. A plataforma permitirá que a comunidade universitária acompanhe eventos de interesse e que organizadores gerenciem suas atividades.
+A Agenda Acadêmica Digital tem como objetivo centralizar a divulgação e a consulta de eventos acadêmicos, como palestras, cursos, workshops e semanas acadêmicas. A plataforma permite que a comunidade universitária acompanhe eventos de interesse e que organizadores gerenciem suas atividades.
 
 ## Equipe
 
@@ -21,60 +21,54 @@ A Agenda Acadêmica Digital tem como objetivo centralizar a divulgação e a con
 
 ## Como executar
 
-É necessário ter Node.js e npm instalados. O projeto foi executado inicialmente com Node.js 24.21.0 e npm 11.19.0.
+Use Node.js 24 e npm. Para o banco de dados, escolha entre Docker e PostgreSQL instalado na máquina.
 
-### 1. Clonar o repositório
+### 1. Clonar o repositório e instalar as dependências
 
 ```bash
-git clone https://github.com/isadantasb/AAD.git
+git clone -b develop https://github.com/Construcao-software-uem/AAD.git
 cd AAD
-```
-
-### 2. Instalar as dependências
-
-```bash
 npm ci
 ```
 
-### 3. Iniciar a aplicação
+### 2. Configurar o ambiente
+
+Crie o arquivo `.env.local` na raiz do projeto. Para usar o banco com Docker, preencha:
+
+```dotenv
+POSTGRES_DB=aad
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=SUA_SENHA
+DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:3001/aad
+SESSION_SECRET=SUA_CHAVE_DE_SESSAO
+```
+
+Substitua `SUA_SENHA` nos dois campos e use uma chave de pelo menos 32 caracteres em `SESSION_SECRET`. Se a senha tiver caracteres especiais, codifique-os apenas na URL (por exemplo, `@` vira `%40`).
+
+Para testar o envio de e-mails, inclua também `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` com os dados do provedor e defina `APP_URL=http://localhost:3000`.
+
+### 3. Preparar o banco de dados
+
+Com Docker, inicie o PostgreSQL e aguarde o banco aceitar conexões:
 
 ```bash
-npm run dev
+docker compose up -d db
 ```
 
-Acesse http://localhost:3000 no navegador.
+Se usar PostgreSQL instalado na máquina, crie antes o banco `aad` e ajuste o usuário, a senha e a porta na `DATABASE_URL` (por padrão, `5432`).
 
-Para encerrar a execução, pressione `Ctrl+C` no terminal.
-
-## Configuração do banco de dados
-
-O projeto usa PostgreSQL. Cada pessoa roda o banco na própria máquina.
-
-### 1. Instalar o PostgreSQL 17
-
-Baixe o instalador em https://www.postgresql.org/download/windows/ 
-
-Durante a instalação, manter a porta **5432** e definir a senha.
-
-### 2. Configurar a conexão
-
-Copie o arquivo `.env.example` para `.env.local` e troque `SUA_SENHA` pela senha do `postgres`:
-
-```
-DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:5432/aad
-```
-
-O `.env.local` é ignorado pelo Git, então a senha não vai para o repositório. Se a senha tiver caracteres especiais, substitua-os na URL (`@` → `%40`, `#` → `%23`, `/` → `%2F`, `:` → `%3A`).
-
-### 3. Criar o banco, as tabelas e os dados de teste
+Com o banco em execução, carregue as tabelas e os dados de teste:
 
 ```bash
 npm run db:setup
 ```
 
-O comando cria o banco `aad` (se ainda não existir) e executa os arquivos da pasta `database/`:
+Esse comando executa `database/schema.sql` e `database/seed.sql`. Ao executá-lo novamente, as tabelas são recriadas e os dados locais são perdidos.
 
-- `schema.sql`: cria as tabelas;
-- `seed.sql`: insere dados de teste (um administrador, um organizador, um aluno e dois eventos).
+### 4. Iniciar a aplicação
 
-Rode o mesmo comando sempre que alguém alterar o `schema.sql`. Ele apaga e recria as tabelas, então os dados locais são perdidos.
+```bash
+npm run dev
+```
+
+Acesse http://localhost:3000 no navegador. Para encerrar a aplicação, pressione `Ctrl+C` no terminal.
