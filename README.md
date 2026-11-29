@@ -57,13 +57,13 @@ docker compose up -d db
 
 Se usar PostgreSQL instalado na máquina, crie antes o banco `aad` e ajuste o usuário, a senha e a porta na `DATABASE_URL` (por padrão, `5432`).
 
-Com o banco em execução, carregue as tabelas e os dados de teste:
+Com o banco em execução, rode o comando abaixo na primeira configuração ou após baixar alterações em `database/schema.sql` ou `database/seed.sql`.
 
 ```bash
 npm run db:setup
 ```
 
-Esse comando executa `database/schema.sql` e `database/seed.sql`. Ao executá-lo novamente, as tabelas são recriadas e os dados locais são perdidos.
+**Atenção:** o comando apaga os dados locais ao recriar as tabelas e carregar os dados de teste. Se apenas o README mudou, pode pular essa etapa.
 
 ### 4. Iniciar a aplicação
 
