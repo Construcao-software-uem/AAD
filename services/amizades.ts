@@ -105,15 +105,16 @@ export async function listarSolicitacoes(usuarioId: number): Promise<Solicitacoe
   };
 }
 
-export async function aceitarSolicitacao(solicitacaoId: number, usuarioId: number) {
-  const { rowCount } = await consultar(
+export async function aceitarSolicitacao(solicitacaoId: number, usuarioId: number): Promise<number> {
+  const { rows } = await consultar(
     `UPDATE amizade
         SET status = 'aceita', respondido_em = NOW()
-      WHERE id = $1 AND destinatario_id = $2 AND status = 'pendente'`,
+      WHERE id = $1 AND destinatario_id = $2 AND status = 'pendente'
+      RETURNING solicitante_id AS "solicitanteId"`,
     [solicitacaoId, usuarioId]
   );
-  if (!rowCount) throw solicitacaoNaoEncontrada();
-  return "Solicitação aceita. Agora vocês são amigos.";
+  if (!rows || !rows[0]) throw solicitacaoNaoEncontrada();
+  return rows[0].solicitanteId;
 }
 
 export async function recusarSolicitacao(solicitacaoId: number, usuarioId: number) {

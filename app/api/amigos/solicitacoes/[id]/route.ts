@@ -25,12 +25,17 @@ export async function PATCH(request: Request, { params }: Contexto) {
 
     // Não existe notificação equivalente para a rejeição para a segurança do solicitado
     if (acao === "aceitar") {
-      await transacao(async cliente => {
-        notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, solicitacaoId)
-      });
-    }
+      const solicitanteId = await aceitarSolicitacao(solicitacaoId, acesso.usuario.id);
 
-    return Response.json({ mensagem });
+      await transacao(async cliente => {
+        notificarSolicitacaoAmigoAceita(cliente, { id: acesso.usuario.id, nome: acesso.usuario.nome }, solicitanteId);
+      });
+
+      return Response.json({ mensagem });
+    } else {
+      const mensagem = recusarSolicitacao(solicitacaoId, acesso.usuario.id);
+      return Response.json({ mensagem });
+    }
   } catch (erro) {
     return responderErro(erro, "responder solicitação de amizade");
   }
