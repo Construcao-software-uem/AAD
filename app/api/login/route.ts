@@ -1,5 +1,6 @@
 import { autenticar, ContaDesativadaError } from "@/services/autenticacao";
 import { iniciarSessao } from "@/lib/sessao";
+import { rotaInicialPorPerfil } from "@/lib/navegacao";
 
 export async function POST(request: Request) {
   let corpo: unknown;
@@ -62,7 +63,8 @@ export async function POST(request: Request) {
     return Response.json({
       mensagem: "Login realizado com sucesso!",
       usuario,
-      redirecionarPara: "/inicio",});
+      redirecionarPara: rotaInicialPorPerfil(usuario.perfil),
+    });
   } catch (erro) {
     if (erro instanceof ContaDesativadaError) {
       return Response.json(

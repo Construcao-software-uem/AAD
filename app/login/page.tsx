@@ -1,14 +1,17 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import Aviso from "@/components/ui/Aviso";
 
 export default function LoginPage() {
     const router = useRouter();
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [erro, setErro] = useState({ campo: "", titulo: "", mensagem: "" });
     const [enviando, setEnviando] = useState(false);
+
     function limparErro(campo: string) {
         if (erro.campo === campo) {
             setErro({ campo: "", titulo: "", mensagem: "" });
@@ -16,7 +19,7 @@ export default function LoginPage() {
     }
 
     function bordaCampo(campo: string) {
-        return erro.campo === campo ? "border-red-600" : "border-gray-300";
+        return erro.campo === campo ? "border-error" : "border-border-default";
     }
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -49,7 +52,7 @@ export default function LoginPage() {
             return;
         }
 
-                setErro({ campo: "", titulo: "", mensagem: "" });
+        setErro({ campo: "", titulo: "", mensagem: "" });
         setEnviando(true);
 
         try {
@@ -70,7 +73,8 @@ export default function LoginPage() {
                 return;
             }
 
-            router.push(corpo?.redirecionarPara ?? "/inicio");
+            router.replace(corpo?.redirecionarPara ?? "/inicio");
+            router.refresh();
         } catch {
             mostrarErro(
                 "",
@@ -83,9 +87,10 @@ export default function LoginPage() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
+        <main className="min-h-screen flex items-center justify-center text-black p-6">
             <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-2xl md:grid-cols-2 shadow-md">
-                <section className="bg-[#05479A] px-10 py-6 text-white flex flex-col">
+
+                <section className="bg-primary px-10 py-6 text-white flex flex-col">
                     <div className="flex items-center gap-2 mb-4">
                         <Image
                             src="/icons/graduation-cap.svg"
@@ -93,6 +98,7 @@ export default function LoginPage() {
                             width={24}
                             height={24}
                         />
+
                         <span className="font-semibold">
                             AAD - Agenda Acadêmica Digital
                         </span>
@@ -108,16 +114,19 @@ export default function LoginPage() {
                     </p>
 
                     <Image
-                        src="/images/eventos-academicos.svg"
+                        src="/images/imagem-login.svg"
                         alt=""
                         width={500}
                         height={500}
                         className="mt-4 mx-auto w-full max-w-xs h-auto"
                     />
+
+                    <a href="https://storyset.com/education">
+                        Education illustrations by Storyset
+                    </a>
                 </section>
 
                 <section className="bg-slate-50 px-10 py-6 flex flex-col">
-                    {/* Deixa alinhado os dois títulos principais*/}
                     <div className="md:mt-10">
                         <div className="flex items-center gap-2">
                             <span className="bg-blue-300 p-2 rounded shrink-0">
@@ -129,56 +138,31 @@ export default function LoginPage() {
                                 />
                             </span>
 
-                            <h1 className="text-3xl font-bold">Entrar na sua conta</h1>
+                            <h1 className="text-3xl font-bold">
+                                Entrar na sua conta
+                            </h1>
                         </div>
 
-                        <p className="mt-2 text-sm text-gray-600">
+                        <p className="mt-2 text-sm text-text-muted">
                             Descubra e participe de eventos universitários em Maringá!
                         </p>
 
-                        <form className="mt-12 space-y-4" onSubmit={handleSubmit} noValidate>
+                        <form
+                            className="mt-12 space-y-4"
+                            onSubmit={handleSubmit}
+                            noValidate
+                        >
                             {erro.titulo && (
-                                <div
-                                    role="alert"
-                                    className="flex items-start gap-4 bg-red-200 rounded-xl p-4"
-                                >
-                                    <div className="bg-red-700 rounded-full p-2 shrink-0">
-                                        <Image
-                                            src="/icons/circle-alert.svg"
-                                            alt=""
-                                            width={24}
-                                            height={24}
-                                            className="brightness-0 invert"
-                                        />
-                                    </div>
-
-                                    <div className="flex-1">
-                                        <h3 className="text-lg font-semibold">
-                                            {erro.titulo}
-                                        </h3>
-                                        <p className="text-sm text-gray-800">
-                                            {erro.mensagem}
-                                        </p>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        aria-label="Fechar alerta"
-                                        onClick={() =>
-                                            setErro({ campo: "", titulo: "", mensagem: "" })
-                                        }
-                                        className="cursor-pointer shrink-0"
-                                    >
-                                        <Image
-                                            src="/icons/x.svg"
-                                            alt=""
-                                            width={20}
-                                            height={20}
-                                        />
-                                    </button>
-                                </div>
+                                <Aviso
+                                    tipo="erro"
+                                    titulo={erro.titulo}
+                                    mensagem={erro.mensagem}
+                                    onFechar={() =>
+                                        setErro({ campo: "", titulo: "", mensagem: "" })
+                                    }
+                                />
                             )}
-                            
+
                             <div>
                                 <label htmlFor="email" className="block mb-2">
                                     Email institucional ou pessoal
@@ -253,13 +237,13 @@ export default function LoginPage() {
 
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center gap-2 text-sm">
-                                <input type="checkbox" name="manterConectado" />
+                                    <input type="checkbox" name="manterConectado" />
                                     Manter conectado
                                 </label>
 
                                 <a
                                     href="/recuperar-senha"
-                                    className="text-[#05479A] text-sm hover:underline"
+                                    className="text-primary text-sm hover:underline"
                                 >
                                     Esqueceu a senha?
                                 </a>
@@ -267,7 +251,7 @@ export default function LoginPage() {
 
                             <button
                                 type="submit"
-                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+                                className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario} w-full shadow-sm`}
                                 disabled={enviando}
                             >
                                 <Image
@@ -276,6 +260,7 @@ export default function LoginPage() {
                                     width={20}
                                     height={20}
                                 />
+
                                 {enviando ? "Entrando..." : "Entrar na minha conta"}
                             </button>
                         </form>
@@ -284,7 +269,7 @@ export default function LoginPage() {
                             Ainda não possui uma conta?{" "}
                             <a
                                 href="/cadastro"
-                                className="text-[#05479A] font-semibold hover:underline"
+                                className="text-primary font-semibold hover:underline"
                             >
                                 Cadastre-se
                             </a>

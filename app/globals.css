@@ -1,26 +1,91 @@
+
 @import "tailwindcss";
 
+/* 1. Cores estabelecidas para o sistema*/
+
 :root {
+  --primary: #05479A;
+  --header-dark: #001629;
+  --footer-bg: #073B73;
+
   --background: #ffffff;
+  --background-start: #bfdbfe;
+  --background-end: #ffffff;
+
+  --surface: #ffffff;
+  --surface-secondary: #f8fafc;
+
   --foreground: #171717;
+  --text-muted: var(--color-gray-600);
+
+  --border-default: var(--color-gray-300);
+
+  --error: var(--color-red-600);
+  --success: var(--color-green-700);
 }
 
 @theme inline {
+  /* Cores */
+  --color-primary: var(--primary);
+  --color-header-dark: var(--header-dark);
+  --color-footer-bg: var(--footer-bg);
+
+  /* Fundos */
   --color-background: var(--background);
+  --color-background-start: var(--background-start);
+  --color-background-end: var(--background-end);
+
+  /* Superfícies */
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+
+  /* Textos */
   --color-foreground: var(--foreground);
+  --color-text-muted: var(--text-muted);
+
+  /* Bordas e estados */
+  --color-border-default: var(--border-default);
+  --color-error: var(--error);
+  --color-success: var(--success);
+
+  /* Fontes */
   --font-sans: var(--font-jakarta-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
+  min-height: 100vh;
+  background: linear-gradient(to bottom, var(--background-start), var(--background-end));
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: var(--background-end);
   color: var(--foreground);
   font-family: var(--font-jakarta-sans), Arial, Helvetica, sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+header :focus-visible,
+footer :focus-visible {
+  outline-color: white;
+}
+
+.scrollbar-oculta {
+  scrollbar-width: none;
+}
+
+.scrollbar-oculta::-webkit-scrollbar {
+  display: none;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -7,7 +8,7 @@ interface Solicitacao {
   id: number;
   nome: string;
   email: string;
-  curso: string | null;
+  cursos: string[];
   tipo: string | null;
   entidade: string | null;
   solicitadoEm: string;
@@ -76,7 +77,7 @@ export default function ListaSolicitacoes({
       )}
 
       {solicitacoes.length === 0 ? (
-        <p className="rounded-xl bg-slate-50 p-6 text-center text-gray-600 shadow-sm">
+        <p className="rounded-xl bg-surface p-6 text-center text-text-muted shadow-sm">
           Nenhuma solicitação pendente.
         </p>
       ) : (
@@ -84,11 +85,11 @@ export default function ListaSolicitacoes({
           {solicitacoes.map((s) => (
             <li
               key={s.id}
-              className="rounded-xl bg-slate-50 p-5 shadow-sm flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+              className="rounded-xl bg-surface p-5 shadow-sm flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="space-y-1 text-sm">
                 <p className="text-lg font-semibold">{s.nome}</p>
-                <p className="text-gray-600">{s.email}</p>
+                <p className="text-text-muted">{s.email}</p>
                 <p>
                   <span className="font-medium">Entidade:</span> {s.entidade ?? "-"}
                 </p>
@@ -97,9 +98,10 @@ export default function ListaSolicitacoes({
                   {(s.tipo && ROTULOS_TIPO[s.tipo]) ?? s.tipo ?? "-"}
                 </p>
                 <p>
-                  <span className="font-medium">Curso:</span> {s.curso ?? "-"}
+                  <span className="font-medium">{s.cursos.length > 1 ? "Cursos" : "Curso"}:</span>{" "}
+                  {s.cursos.length > 0 ? s.cursos.join(", ") : "-"}
                 </p>
-                <p className="text-gray-600">Cadastrado em {s.solicitadoEm}</p>
+                <p className="text-text-muted">Cadastrado em {s.solicitadoEm}</p>
               </div>
 
               <div className="flex gap-2 shrink-0">
@@ -107,7 +109,7 @@ export default function ListaSolicitacoes({
                   type="button"
                   disabled={processando === s.id}
                   onClick={() => decidir(s, "aprovar")}
-                  className="bg-[#05479A] text-white rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:brightness-90 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario}`}
                 >
                   Aprovar
                 </button>
@@ -115,7 +117,7 @@ export default function ListaSolicitacoes({
                   type="button"
                   disabled={processando === s.id}
                   onClick={() => decidir(s, "recusar")}
-                  className="border border-red-600 text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="border border-error text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   Recusar
                 </button>
