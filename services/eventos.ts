@@ -622,3 +622,15 @@ export async function buscarEventoCanceladoDoUsuarioPorId(
 
   return rows[0] ?? null;
 }
+
+export async function registrarVisualizacaoEvento(
+  eventoId: number
+): Promise<void> {
+  await consultar(
+    `UPDATE evento
+     SET total_visualizacoes = total_visualizacoes + 1
+     WHERE id = $1
+     AND status = 'aprovado'`,
+    [eventoId]
+  );
+}
