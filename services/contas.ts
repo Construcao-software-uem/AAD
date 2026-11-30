@@ -38,15 +38,21 @@ const ORDENACOES = new Map([
   ["nome-za", "LOWER(nome) DESC, id DESC"],
 ]);
 
-export async function listarContas(ordenacao = "recentes", busca = ""): Promise<Conta[]> {
+export async function listarContas(ordenacao = "recentes", busca = "", filtro = ""): Promise<Conta[]> {
   const ordem = ORDENACOES.get(ordenacao) ?? ORDENACOES.get("recentes");
+  const termo = `%${busca.trim().replace(/[!%_]/g, "!$&")}%`;
   const { rows } = await consultar<Conta>(
     `SELECT id, nome, email, perfil, status, criado_em, foto_perfil
        FROM usuario
       WHERE status <> 'excluido'
+        AND CASE $2::text
+              WHEN 'ativos' THEN status = 'ativo'
+              WHEN 'organizadores-aprovados' THEN perfil = 'organizador'
+              ELSE TRUE
+            END
         AND (nome ILIKE $1 ESCAPE '!' OR email ILIKE $1 ESCAPE '!')
       ORDER BY ${ordem}`,
-    [`%${busca.trim().replace(/[!%_]/g, "!$&")}%`]
+    [termo, filtro]
   );
 
   return rows;

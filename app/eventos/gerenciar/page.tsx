@@ -1,21 +1,26 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { exigirPagina } from "@/lib/sessao";
+import { ROTULOS_STATUS_EVENTO } from "@/lib/formatacao";
 import { listarEventosParaGestao } from "@/services/eventos";
 import ListaEventos from "./lista-eventos";
 
-export default function GerenciarEventosPage() {
+type SearchParams = Promise<{ status?: string | string[] }>;
+
+export default function GerenciarEventosPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={<p role="status" className="p-6">Carregando eventos...</p>}>
-      <GerenciarEventosAutenticado />
+      <GerenciarEventosAutenticado searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function GerenciarEventosAutenticado() {
+async function GerenciarEventosAutenticado({ searchParams }: { searchParams: SearchParams }) {
   const usuario = await exigirPagina(["organizador", "administrador"]);
   const eventos = await listarEventosParaGestao(usuario);
   const administrador = usuario.perfil === "administrador";
+  const { status } = await searchParams;
+  const statusInicial = typeof status === "string" && Object.hasOwn(ROTULOS_STATUS_EVENTO, status) ? status : "";
 
   return (
     <main className="min-h-screen bg-linear-to-b from-blue-200 to-white px-4 py-8 text-black sm:py-12">
@@ -51,7 +56,7 @@ async function GerenciarEventosAutenticado() {
               : "Você ainda não criou nenhum evento. Use “Criar evento” para começar."}
           </p>
         ) : (
-          <ListaEventos eventos={eventos} administrador={administrador} />
+          <ListaEventos key={statusInicial} eventos={eventos} administrador={administrador} statusInicial={statusInicial} />
         )}
       </section>
     </main>

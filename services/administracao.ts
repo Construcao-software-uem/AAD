@@ -137,6 +137,7 @@ export type MetricasPlataforma = {
   eventosAtivos: number;
   totalUsuarios: number;
   eventosPendentes: number;
+  organizadoresAprovados: number;
 };
 
 export async function obterMetricasPlataforma(): Promise<MetricasPlataforma> {
@@ -144,7 +145,8 @@ export async function obterMetricasPlataforma(): Promise<MetricasPlataforma> {
     `SELECT
        (SELECT COUNT(*) FROM evento  WHERE status = 'aprovado')::int  AS "eventosAtivos",
        (SELECT COUNT(*) FROM usuario WHERE status = 'ativo')::int     AS "totalUsuarios",
-       (SELECT COUNT(*) FROM evento  WHERE status = 'pendente')::int  AS "eventosPendentes"`
+       (SELECT COUNT(*) FROM evento  WHERE status = 'pendente')::int  AS "eventosPendentes",
+       (SELECT COUNT(*) FROM usuario WHERE perfil = 'organizador' AND status <> 'excluido')::int AS "organizadoresAprovados"`
   );
   return rows[0];
 }
