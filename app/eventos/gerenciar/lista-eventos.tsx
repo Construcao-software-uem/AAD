@@ -136,27 +136,31 @@ export default function ListaEventos({
                   </p>
                 )}
 
-                {(!cancelado || acaoDestrutiva) && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {!cancelado && (
-                      <Link
-                        href={`/organizador/eventos/${evento.id}/editar`}
-                        className="rounded-md border border-[#05479A] px-4 py-2 text-sm font-semibold text-[#05479A] transition hover:bg-blue-50"
-                      >
-                        Editar
-                      </Link>
-                    )}
-                    {acaoDestrutiva && (
-                      <button
-                        type="button"
-                        onClick={() => setAcao({ tipo: acaoDestrutiva, evento })}
-                        className="cursor-pointer rounded-md border border-red-700 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
-                      >
-                        {acaoDestrutiva === "excluir" ? "Excluir" : "Cancelar evento"}
-                      </button>
-                    )}
-                  </div>
-                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {!cancelado && (
+                    <Link
+                      href={`/organizador/eventos/${evento.id}/editar`}
+                      className="rounded-md border border-[#05479A] px-4 py-2 text-sm font-semibold text-[#05479A] transition hover:bg-blue-50"
+                    >
+                      Editar
+                    </Link>
+                  )}
+                  <Link
+                    href={`/organizador/eventos/${evento.id}/estatisticas`}
+                    className="rounded-md border border-[#05479A] px-4 py-2 text-sm font-semibold text-[#05479A] transition hover:bg-blue-50"
+                  >
+                    Estatísticas
+                  </Link>
+                  {acaoDestrutiva && (
+                    <button
+                      type="button"
+                      onClick={() => setAcao({ tipo: acaoDestrutiva, evento })}
+                      className="cursor-pointer rounded-md border border-red-700 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                    >
+                      {acaoDestrutiva === "excluir" ? "Excluir" : "Cancelar evento"}
+                    </button>
+                  )}
+                </div>
               </li>
             );
           })}

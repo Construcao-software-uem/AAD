@@ -19,6 +19,7 @@ import {
 } from "@/services/inscricoes";
 import { listarIdsEventosFavoritos } from "@/services/favoritos";
 import { estaSeguindo } from "@/services/seguidores";
+import RegistroVisualizacao from "@/components/eventos/RegistroVisualizacao";
 
 type DetalhesEventoPageProps = {
   params: Promise<{ id: string }>;
@@ -99,6 +100,7 @@ async function ConteudoDetalhesEvento({
 
   return (
     <div className="flex min-h-screen flex-col">
+      <RegistroVisualizacao eventoId={evento.id} />
       <Header usuario={usuario} />
 
       <main className="flex-1 bg-linear-to-b from-blue-200 to-white">
