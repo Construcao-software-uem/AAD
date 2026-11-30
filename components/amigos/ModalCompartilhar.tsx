@@ -70,7 +70,7 @@ function ConteudoModal({ eventoId, onFechar, onConcluido, onErro }: Omit<ModalCo
 
   return (
     <>
-      <h2 className="text-xl font-bold text-[#05479A]">Compartilhar com amigos</h2>
+      <h2 className="text-xl font-bold text-primary">Compartilhar com amigos</h2>
 
       {estado.situacao === "carregando" ? (
         <EstadoLista tipo="carregando" />
@@ -87,7 +87,7 @@ function ConteudoModal({ eventoId, onFechar, onConcluido, onErro }: Omit<ModalCo
                   type="checkbox"
                   checked={selecionados.includes(amigo.id)}
                   onChange={() => alternar(amigo.id)}
-                  className="h-4 w-4 accent-[#05479A]"
+                  className="h-4 w-4 accent-primary"
                 />
                 <AvatarPerfil nome={amigo.nome} fotoPerfil={amigo.fotoPerfil} tamanho="pequeno" />
                 <span className="font-medium wrap-anywhere">{amigo.nome}</span>
@@ -104,7 +104,7 @@ function ConteudoModal({ eventoId, onFechar, onConcluido, onErro }: Omit<ModalCo
           type="button"
           onClick={onFechar}
           disabled={enviando}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-100"
+          className="rounded-lg border border-border-default px-4 py-2 text-sm font-medium hover:bg-gray-100"
         >
           Cancelar
         </button>

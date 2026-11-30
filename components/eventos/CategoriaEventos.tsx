@@ -26,7 +26,7 @@ export default function CategoriaEventos({ selecionada, aoSelecionar, categorias
           onClick={() => aoSelecionar(categoria === TODAS_AS_CATEGORIAS ? "" : categoria)}
           className={`cursor-pointer rounded-full px-4 py-1 text-sm font-medium transition ${
             categoriaSelecionada === categoria
-              ? "bg-[#05479A] text-white"
+              ? "bg-primary text-white"
               : "bg-white text-gray-700 hover:bg-blue-50"
           }`}
         >

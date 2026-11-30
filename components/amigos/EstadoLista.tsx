@@ -7,13 +7,13 @@ type EstadoListaProps =
 
 export default function EstadoLista(props: EstadoListaProps) {
   if (props.tipo === "carregando") {
-    return <p role="status" className="py-6 text-center text-sm text-gray-600">Carregando...</p>;
+    return <p role="status" className="py-6 text-center text-sm text-text-muted">Carregando...</p>;
   }
 
   if (props.tipo === "erro") {
     return (
       <div role="alert" className="space-y-3 py-6 text-center">
-        <p className="text-sm text-gray-600">{props.mensagem}</p>
+        <p className="text-sm text-text-muted">{props.mensagem}</p>
         <button type="button" onClick={props.onTentarNovamente} className={BOTAO_SECUNDARIO}>
           Tentar novamente
         </button>
@@ -21,5 +21,5 @@ export default function EstadoLista(props: EstadoListaProps) {
     );
   }
 
-  return <p className="py-6 text-center text-sm text-gray-600">{props.mensagem}</p>;
+  return <p className="py-6 text-center text-sm text-text-muted">{props.mensagem}</p>;
 }

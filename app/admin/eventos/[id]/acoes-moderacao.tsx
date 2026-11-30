@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -57,7 +58,7 @@ export default function AcoesModeracao({ eventoId }: { eventoId: number }) {
       )}
 
       {rejeitando ? (
-        <div className="rounded-xl bg-slate-50 p-5 shadow-sm space-y-3">
+        <div className="rounded-xl bg-surface p-5 shadow-sm space-y-3">
           <label htmlFor="motivo" className="block text-sm font-medium">
             Motivo da rejeição
           </label>
@@ -67,7 +68,7 @@ export default function AcoesModeracao({ eventoId }: { eventoId: number }) {
             onChange={(e) => setMotivo(e.target.value)}
             maxLength={LIMITE_MOTIVO}
             rows={4}
-            className="w-full rounded-md border border-gray-300 p-2 text-sm"
+            className="w-full rounded-lg border border-border-default bg-surface p-2 text-sm"
             placeholder="Explique ao organizador por que o evento foi rejeitado"
           />
           {erroMotivo && (
@@ -80,7 +81,7 @@ export default function AcoesModeracao({ eventoId }: { eventoId: number }) {
               type="button"
               disabled={processando}
               onClick={() => enviar("rejeitar")}
-              className="border border-red-600 text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="border border-error text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Confirmar rejeição
             </button>
@@ -104,7 +105,7 @@ export default function AcoesModeracao({ eventoId }: { eventoId: number }) {
             type="button"
             disabled={processando}
             onClick={() => enviar("aprovar")}
-            className="bg-[#05479A] text-white rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:brightness-90 disabled:opacity-60 disabled:cursor-not-allowed"
+            className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario}`}
           >
             Aprovar
           </button>
@@ -112,7 +113,7 @@ export default function AcoesModeracao({ eventoId }: { eventoId: number }) {
             type="button"
             disabled={processando}
             onClick={() => setRejeitando(true)}
-            className="border border-red-600 text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="border border-error text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             Rejeitar
           </button>

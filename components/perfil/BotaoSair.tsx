@@ -25,7 +25,7 @@ export default function BotaoSair() {
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="cursor-pointer rounded-full border border-red-600 px-5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+        className="cursor-pointer rounded-full border border-error px-5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
       >
         Sair da conta
       </button>

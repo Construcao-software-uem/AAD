@@ -1,7 +1,7 @@
+import { classesBotao } from "@/lib/estilos-ui";
 import { Suspense } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import CardIndicador from "@/components/gestao/CardIndicador";
 import CardAtalho from "@/components/gestao/CardAtalho";
 import AtividadeRecente from "@/components/gestao/AtividadeRecente";
@@ -41,12 +41,12 @@ async function ConteudoOrganizador() {
     <div className="flex min-h-screen flex-col">
       <Header usuario={usuario} />
 
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <div className="mx-auto max-w-7xl space-y-8 px-6 py-10">
+      <main className="flex-1 text-foreground">
+        <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
 
           <section className="flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold">
+              <h1 className="text-3xl font-bold">
                 Painel do organizador
               </h1>
 
@@ -58,7 +58,7 @@ async function ConteudoOrganizador() {
 
             <Link
               href="/organizador/eventos/novo"
-              className="rounded-lg bg-[#05479A] px-8 py-3 text-lg font-semibold text-white hover:brightness-90"
+              className={classesBotao("primario", "lg")}
             >
               + Criar evento
             </Link>
@@ -117,7 +117,6 @@ async function ConteudoOrganizador() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

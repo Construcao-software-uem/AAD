@@ -16,7 +16,7 @@ export default function LinhaUsuario({ usuario, detalhe, children }: LinhaUsuari
         <AvatarPerfil nome={usuario.nome} fotoPerfil={usuario.fotoPerfil} tamanho="pequeno" />
         <span className="min-w-0">
           <span className="block font-semibold wrap-anywhere hover:underline">{usuario.nome}</span>
-          <span className="block text-sm text-gray-600">
+          <span className="block text-sm text-text-muted">
             {detalhe ?? (usuario.cursos.join(", ") || "Curso não informado")}
           </span>
         </span>

@@ -28,8 +28,8 @@ export interface EntradaListaEsperaDoUsuario {
   entradaId: number;
   eventoId: number;
   titulo: string;
-  dataHoraInicio: Date;
-  dataHoraFim: Date;
+  dataHoraInicio: string;
+  dataHoraFim: string;
   local: string;
   posicao: number;
   statusEvento: StatusEvento;

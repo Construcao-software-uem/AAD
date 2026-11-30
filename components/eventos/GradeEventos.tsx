@@ -19,7 +19,7 @@ export default function GradeEventos({
   mensagemVazia,
 }: GradeEventosProps) {
   if (eventos.length === 0) {
-    return <p className="text-sm text-gray-600">{mensagemVazia}</p>;
+    return <p className="text-sm text-text-muted">{mensagemVazia}</p>;
   }
 
   return (

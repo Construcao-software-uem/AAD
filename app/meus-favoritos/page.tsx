@@ -1,7 +1,8 @@
+import LinkVoltar from "@/components/ui/LinkVoltar";
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { Suspense } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import Carregando from "@/components/Carregando";
 import EventoCard from "@/components/eventos/EventoCard";
 import { exigirPagina } from "@/lib/sessao";
@@ -28,34 +29,29 @@ async function ConteudoFavoritos() {
     <div className="flex min-h-screen flex-col">
       <Header usuario={usuario} />
 
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <section className="mx-auto max-w-7xl space-y-6 px-6 py-10">
+      <main className="flex-1 text-foreground">
+        <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
           <header>
-            <Link
-              href="/inicio"
-              className="text-sm text-[#05479A] hover:underline"
-            >
-              ← Voltar ao início
-            </Link>
+            <LinkVoltar href="/inicio" texto="Voltar ao início" />
 
             <h1 className="mt-2 text-3xl font-bold">
               Meus favoritos
             </h1>
 
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-sm text-text-muted">
               Acompanhe os eventos que você salvou.
             </p>
           </header>
 
           {favoritos.length === 0 ? (
-            <div className="space-y-4 rounded-xl bg-slate-50 p-8 text-center shadow-sm">
-              <p className="text-gray-600">
+            <div className="space-y-4 rounded-xl bg-surface p-8 text-center shadow-sm">
+              <p className="text-text-muted">
                 Você ainda não possui eventos favoritos.
               </p>
 
               <Link
                 href="/inicio"
-                className="inline-block rounded-md bg-[#05479A] px-4 py-2 font-semibold text-white hover:brightness-90"
+                className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario}`}
               >
                 Explorar eventos
               </Link>
@@ -66,8 +62,8 @@ async function ConteudoFavoritos() {
                 <EventoCard
                   key={evento.eventoId}
                   evento={{ ...evento, id: evento.eventoId,
-                    dataHoraInicio: evento.dataHoraInicio.toISOString(),
-                    dataHoraFim: evento.dataHoraFim.toISOString() }}
+                    dataHoraInicio: evento.dataHoraInicio,
+                    dataHoraFim: evento.dataHoraFim }}
                   inscrito={idsEventosInscritos.includes(evento.eventoId)}
                   statusEvento={evento.statusEvento}
                   encerrado={evento.encerrado}
@@ -80,7 +76,6 @@ async function ConteudoFavoritos() {
         </section>
       </main>
 
-      <Footer />
     </div>
   );
 }

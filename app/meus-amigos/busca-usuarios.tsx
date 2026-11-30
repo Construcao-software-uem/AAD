@@ -55,7 +55,7 @@ export default function BuscaUsuarios({ onConcluido, onErro }: BuscaUsuariosProp
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Digite o nome de um colega"
-          className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-normal"
+          className="rounded-lg border border-border-default bg-surface px-3 py-2 text-sm font-normal"
         />
       </label>
 

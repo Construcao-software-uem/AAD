@@ -4,8 +4,8 @@ export interface EventoFavorito {
   eventoId: number;
   titulo: string;
   categoria: string;
-  dataHoraInicio: Date;
-  dataHoraFim: Date;
+  dataHoraInicio: string;
+  dataHoraFim: string;
   local: string;
   imagemCapa: string;
   statusEvento: StatusEvento;

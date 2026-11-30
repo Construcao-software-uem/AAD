@@ -38,7 +38,7 @@ const classeBase = `flex items-center gap-4 rounded-2xl bg-white shadow-md ${
       </div>
 
       <div>
-        <p className="text-sm font-semibold text-gray-600">
+        <p className="text-sm font-semibold text-text-muted">
           {titulo}
         </p>
 

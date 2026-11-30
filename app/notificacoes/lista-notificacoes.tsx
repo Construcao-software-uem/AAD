@@ -71,7 +71,7 @@ export default function ListaNotificacoes({
           className={`overflow-hidden rounded-2xl border transition ${
             notificacao.lida
               ? "border-slate-200 bg-slate-50"
-              : "border-blue-200 border-l-4 border-l-[#05479A] bg-white shadow-md"
+              : "border-blue-200 border-l-4 border-l-primary bg-white shadow-md"
           }`}
         >
           {notificacao.link ? (
@@ -96,7 +96,7 @@ function ConteudoNotificacao({ notificacao }: { notificacao: NotificacaoListada 
     <div className="flex items-start gap-4">
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-          lida ? "bg-slate-200" : "bg-[#05479A]"
+          lida ? "bg-slate-200" : "bg-primary"
         }`}
       >
         <Image
@@ -110,16 +110,16 @@ function ConteudoNotificacao({ notificacao }: { notificacao: NotificacaoListada 
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className={lida ? "font-semibold text-slate-700" : "text-lg font-bold text-[#05479A]"}>
+          <p className={lida ? "font-semibold text-slate-700" : "text-lg font-bold text-primary"}>
             {notificacao.titulo}
           </p>
           {!lida && (
-            <span className="rounded-full bg-[#05479A] px-3 py-1 text-xs font-semibold text-white">
+            <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
               Nova
             </span>
           )}
         </div>
-        <p className={`mt-1 wrap-anywhere ${lida ? "text-sm text-gray-600" : "text-base text-gray-900"}`}>
+        <p className={`mt-1 wrap-anywhere ${lida ? "text-sm text-text-muted" : "text-base text-gray-900"}`}>
           {notificacao.mensagem}
         </p>
         <p className="mt-2 text-xs text-gray-500">{notificacao.data}</p>

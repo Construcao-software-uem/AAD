@@ -54,7 +54,7 @@ export default function ExcluirEvento({ eventoId }: { eventoId: number }) {
       )}
 
       {aberto ? (
-        <div className="rounded-xl bg-slate-50 p-5 shadow-sm space-y-3">
+        <div className="rounded-xl bg-surface p-5 shadow-sm space-y-3">
           <label htmlFor="justificativa" className="block text-sm font-medium">
             Justificativa da exclusão
           </label>
@@ -64,7 +64,7 @@ export default function ExcluirEvento({ eventoId }: { eventoId: number }) {
             onChange={(e) => setMotivo(e.target.value)}
             maxLength={LIMITE_MOTIVO}
             rows={4}
-            className="w-full rounded-md border border-gray-300 p-2 text-sm"
+            className="w-full rounded-lg border border-border-default bg-surface p-2 text-sm"
             placeholder="Explique ao organizador por que o evento foi excluído"
           />
           {erroMotivo && (
@@ -72,7 +72,7 @@ export default function ExcluirEvento({ eventoId }: { eventoId: number }) {
               {erroMotivo}
             </p>
           )}
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-text-muted">
             Esta ação é permanente e também remove as inscrições do evento.
           </p>
           <div className="flex gap-2">
@@ -102,7 +102,7 @@ export default function ExcluirEvento({ eventoId }: { eventoId: number }) {
         <button
           type="button"
           onClick={() => setAberto(true)}
-          className="border border-red-600 text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50"
+          className="border border-error text-red-700 rounded-md px-4 py-2 font-semibold cursor-pointer transition hover:bg-red-50"
         >
           Excluir evento
         </button>

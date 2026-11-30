@@ -18,7 +18,7 @@ export default function EventosRelacionados({
 
   return (
     <section className="py-4">
-      <h2 className="mb-6 text-2xl font-bold text-[#05479A]">
+      <h2 className="mb-6 text-2xl font-bold">
         Eventos relacionados
       </h2>
 

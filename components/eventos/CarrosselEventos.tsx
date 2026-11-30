@@ -99,8 +99,8 @@ export default function CarrosselEventos({ eventos, somenteVisualizacao = false,
                     <Link
                         href={`/eventos/${eventoAtual.id}`}
                         className={`flex items-center justify-center rounded-xl px-6 py-4 text-center text-lg font-bold transition hover:brightness-90 lg:text-2xl ${inscrito
-                                ? "bg-gray-200 text-gray-600"
-                                : "bg-white text-black"
+                            ? "bg-gray-200 text-text-muted"
+                            : "bg-white text-black"
                             }`}
                     >
                         {somenteVisualizacao
@@ -148,7 +148,7 @@ export default function CarrosselEventos({ eventos, somenteVisualizacao = false,
                     </span>
                 </div>
 
-                <div className="flex w-full min-w-0 gap-3 overflow-x-auto p-1 lg:w-auto lg:flex-1">
+                <div className="flex w-full min-w-0 gap-3 overflow-x-auto p-1 lg:w-auto lg:flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {eventos.map((evento, indice) => (
                         <button
                             key={evento.id}
@@ -157,7 +157,7 @@ export default function CarrosselEventos({ eventos, somenteVisualizacao = false,
                             aria-pressed={indiceAtivo === indice}
                             title={evento.titulo}
                             className={`w-60 shrink-0 cursor-pointer rounded-xl border-2 bg-white px-3 py-2 text-left text-black transition ${indiceAtivo === indice
-                                ? "border-[#05479A]"
+                                ? "border-primary"
                                 : "border-transparent hover:border-blue-200"
                                 }`}
                         >
@@ -165,7 +165,7 @@ export default function CarrosselEventos({ eventos, somenteVisualizacao = false,
                                 {evento.titulo}
                             </span>
 
-                            <span className="block truncate text-xs text-gray-600">
+                            <span className="block truncate text-xs text-text-muted">
                                 {evento.nomeOrganizador}
                             </span>
                         </button>

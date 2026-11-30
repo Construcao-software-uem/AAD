@@ -39,9 +39,9 @@ export default function EventoBanner({ evento, somenteVisualizacao = false, disp
   ];
 
   return (
-    <section className="grid gap-8 rounded-2xl bg-[#05479A] p-8 text-white lg:grid-cols-[3fr_2fr]">
+    <section className="grid gap-8 rounded-2xl bg-primary p-8 text-white lg:grid-cols-[3fr_2fr]">
       <div className="flex flex-col justify-center gap-5">
-        <span className="w-fit rounded-full bg-white px-4 py-1 text-sm font-medium text-[#05479A]">
+        <span className="w-fit rounded-full bg-white px-4 py-1 text-sm font-medium text-primary">
           {evento.categoria}
         </span>
 

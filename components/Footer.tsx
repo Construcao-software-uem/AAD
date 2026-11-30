@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function Footer() {
     return (
-        <footer className="bg-[#073B73] text-white">
+        <footer className="bg-footer-bg text-white">
             <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-3">
                         <Link href="/" className="flex items-center gap-2">

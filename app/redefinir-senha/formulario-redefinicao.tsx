@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { use, useState } from "react";
 import Link from "next/link";
 import CartaoRecuperacao from "@/components/cartao-recuperacao";
@@ -79,7 +80,7 @@ export default function FormularioRedefinicao({
     >
       <div role="status">
         {senhaRedefinida && (
-          <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-[#05479A]">
+          <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-primary">
             Senha redefinida com sucesso! Você já pode entrar com a nova senha.
           </p>
         )}
@@ -99,7 +100,7 @@ export default function FormularioRedefinicao({
             </p>
           )}
 
-          <p id="regra-senha" className="text-sm text-gray-600">
+          <p id="regra-senha" className="text-sm text-text-muted">
             Use uma senha de {SENHA_MINIMA} a {SENHA_MAXIMA} caracteres.
           </p>
           {[
@@ -125,7 +126,7 @@ export default function FormularioRedefinicao({
                     setErrosCampos([]);
                     setErro("");
                   }}
-                  className="w-full rounded-md border border-gray-300 bg-white p-3 shadow-sm focus:outline-2 focus:outline-[#05479A] disabled:opacity-60"
+                  className="w-full rounded-lg border border-border-default bg-surface p-3 shadow-sm focus:outline-2 focus:outline-primary disabled:opacity-60"
                 />
                 <p
                   id={`erro-${nome}`}
@@ -141,7 +142,7 @@ export default function FormularioRedefinicao({
           <button
             type="submit"
             disabled={enviando}
-            className="w-full cursor-pointer rounded-md bg-[#05479A] p-3 font-semibold text-white shadow-sm transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario} w-full shadow-sm`}
           >
             {enviando ? "Salvando..." : "Salvar nova senha"}
           </button>
@@ -151,7 +152,7 @@ export default function FormularioRedefinicao({
       {!senhaRedefinida && (
         <Link
           href="/recuperar-senha"
-          className="mt-6 block text-center text-sm font-semibold text-[#05479A] hover:underline"
+          className="mt-6 block text-center text-sm font-semibold text-primary hover:underline"
         >
           Solicitar novo link
         </Link>

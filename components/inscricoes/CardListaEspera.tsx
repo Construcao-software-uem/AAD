@@ -1,3 +1,4 @@
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import Link from "next/link";
 import type { EntradaListaEsperaDoUsuario } from "@/types/inscricao";
 import {
@@ -11,11 +12,11 @@ type CardListaEsperaProps = {
 };
 
 export default function CardListaEspera({ entrada }: CardListaEsperaProps) {
-    const inicio = entrada.dataHoraInicio.toISOString();
-    const fim = entrada.dataHoraFim.toISOString();
+    const inicio = entrada.dataHoraInicio;
+    const fim = entrada.dataHoraFim;
 
     return (
-        <article className="flex flex-col gap-4 rounded-xl bg-slate-50 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <article className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 space-y-1 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-semibold">{entrada.titulo}</h2>
@@ -46,7 +47,7 @@ export default function CardListaEspera({ entrada }: CardListaEsperaProps) {
             <div className="flex w-full shrink-0 flex-col gap-2 sm:w-48">
                 <Link
                     href={`/eventos/${entrada.eventoId}`}
-                    className="rounded-md bg-[#05479A] px-4 py-2 text-center font-semibold text-white transition hover:brightness-90"
+                    className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario}`}
                 >
                     Ver detalhes
                 </Link>

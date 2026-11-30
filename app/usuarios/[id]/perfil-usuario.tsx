@@ -69,11 +69,11 @@ export default function PerfilUsuario({ usuarioId }: { usuarioId: number }) {
         </CampoPerfil>
         <CampoPerfil rotulo="Interesses">
           {perfil.interesses.length === 0 ? (
-            <span className="text-gray-600">Nenhum interesse selecionado.</span>
+            <span className="text-text-muted">Nenhum interesse selecionado.</span>
           ) : (
             <ul className="flex flex-wrap gap-2">
               {perfil.interesses.map((interesse) => (
-                <li key={interesse} className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-[#05479A]">
+                <li key={interesse} className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-primary">
                   {interesse}
                 </li>
               ))}

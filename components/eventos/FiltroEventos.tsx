@@ -7,7 +7,7 @@ import EventoCard from "@/components/eventos/EventoCard";
 import { periodoInvertido, SITUACOES_EVENTOS } from "@/lib/limites-evento";
 import type { EventoPublico } from "@/types/evento";
 
-const acao = "font-semibold text-[#05479A] underline underline-offset-4";
+const acao = "font-semibold text-primary underline underline-offset-4";
 
 type Props = {
   eventosIniciais: EventoPublico[];

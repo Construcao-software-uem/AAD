@@ -1,8 +1,7 @@
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Carregando from "@/components/Carregando";
-import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { lerId } from "@/lib/rotas";
 import { exigirPagina } from "@/lib/sessao";
@@ -29,16 +28,13 @@ async function ConteudoPerfilUsuario({ params }: PerfilUsuarioPageProps) {
     <div className="flex min-h-screen flex-col">
       <Header usuario={usuario} />
 
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <section className="mx-auto max-w-3xl space-y-6 px-6 py-10">
-          <Link href="/meus-amigos" className="text-sm text-[#05479A] hover:underline">
-            ← Voltar aos amigos
-          </Link>
+      <main className="flex-1 text-foreground">
+        <section className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+          <LinkVoltar href="/meus-amigos" texto="Voltar aos amigos" />
           <PerfilUsuario usuarioId={usuarioId} />
         </section>
       </main>
 
-      <Footer />
     </div>
   );
 }

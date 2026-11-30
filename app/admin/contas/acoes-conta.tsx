@@ -68,7 +68,7 @@ export default function AcoesConta({
           type="button"
           disabled={processando}
           onClick={() => setAcao(conta.status === "ativo" ? "desativar" : "reativar")}
-          className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-[#05479A] hover:bg-blue-50 disabled:opacity-50"
+          className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-primary hover:bg-blue-50 disabled:opacity-50"
         >
           {conta.status === "ativo" ? "Desativar" : "Reativar"}
         </button>

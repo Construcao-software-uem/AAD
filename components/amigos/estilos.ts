@@ -1,6 +1,16 @@
-const BASE = "cursor-pointer rounded-md px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
+import {
+  BOTAO_BASE,
+  VARIANTES_BOTAO,
+  SELO_BASE,
+} from "@/lib/estilos-ui";
 
-export const BOTAO_PRIMARIO = `${BASE} bg-[#05479A] text-white hover:brightness-90`;
-export const BOTAO_SECUNDARIO = `${BASE} border border-[#05479A] text-[#05479A] hover:bg-blue-50`;
-export const BOTAO_PERIGO = `${BASE} border border-red-700 text-red-700 hover:bg-red-50`;
-export const SELO = "rounded-full px-3 py-1 text-xs font-semibold";
+export const BOTAO_PRIMARIO =
+  `${BOTAO_BASE} ${VARIANTES_BOTAO.primario}`;
+
+export const BOTAO_SECUNDARIO =
+  `${BOTAO_BASE} ${VARIANTES_BOTAO.secundario}`;
+
+export const BOTAO_PERIGO =
+  `${BOTAO_BASE} ${VARIANTES_BOTAO["perigo-contornado"]}`;
+
+export const SELO = SELO_BASE;

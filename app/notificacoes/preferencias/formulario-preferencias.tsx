@@ -1,5 +1,6 @@
 "use client";
 
+import { classesBotao } from "@/lib/estilos-ui";
 import { useState, type FormEvent } from "react";
 import Aviso from "@/components/ui/Aviso";
 import { CATEGORIAS_NOTIFICACAO } from "@/lib/categorias-notificacao";
@@ -67,7 +68,7 @@ export default function FormularioPreferencias({
           return (
             <li key={categoria} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="font-semibold text-slate-900">{titulo}</p>
-              <p className="mt-1 text-sm text-gray-600">{descricao}</p>
+              <p className="mt-1 text-sm text-text-muted">{descricao}</p>
 
               <div className="mt-3 flex flex-wrap gap-6 text-sm">
                 <label className="flex items-center gap-2">
@@ -75,7 +76,7 @@ export default function FormularioPreferencias({
                     type="checkbox"
                     checked={ativa}
                     onChange={(e) => alterar(categoria, "ativa", e.target.checked)}
-                    className="h-4 w-4 accent-[#05479A]"
+                    className="h-4 w-4 accent-primary"
                   />
                   Receber na plataforma
                 </label>
@@ -85,7 +86,7 @@ export default function FormularioPreferencias({
                     checked={ativa && email}
                     disabled={!ativa}
                     onChange={(e) => alterar(categoria, "email", e.target.checked)}
-                    className="h-4 w-4 accent-[#05479A]"
+                    className="h-4 w-4 accent-primary"
                   />
                   Também por e-mail
                 </label>
@@ -98,7 +99,7 @@ export default function FormularioPreferencias({
       <button
         type="submit"
         disabled={enviando}
-        className="cursor-pointer rounded-full bg-[#05479A] px-6 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className={`${classesBotao("primario")} disabled:cursor-not-allowed disabled:opacity-50`}
       >
         {enviando ? "Salvando..." : "Salvar preferências"}
       </button>

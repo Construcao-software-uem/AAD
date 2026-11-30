@@ -14,11 +14,11 @@ export default async function Recomendacoes({ usuarioId, idsEventosFavoritos, so
 
   return (
     <>
-      <h2 className="mb-6 text-2xl font-bold text-[#05479A]">
+      <h2 className="mb-6 text-2xl font-bold">
         {resultado.tipo === "recomendados" ? "Recomendados para você" : "Próximos eventos"}
       </h2>
       {resultado.eventos.length === 0 ? (
-        <p className="text-sm text-gray-600">Nenhum evento disponível para sugerir no momento.</p>
+        <p className="text-sm text-text-muted">Nenhum evento disponível para sugerir no momento.</p>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {resultado.eventos.map((evento) => (
