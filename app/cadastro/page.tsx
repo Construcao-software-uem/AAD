@@ -1,10 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import SeletorCursos from "@/components/SeletorCursos";
 import Aviso from "@/components/ui/Aviso";
 
 export default function CadastroPage() {
+    const router = useRouter();
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [mostrarSenhaConfirmada, setMostrarSenhaConfirmada] = useState(false);
     const [perfil, setPerfil] = useState("participante");
@@ -14,6 +16,14 @@ export default function CadastroPage() {
     const [cursos, setCursos] = useState<string[]>([]);
     const [sucesso, setSucesso] = useState("");
     const [enviando, setEnviando] = useState(false);
+
+    useEffect(() => {
+        if (!sucesso) return;
+
+        const temporizador = window.setTimeout(() => router.replace("/login"), 3_000);
+        return () => window.clearTimeout(temporizador);
+    }, [router, sucesso]);
+
     function limparErro(campo: string) {
         if (erro.campo === campo) {
             setErro({ campo: "", titulo: "", mensagem: "" });
@@ -30,7 +40,7 @@ export default function CadastroPage() {
     }
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        setSucesso("");
+        if (enviando || sucesso) return;
         const form = event.currentTarget;
         const formData = new FormData(form);
         const nome = String(formData.get("nome") ?? "").trim();
@@ -88,7 +98,6 @@ export default function CadastroPage() {
             return;
         }
         setErro({ campo: "", titulo: "", mensagem: "" });
-        setSucesso("");
         setEnviando(true);
 
         try {
@@ -124,7 +133,7 @@ export default function CadastroPage() {
             setSucesso(
                 perfil === "organizador"
                     ? "Sua conta foi criada. A solicitação para ser organizador foi enviada e aguarda a aprovação de um administrador. Enquanto isso, você pode entrar como participante."
-                    : "Sua conta foi criada com sucesso. Agora você já pode entrar."
+                    : "Sua conta foi criada com sucesso."
             );
             form.reset();
             setSenha("");
@@ -203,8 +212,8 @@ export default function CadastroPage() {
                                 <Aviso
                                     tipo="sucesso"
                                     titulo="Cadastro realizado!"
-                                    mensagem={sucesso}
-                                    onFechar={() => setSucesso("")}
+                                    mensagem={`${sucesso}`}
+                                    onFechar={() => router.replace("/login")}
                                 />
                             )}
                             <div>
@@ -487,7 +496,7 @@ export default function CadastroPage() {
                             <button
                                 type="submit"
                                 className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
-                                disabled={enviando}
+                                disabled={enviando || Boolean(sucesso)}
                             >
                                 <Image
                                     src="/icons/check.svg"
