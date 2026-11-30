@@ -66,8 +66,8 @@ async function ConteudoFavoritos() {
                 <EventoCard
                   key={evento.eventoId}
                   evento={{ ...evento, id: evento.eventoId,
-                    dataHoraInicio: evento.dataHoraInicio.toISOString(),
-                    dataHoraFim: evento.dataHoraFim.toISOString() }}
+                    dataHoraInicio: evento.dataHoraInicio,
+                    dataHoraFim: evento.dataHoraFim }}
                   inscrito={idsEventosInscritos.includes(evento.eventoId)}
                   statusEvento={evento.statusEvento}
                   encerrado={evento.encerrado}

@@ -38,7 +38,7 @@ export async function obterDisponibilidadeInscricao(
              AND f.id < le.id
          ) + 1
        END AS "posicaoListaEspera",
-       (e.data_hora_fim <= NOW()) AS encerrado
+       (e.data_hora_fim <= (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')) AS encerrado
      FROM evento e
      LEFT JOIN inscricao iu
        ON iu.evento_id = e.id
@@ -88,7 +88,7 @@ export async function inscreverUsuario(
       `SELECT
          capacidade_maxima AS "capacidadeMaxima",
          status,
-         (data_hora_fim <= NOW()) AS encerrado
+         (data_hora_fim <= (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')) AS encerrado
        FROM evento
        WHERE id = $1
        FOR UPDATE`,
@@ -230,7 +230,7 @@ export async function cancelarInscricao(
          titulo,
          capacidade_maxima AS "capacidadeMaxima",
          status,
-         (data_hora_fim <= NOW()) AS encerrado
+         (data_hora_fim <= (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')) AS encerrado
        FROM evento
        WHERE id = $1
        FOR UPDATE`,
@@ -337,7 +337,7 @@ export async function entrarNaListaEspera(
       `SELECT
          capacidade_maxima AS "capacidadeMaxima",
          status,
-         (data_hora_fim <= NOW()) AS encerrado
+         (data_hora_fim <= (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')) AS encerrado
        FROM evento
        WHERE id = $1
        FOR UPDATE`,
@@ -463,11 +463,11 @@ export async function listarListaEsperaDoUsuario(
        le.id AS "entradaId",
        e.id AS "eventoId",
        e.titulo,
-       e.data_hora_inicio AS "dataHoraInicio",
-       e.data_hora_fim AS "dataHoraFim",
+       to_char(e.data_hora_inicio, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraInicio",
+       to_char(e.data_hora_fim, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHoraFim",
        e.local,
        e.status AS "statusEvento",
-       (e.data_hora_fim <= NOW()) AS encerrado,
+       (e.data_hora_fim <= (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')) AS encerrado,
        (
          SELECT COUNT(*)::int
          FROM lista_espera f
@@ -503,7 +503,7 @@ export async function promoverFilaDoEvento(
        titulo,
        capacidade_maxima AS "capacidadeMaxima",
        status,
-       (data_hora_fim <= NOW()) AS encerrado
+       (data_hora_fim <= (CURRENT_TIMESTAMP AT TIME ZONE '${FUSO_HORARIO_EVENTOS}')) AS encerrado
      FROM evento
      WHERE id = $1`,
     [eventoId]

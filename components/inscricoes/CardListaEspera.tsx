@@ -11,11 +11,11 @@ type CardListaEsperaProps = {
 };
 
 export default function CardListaEspera({ entrada }: CardListaEsperaProps) {
-    const inicio = entrada.dataHoraInicio.toISOString();
-    const fim = entrada.dataHoraFim.toISOString();
+    const inicio = entrada.dataHoraInicio;
+    const fim = entrada.dataHoraFim;
 
     return (
-        <article className="flex flex-col gap-4 rounded-xl bg-slate-50 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <article className="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 space-y-1 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-semibold">{entrada.titulo}</h2>
