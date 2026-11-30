@@ -2,8 +2,10 @@ import { after } from "next/server";
 import type { PoolClient } from "pg";
 import { consultar } from "@/lib/db";
 import { enviarEmailNotificacao } from "@/lib/email";
+import { buscarCanaisPreferidos } from "@/services/preferencias-notificacao";
 import type {
   CanalEnvio,
+  CategoriaNotificacao,
   Notificacao,
   NovaNotificacao,
   OrigemNotificacao,
@@ -27,6 +29,9 @@ const TITULOS: Record<TipoNotificacao, string> = {
   conta_recusada: "Solicitação de organizador recusada",
   conta_desativada: "Conta desativada",
   conta_reativada: "Conta reativada",
+  evento_relevante: "Evento do seu interesse",
+  evento_perfil_seguido: "Novo evento de quem você segue",
+  lembrete_evento: "Lembrete de evento",
   amigo_pendente: "Solicitação de amizade",
   amigo_aceito: "Solicitação de amizade aprovada",
   convite_evento: "Convite de evento",
@@ -49,6 +54,10 @@ const TIPO_POR_DECISAO: Record<DecisaoModeracao, TipoNotificacao> = {
 
 type EventoNotificado = { id: number; titulo: string };
 
+type AgendarEntrega = (envioIds: number[]) => void;
+
+const entregarAposResposta: AgendarEntrega = (envioIds) => after(() => entregarPorEmail(envioIds));
+
 type LinhaNotificacao = {
   id: number;
   usuarioId: number;
@@ -63,14 +72,15 @@ type LinhaNotificacao = {
 
 async function criarNotificacoes(
   cliente: PoolClient,
-  notificacoes: NovaNotificacao[]
+  notificacoes: NovaNotificacao[],
+  agendarEntrega: AgendarEntrega = entregarAposResposta
 ): Promise<number[]> {
   if (notificacoes.length === 0) return [];
 
-  const { rows } = await cliente.query<{ id: number }>(
+  const { rows } = await cliente.query<{ id: number; usuarioId: number }>(
     `INSERT INTO notificacao (usuario_id, tipo, titulo, mensagem, origem_tipo, origem_id)
      SELECT * FROM UNNEST($1::int[], $2::text[], $3::text[], $4::text[], $5::text[], $6::int[])
-     RETURNING id`,
+     RETURNING id, usuario_id AS "usuarioId"`,
     [
       notificacoes.map((n) => n.usuarioId),
       notificacoes.map((n) => n.tipo),
@@ -80,10 +90,17 @@ async function criarNotificacoes(
       notificacoes.map((n) => n.origem.id),
     ]
   );
-  const ids = rows.map((linha) => linha.id);
-  const envios = await registrarEnviosPendentes(cliente, ids, "email");
-  after(() => entregarPorEmail(envios));
-  return ids;
+  const destinatariosPorEmail = new Set(
+    notificacoes.filter(({ porEmail }) => porEmail).map(({ usuarioId }) => usuarioId)
+  );
+  const idsPorEmail = rows
+    .filter(({ usuarioId }) => destinatariosPorEmail.has(usuarioId))
+    .map(({ id }) => id);
+
+  if (idsPorEmail.length > 0) {
+    agendarEntrega(await registrarEnviosPendentes(cliente, idsPorEmail, "email"));
+  }
+  return rows.map(({ id }) => id);
 }
 
 async function registrarEnviosPendentes(
@@ -100,7 +117,7 @@ async function registrarEnviosPendentes(
   return rows.map((linha) => linha.id);
 }
 
-async function entregarPorEmail(envioIds: number[]): Promise<void> {
+export async function entregarPorEmail(envioIds: number[]): Promise<void> {
   const { rows } = await consultar<{ envioId: number; titulo: string; mensagem: string; email: string }>(
     `SELECT e.id AS "envioId", n.titulo, n.mensagem, u.email
        FROM notificacao_envio e
@@ -238,11 +255,27 @@ export function notificarInscricaoEfetivada(
   evento: EventoNotificado,
   usuarioIds: number[]
 ): Promise<number[]> {
-  return notificar(
+  return notificarPersonalizada(
     cliente,
+    "lista_espera",
     usuarioIds,
     "inscricao_efetivada",
     `Uma vaga foi liberada no evento "${evento.titulo}" e sua inscrição foi confirmada automaticamente pela lista de espera.`,
+    origemEvento(evento)
+  );
+}
+
+export function notificarCancelamentoAListaEspera(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  usuarioIds: number[]
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "lista_espera",
+    usuarioIds,
+    "evento_cancelado",
+    `O evento "${evento.titulo}", em cuja lista de espera você estava, foi cancelado.`,
     origemEvento(evento)
   );
 }
@@ -260,13 +293,29 @@ export function notificarSituacaoConta(
 
 type UsuarioNotificado = { id: number; nome: string };
 
+export function notificarEventoDePerfilSeguido(
+  cliente: PoolClient,
+  evento: EventoNotificado & { organizadorNome: string },
+  seguidores: number[]
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "perfis_seguidos",
+    seguidores,
+    "evento_perfil_seguido",
+    `${evento.organizadorNome} publicou o evento "${evento.titulo}".`,
+    origemEvento(evento)
+  );
+}
+
 export function notificarSolicitacaoAmigo(
   cliente: PoolClient,
   destinatarioId: number,
   solicitante: UsuarioNotificado
 ): Promise<number[]> {
-  return notificar(
+  return notificarPersonalizada(
     cliente,
+    "amizades",
     [destinatarioId],
     "amigo_pendente",
     `${solicitante.nome} gostaria de adicionar você como amigo.`,
@@ -279,8 +328,9 @@ export function notificarSolicitacaoAmigoAceita(
   usuario: UsuarioNotificado,
   solicitanteId: number
 ): Promise<number[]> {
-  return notificar(
+  return notificarPersonalizada(
     cliente,
+    "amizades",
     [solicitanteId],
     "amigo_aceito",
     `A sua solicitação de amizade para ${usuario.nome} foi aceita.`,
@@ -294,13 +344,98 @@ export function notificarConviteEvento(
   amigo: UsuarioNotificado,
   evento: EventoNotificado
 ): Promise<number[]> {
-  return notificar(
+  return notificarPersonalizada(
     cliente,
+    "amizades",
     [destinatarioId],
     "convite_evento",
     `${amigo.nome} convidou você para o evento "${evento.titulo}".`,
     origemEvento(evento)
   );
+}
+
+export function notificarEventoDeInteresse(
+  cliente: PoolClient,
+  evento: EventoNotificado,
+  interessados: number[]
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "eventos_relevantes",
+    interessados,
+    "evento_relevante",
+    `Foi publicado o evento "${evento.titulo}", que combina com os seus interesses.`,
+    origemEvento(evento)
+  );
+}
+
+export function notificarLembreteDeEvento(
+  cliente: PoolClient,
+  evento: EventoNotificado & { data: string; hora: string },
+  inscritos: number[],
+  agendarEntrega: AgendarEntrega
+): Promise<number[]> {
+  return notificarPersonalizada(
+    cliente,
+    "lembretes",
+    inscritos,
+    "lembrete_evento",
+    `O evento "${evento.titulo}", em que você está inscrito, acontece em ${evento.data} às ${evento.hora}.`,
+    origemEvento(evento),
+    agendarEntrega
+  );
+}
+
+async function notificarPersonalizada(
+  cliente: PoolClient,
+  categoria: CategoriaNotificacao,
+  usuarioIds: number[],
+  tipo: TipoNotificacao,
+  mensagem: string,
+  origem: OrigemNotificacao,
+  agendarEntrega?: AgendarEntrega
+): Promise<number[]> {
+  const jaNotificados = TIPOS_SEM_REPETICAO.includes(tipo)
+    ? await listarJaNotificados(cliente, usuarioIds, tiposEquivalentes(tipo), origem)
+    : new Set<number>();
+  const canais = await buscarCanaisPreferidos(cliente, categoria, usuarioIds);
+  const destinatarios = usuarioIds.filter((id) => canais.get(id)?.ativa && !jaNotificados.has(id));
+
+  return criarNotificacoes(
+    cliente,
+    destinatarios.map((usuarioId) => ({
+      usuarioId,
+      tipo,
+      titulo: TITULOS[tipo],
+      mensagem,
+      origem,
+      porEmail: canais.get(usuarioId)?.email ?? false,
+    })),
+    agendarEntrega
+  );
+}
+
+const TIPOS_DA_MESMA_PUBLICACAO: TipoNotificacao[] = ["evento_perfil_seguido", "evento_relevante"];
+
+const TIPOS_SEM_REPETICAO: TipoNotificacao[] = [...TIPOS_DA_MESMA_PUBLICACAO, "lembrete_evento"];
+
+const tiposEquivalentes = (tipo: TipoNotificacao): TipoNotificacao[] =>
+  TIPOS_DA_MESMA_PUBLICACAO.includes(tipo) ? TIPOS_DA_MESMA_PUBLICACAO : [tipo];
+
+async function listarJaNotificados(
+  cliente: PoolClient,
+  usuarioIds: number[],
+  tipos: TipoNotificacao[],
+  origem: OrigemNotificacao
+): Promise<Set<number>> {
+  const { rows } = await cliente.query<{ usuarioId: number }>(
+    `SELECT DISTINCT usuario_id AS "usuarioId"
+       FROM notificacao
+      WHERE usuario_id = ANY($1::int[])
+        AND tipo = ANY($2::text[]) AND origem_tipo = $3 AND origem_id = $4`,
+    [usuarioIds, tipos, origem.tipo, origem.id]
+  );
+  return new Set(rows.map(({ usuarioId }) => usuarioId));
 }
 
 function notificar(
@@ -318,6 +453,7 @@ function notificar(
       titulo: TITULOS[tipo],
       mensagem,
       origem,
+      porEmail: true,
     }))
   );
 }

@@ -440,6 +440,21 @@ export async function sairDaListaEspera(
   }
 }
 
+export async function encerrarListaEspera(
+  cliente: PoolClient,
+  eventoId: number
+): Promise<number[]> {
+  const { rows } = await cliente.query<{ usuarioId: number }>(
+    `UPDATE lista_espera
+        SET status = 'encerrada'
+      WHERE evento_id = $1 AND status = 'ativa'
+      RETURNING usuario_id AS "usuarioId"`,
+    [eventoId]
+  );
+
+  return rows.map(({ usuarioId }) => usuarioId);
+}
+
 export async function listarListaEsperaDoUsuario(
   usuarioId: number
 ): Promise<EntradaListaEsperaDoUsuario[]> {

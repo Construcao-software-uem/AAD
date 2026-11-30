@@ -46,6 +46,23 @@ export function validarIdsInteresses(ids: number[]): ErroCampo | null {
   return ids.every(ehIdValido) ? null : erroInteresses();
 }
 
+export async function listarInteressadosNoEvento(
+  cliente: PoolClient,
+  eventoId: number
+): Promise<number[]> {
+  const { rows } = await cliente.query<{ usuarioId: number }>(
+    `SELECT DISTINCT ui.usuario_id AS "usuarioId"
+       FROM evento_interesse ei
+       JOIN usuario_interesse ui ON ui.interesse_id = ei.interesse_id
+       JOIN usuario u ON u.id = ui.usuario_id
+      WHERE ei.evento_id = $1
+        AND u.perfil = 'comum'
+        AND u.status = 'ativo'`,
+    [eventoId]
+  );
+  return rows.map(({ usuarioId }) => usuarioId);
+}
+
 export async function interessesExistem(
   ids: number[],
   cliente?: PoolClient

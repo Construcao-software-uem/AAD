@@ -1,12 +1,17 @@
 import type { PoolClient } from "pg";
 import { consultar, transacao } from "@/lib/db";
 import { opcoesDosEventos, separarTermosBusca } from "@/lib/filtros-eventos";
-import { condicaoBuscaEventos } from "@/services/eventos";
+import { condicaoBuscaEventos, NOME_ORGANIZADOR } from "@/services/eventos";
 import { ErroValidacao } from "@/services/autenticacao";
-import { listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
+import { encerrarListaEspera, listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
+import { listarInteressadosNoEvento } from "@/services/interesses";
+import { listarIdsSeguidoresDoOrganizador } from "@/services/seguidores";
 import {
+  notificarCancelamentoAListaEspera,
   notificarCancelamentoAosInscritos,
   notificarDecisaoModeracao,
+  notificarEventoDeInteresse,
+  notificarEventoDePerfilSeguido,
 } from "@/services/notificacoes";
 import type { EventoComOrganizador, StatusEvento } from "@/types/evento";
 
@@ -75,11 +80,13 @@ async function registrarDecisao(
     id: number;
     titulo: string;
     organizadorId: number;
+    organizadorNome: string;
   }>(
-    `UPDATE evento
+    `UPDATE evento e
         SET status = $2, motivo_rejeicao = $3
-      WHERE id = $1 AND status = 'pendente'
-      RETURNING id, titulo, organizador_id AS "organizadorId"`,
+       FROM usuario u
+      WHERE e.id = $1 AND e.status = 'pendente' AND u.id = e.organizador_id
+      RETURNING e.id, e.titulo, e.organizador_id AS "organizadorId", ${NOME_ORGANIZADOR} AS "organizadorNome"`,
     [eventoId, decisao, motivo]
   );
 
@@ -96,12 +103,12 @@ async function registrarDecisao(
     [evento.id, evento.titulo, administradorId, decisao, motivo]
   );
 
-    await notificarDecisaoModeracao(client, evento, decisao, motivo);
+  await notificarDecisaoModeracao(client, evento, decisao, motivo);
 
-  // H018: o evento acabou de ficar aprovado; se sobraram vagas (ex.: a capacidade
-  // aumentou durante uma edição pendente), a lista de espera é promovida.
   if (decisao === "aprovado") {
     await promoverFilaDoEvento(client, evento.id);
+    await notificarEventoDePerfilSeguido(client, evento, await listarIdsSeguidoresDoOrganizador(evento.organizadorId));
+    await notificarEventoDeInteresse(client, evento, await listarInteressadosNoEvento(client, evento.id));
   }
 }
 
@@ -247,6 +254,7 @@ export async function excluirEvento(
   await transacao(async (client) => {
     await client.query("SELECT 1 FROM evento WHERE id = $1 FOR UPDATE", [eventoId]);
     const inscritos = await listarInscritosConfirmados(client, eventoId);
+    const listaEspera = await encerrarListaEspera(client, eventoId);
     const { rows } = await client.query<{
       id: number;
       titulo: string;
@@ -269,5 +277,6 @@ export async function excluirEvento(
 
     await notificarDecisaoModeracao(client, evento, "excluido", motivoLimpo);
     await notificarCancelamentoAosInscritos(client, evento, inscritos);
+    await notificarCancelamentoAListaEspera(client, evento, listaEspera);
   });
 }

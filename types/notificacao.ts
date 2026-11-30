@@ -9,6 +9,9 @@ export type TipoNotificacao =
   | "conta_recusada"
   | "conta_desativada"
   | "conta_reativada"
+  | "evento_relevante"
+  | "evento_perfil_seguido"
+  | "lembrete_evento"
   | "amigo_pendente"
   | "amigo_aceito"
   | "convite_evento";
@@ -36,8 +39,21 @@ export interface Notificacao {
 export type NovaNotificacao = Pick<
   Notificacao,
   "usuarioId" | "tipo" | "titulo" | "mensagem" | "origem"
->;
+> & { porEmail: boolean };
 
 export type CanalEnvio = "email";
 
 export type StatusEnvio = "pendente" | "enviado" | "falhou";
+
+export type CategoriaNotificacao =
+  | "eventos_relevantes"
+  | "perfis_seguidos"
+  | "lista_espera"
+  | "amizades"
+  | "lembretes";
+
+export interface PreferenciaNotificacao {
+  categoria: CategoriaNotificacao;
+  ativa: boolean;
+  email: boolean;
+}
