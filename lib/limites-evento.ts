@@ -1,4 +1,4 @@
-export const DESCRICAO_MINIMA = 15;
+export const DESCRICAO_MINIMA = 100;
 export const MAX_TEMAS = 3;
 export const DESCRICAO_MAXIMA = 2000;
 export const MESES_PARA_INICIO = 6;
