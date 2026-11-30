@@ -72,6 +72,7 @@ async function ConteudoAdministrador() {
                                 <CardIndicador
                                     titulo="Eventos pendentes"
                                     valor={metricas.eventosPendentes}
+                                    href="/admin/eventos"
                                     icone="/icons/clock.svg"
                                     variante="amarelo"
                                 />
@@ -79,19 +80,30 @@ async function ConteudoAdministrador() {
                                 <CardIndicador
                                     titulo="Organizadores pendentes"
                                     valor={solicitacoesPendentes.length}
+                                    href="/admin/organizadores"
                                     icone="/icons/user.svg"
                                 />
 
                                 <CardIndicador
                                     titulo="Eventos aprovados"
                                     valor={metricas.eventosAtivos}
+                                    href="/admin/todos-os-eventos?status=aprovado"
                                     icone="/icons/check.svg"
+                                    variante="verde"
+                                />
+
+                                <CardIndicador
+                                    titulo="Organizadores aprovados"
+                                    valor={metricas.organizadoresAprovados}
+                                    href="/admin/contas?filtro=organizadores-aprovados"
+                                    icone="/icons/user.svg"
                                     variante="verde"
                                 />
 
                                 <CardIndicador
                                     titulo="Usuários ativos"
                                     valor={metricas.totalUsuarios}
+                                    href="/admin/contas?filtro=ativos"
                                     icone="/icons/user.svg"
                                 />
                             </div>

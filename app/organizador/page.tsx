@@ -72,12 +72,14 @@ async function ConteudoOrganizador() {
                 <CardIndicador
                   titulo="Eventos cadastrados"
                   valor={eventos.length}
+                  href="/eventos/gerenciar"
                   icone="/icons/calendar.svg"
                 />
 
                 <CardIndicador
                   titulo="Aprovados"
                   valor={aprovados}
+                  href="/eventos/gerenciar?status=aprovado"
                   icone="/icons/check.svg"
                   variante="verde"
                 />
@@ -85,6 +87,7 @@ async function ConteudoOrganizador() {
                 <CardIndicador
                   titulo="Pendentes"
                   valor={pendentes}
+                  href="/eventos/gerenciar?status=pendente"
                   icone="/icons/clock.svg"
                   variante="amarelo"
                 />
@@ -92,6 +95,7 @@ async function ConteudoOrganizador() {
                 <CardIndicador
                   titulo="Rejeitados"
                   valor={rejeitados}
+                  href="/eventos/gerenciar?status=rejeitado"
                   icone="/icons/x.svg"
                   variante="vermelho"
                 />
