@@ -5,9 +5,10 @@ type CardIndicadorProps = {
   titulo: string;
   valor: number;
   icone: string;
-  href: string;
+  href?: string;
   variante?: "azul" | "verde" | "amarelo" | "vermelho";
   porcentagem?: boolean;
+  tamanho?: "padrao" | "compacto";
 };
 
 const cores = {
@@ -17,21 +18,23 @@ const cores = {
   vermelho: "bg-red-100",
 };
 
-export default function CardIndicador({
-  titulo,
-  valor,
-  icone,
-  href,
-  variante = "azul",
-  porcentagem = false,
-}: CardIndicadorProps) {
-  return (
-    <Link
-      href={href}
-      className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-md transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-    >
+export default function CardIndicador({ titulo, valor, icone, href, variante = "azul", porcentagem = false, tamanho = "padrao" }: CardIndicadorProps) {
+  const compacto = tamanho === "compacto";
+
+const classeBase = `flex items-center gap-4 rounded-2xl bg-white shadow-md ${
+  compacto ? "p-3" : "p-5"
+}`;
+
+  const conteudo = (
+    <>
       <div className={`rounded-xl p-3 ${cores[variante]}`}>
-        <Image src={icone} alt="" width={28} height={28} className="brightness-0" />
+        <Image
+          src={icone}
+          alt=""
+          width={28}
+          height={28}
+          className="brightness-0"
+        />
       </div>
 
       <div>
@@ -43,6 +46,23 @@ export default function CardIndicador({
           {porcentagem ? `${valor}%` : valor}
         </p>
       </div>
-    </Link>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className={`${classeBase} transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700`}
+      >
+        {conteudo}
+      </Link>
+    );
+  }
+
+  return (
+    <article className={classeBase}>
+      {conteudo}
+    </article>
   );
 }
