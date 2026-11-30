@@ -62,13 +62,9 @@ export default function Header({ usuario }: HeaderProps) {
         >
           {usuario ? (
             <>
-              {usuario.perfil !== "comum" && (
-                <>
-                  <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
-                    Início
-                  </LinkNavegacao>
-                </>
-              )}
+              <LinkNavegacao href={rotaInicialPorPerfil(usuario.perfil)}>
+                Início
+              </LinkNavegacao>
 
               {usuario.perfil === "administrador" ? (
                 <LinkNavegacao href="/admin/todos-os-eventos">

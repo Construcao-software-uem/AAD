@@ -4,9 +4,10 @@ import { ACENTOS_COMBINANTES, separarTermosBusca } from "@/lib/filtros-eventos";
 import type { EventoDoOrganizador } from "@/types/evento";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
 import { removerCapa, salvarCapa, validarCapa } from "@/lib/capas";
-import { listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
+import { encerrarListaEspera, listarInscritosConfirmados, promoverFilaDoEvento } from "@/services/inscricoes";
 import {
   notificarAlteracaoAosInscritos,
+  notificarCancelamentoAListaEspera,
   notificarCancelamentoAosInscritos,
   notificarDecisaoModeracao,
 } from "@/services/notificacoes";
@@ -451,6 +452,7 @@ export async function cancelarEvento(id: number, gestor: Gestor): Promise<Result
     await cliente.query("UPDATE evento SET status = 'cancelado' WHERE id = $1", [id]);
     const inscritos = await listarInscritosConfirmados(cliente, id);
     await notificarCancelamentoAosInscritos(cliente, busca.evento, inscritos);
+    await notificarCancelamentoAListaEspera(cliente, busca.evento, await encerrarListaEspera(cliente, id));
     await cliente.query("COMMIT");
     confirmado = true;
 
@@ -500,7 +502,7 @@ export async function listarEventosDoOrganizador(
   return rows;
 }
 
-const NOME_ORGANIZADOR = "COALESCE(NULLIF(btrim(u.nome_entidade), ''), u.nome)";
+export const NOME_ORGANIZADOR = "COALESCE(NULLIF(btrim(u.nome_entidade), ''), u.nome)";
 
 export function condicaoBuscaEventos(parametro: number, incluirNomeOrganizador = false) {
   const nomeOrganizador = incluirNomeOrganizador ? ", u.nome" : "";

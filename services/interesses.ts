@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import { consultar } from "@/lib/db";
-import { ErroValidacao } from "@/services/autenticacao";
+import { ErroValidacao } from "@/services/validacao-usuario";
 import type { Interesse } from "@/types/perfil";
 import type { ErroCampo } from "@/types/usuario";
 
@@ -46,6 +46,23 @@ export function validarIdsInteresses(ids: number[]): ErroCampo | null {
   return ids.every(ehIdValido) ? null : erroInteresses();
 }
 
+export async function listarInteressadosNoEvento(
+  cliente: PoolClient,
+  eventoId: number
+): Promise<number[]> {
+  const { rows } = await cliente.query<{ usuarioId: number }>(
+    `SELECT DISTINCT ui.usuario_id AS "usuarioId"
+       FROM evento_interesse ei
+       JOIN usuario_interesse ui ON ui.interesse_id = ei.interesse_id
+       JOIN usuario u ON u.id = ui.usuario_id
+      WHERE ei.evento_id = $1
+        AND u.perfil = 'comum'
+        AND u.status = 'ativo'`,
+    [eventoId]
+  );
+  return rows.map(({ usuarioId }) => usuarioId);
+}
+
 export async function interessesExistem(
   ids: number[],
   cliente?: PoolClient
@@ -59,8 +76,8 @@ export async function interessesExistem(
   return resultado.rows.length === ids.length;
 }
 
-export async function garantirInteressesExistem(ids: number[]): Promise<void> {
-  if (!(await interessesExistem(ids))) {
+export async function garantirInteressesExistem(ids: number[], cliente?: PoolClient): Promise<void> {
+  if (!(await interessesExistem(ids, cliente))) {
     throw new ErroValidacao([erroInteresses()]);
   }
 }
