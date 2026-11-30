@@ -2,6 +2,13 @@ import { consultar, emTransacao, violouUnicidade } from "@/lib/db";
 import { gerarHashSenha, senhaConfere } from "@/lib/senha";
 import { substituirCursosDoUsuario } from "@/services/cursos";
 import {
+  erroInteresses,
+  garantirInteressesExistem,
+  substituirInteressesDoUsuario,
+  validarIdsInteresses,
+} from "@/services/interesses";
+import {
+  ErroValidacao,
   lerCursos,
   lerSenha,
   limpar,
@@ -47,20 +54,14 @@ export class ContaDesativadaError extends Error {
   }
 }
 
-export class ErroValidacao extends Error {
-  readonly campos: ErroCampo[];
-  constructor(campos: ErroCampo[]) {
-    super("Erro de validação.");
-    this.name = "ErroValidacao";
-    this.campos = campos;
-  }
-}
+export { ErroValidacao } from "@/services/validacao-usuario";
 
 export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
   const solicitaOrganizador = dados.perfil === "organizador";
   const nome = limpar(dados.nome);
   const email = limpar(dados.email).toLowerCase();
   const cursos = lerCursos(dados.cursos);
+  const interesses = dados.interesses === undefined ? [] : dados.interesses;
   const senha = lerSenha(dados.senha);
   const senhaConfirmada = lerSenha(dados.senhaConfirmada);
   const nomeEntidade = limpar(dados.nomeEntidade);
@@ -70,12 +71,14 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
     validarNome(nome),
     validarEmail(email),
     validarCursos(cursos, { multiplo: solicitaOrganizador }),
+    Array.isArray(interesses) ? validarIdsInteresses(interesses) : erroInteresses(),
     validarSenha(senha),
     validarConfirmacaoSenha(senha, senhaConfirmada),
     ...(solicitaOrganizador ? validarOrganizacao(nomeEntidade, tipo) : []),
   ]);
   if (erros.length > 0) throw new ErroValidacao(erros);
 
+  const idsInteresses = [...new Set(interesses)];
   const organizacao = solicitaOrganizador
     ? { tipo, nomeEntidade, status: STATUS_SOLICITACAO_INICIAL }
     : null;
@@ -83,6 +86,7 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
 
   try {
     return await emTransacao(async (cliente) => {
+      await garantirInteressesExistem(idsInteresses, cliente);
       const resultado = await cliente.query<Usuario>(
         `INSERT INTO usuario
            (nome, email, senha_hash, perfil, tipo_organizador, nome_entidade, solicitou_organizador, status_solicitacao)
@@ -100,6 +104,9 @@ export async function cadastrarUsuario(dados: DadosCadastro): Promise<Usuario> {
       );
       const usuario = resultado.rows[0];
       await substituirCursosDoUsuario(cliente, usuario.id, cursos);
+      if (idsInteresses.length > 0) {
+        await substituirInteressesDoUsuario(cliente, usuario.id, idsInteresses);
+      }
       return usuario;
     });
   } catch (erro) {

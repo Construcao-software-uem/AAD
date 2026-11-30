@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import Carregando from "@/components/Carregando";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { formatarDataHora } from "@/lib/formatacao";
+import { linkDaNotificacao } from "@/lib/links-notificacao";
 import { exigirPagina } from "@/lib/sessao";
 import { listarNotificacoesDoUsuario } from "@/services/notificacoes";
 import ListaNotificacoes from "./lista-notificacoes";
@@ -31,13 +33,23 @@ async function ConteudoNotificacoes() {
             <p className="mt-2 text-sm text-gray-600">
               Acompanhe os avisos sobre seus eventos, inscrições e sua conta.
             </p>
+            {usuario.perfil === "comum" && (
+              <Link
+                href="/notificacoes/preferencias"
+                className="mt-3 inline-flex text-sm font-medium text-[#05479A] hover:underline"
+              >
+                Preferências de notificação
+              </Link>
+            )}
           </header>
 
           <ListaNotificacoes
-            notificacoesIniciais={notificacoes.map(({ id, titulo, mensagem, lidaEm, criadoEm }) => ({
+            notificacoesIniciais={notificacoes.map(({ id, tipo, titulo, mensagem, origem, lidaEm, criadoEm }) => ({
               id,
+              tipo,
               titulo,
               mensagem,
+              link: linkDaNotificacao({ tipo, origem }),
               lida: lidaEm !== null,
               data: formatarDataHora(criadoEm),
             }))}

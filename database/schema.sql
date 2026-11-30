@@ -1,5 +1,5 @@
 -- Apaga e recria as tabelas (rodar de novo = banco limpo)
-DROP TABLE IF EXISTS lista_espera, privacidade_amizade, seguidor, notificacao_envio, notificacao, favorito, log_conta,
+DROP TABLE IF EXISTS lembrete_evento, preferencia_notificacao, lista_espera, privacidade_amizade, seguidor, notificacao_envio, notificacao, favorito, log_conta,
     token_recuperacao_senha, usuario_curso, evento_interesse,
     usuario_interesse, interesse, log_moderacao, inscricao, evento, amizade,
     usuario CASCADE;
@@ -67,7 +67,7 @@ CREATE TABLE lista_espera (                                         -- H018
     id          SERIAL PRIMARY KEY,                                 -- a ordem da fila é a ordem do id
     usuario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
     evento_id   INTEGER     NOT NULL REFERENCES evento(id)  ON DELETE CASCADE,
-    status      VARCHAR(20) NOT NULL DEFAULT 'ativa' CHECK (status IN ('ativa', 'contemplada', 'desistiu')),
+    status      VARCHAR(20) NOT NULL DEFAULT 'ativa' CHECK (status IN ('ativa', 'contemplada', 'desistiu', 'encerrada')),
     criado_em   TIMESTAMP   NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX lista_espera_ativa_unica ON lista_espera (evento_id, usuario_id) WHERE status = 'ativa';  -- sem entrada duplicada
@@ -149,18 +149,19 @@ CREATE TABLE notificacao_envio (
     erro            TEXT,
     tentado_em      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
-CREATE TABLE amizade (
-    id               SERIAL PRIMARY KEY,
-    solicitante_id   INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-    destinatario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-    status           VARCHAR(20) NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'aceita')),
-    criado_em        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    respondido_em    TIMESTAMPTZ,
-    CHECK (solicitante_id <> destinatario_id)
+CREATE TABLE preferencia_notificacao (
+    usuario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    categoria   VARCHAR(30) NOT NULL,
+    ativa       BOOLEAN     NOT NULL,
+    email       BOOLEAN     NOT NULL,
+    PRIMARY KEY (usuario_id, categoria)
 );
-CREATE UNIQUE INDEX amizade_par_unico
-    ON amizade (LEAST(solicitante_id, destinatario_id), GREATEST(solicitante_id, destinatario_id));
+CREATE TABLE lembrete_evento (
+    usuario_id  INTEGER     NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    evento_id   INTEGER     NOT NULL REFERENCES evento(id)  ON DELETE CASCADE,
+    gerado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (usuario_id, evento_id)
+);
 CREATE TABLE privacidade_amizade (
     usuario_id          INTEGER PRIMARY KEY REFERENCES usuario(id) ON DELETE CASCADE,
     mostrar_inscricoes  BOOLEAN NOT NULL,
