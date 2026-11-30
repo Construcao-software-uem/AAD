@@ -20,6 +20,7 @@ export interface DadosCadastro {
   nome: string;
   email: string;
   cursos: string[];
+  interesses?: number[];
   senha: string;
   senhaConfirmada: string;
   nomeEntidade?: string;

@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import { consultar } from "@/lib/db";
-import { ErroValidacao } from "@/services/autenticacao";
+import { ErroValidacao } from "@/services/validacao-usuario";
 import type { Interesse } from "@/types/perfil";
 import type { ErroCampo } from "@/types/usuario";
 
@@ -59,8 +59,8 @@ export async function interessesExistem(
   return resultado.rows.length === ids.length;
 }
 
-export async function garantirInteressesExistem(ids: number[]): Promise<void> {
-  if (!(await interessesExistem(ids))) {
+export async function garantirInteressesExistem(ids: number[], cliente?: PoolClient): Promise<void> {
+  if (!(await interessesExistem(ids, cliente))) {
     throw new ErroValidacao([erroInteresses()]);
   }
 }
