@@ -49,6 +49,7 @@ async function Conteudo({ searchParams }: { searchParams: SearchParams }) {
   ]);
 
   const temFiltro = Boolean(status || categoria || busca);
+  const statusDoIndicador = status === "aprovado" && !statusDisponiveis.includes("aprovado");
   const campo = "mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm";
 
   return (
@@ -78,6 +79,7 @@ async function Conteudo({ searchParams }: { searchParams: SearchParams }) {
             Status
             <select name="status" defaultValue={status} className={campo}>
               <option value="">Todos</option>
+              {statusDoIndicador && <option value="aprovado">{ROTULOS_STATUS_EVENTO.aprovado}</option>}
               {statusDisponiveis.map((s) => (
                 <option key={s} value={s}>
                   {ROTULOS_STATUS_EVENTO[s]}

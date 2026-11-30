@@ -8,6 +8,15 @@ export const SENHA_MINIMA = 8;
 export const SENHA_MAXIMA = 72;
 const MAXIMO_CURSOS = 10;
 
+export class ErroValidacao extends Error {
+  readonly campos: ErroCampo[];
+  constructor(campos: ErroCampo[]) {
+    super("Erro de validação.");
+    this.name = "ErroValidacao";
+    this.campos = campos;
+  }
+}
+
 export const limpar = (valor: unknown): string =>
   typeof valor === "string" ? valor.trim() : "";
 

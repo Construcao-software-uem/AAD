@@ -1,9 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 
 type CardIndicadorProps = {
   titulo: string;
   valor: number;
   icone: string;
+  href: string;
   variante?: "azul" | "verde" | "amarelo" | "vermelho";
   porcentagem?: boolean;
 };
@@ -19,11 +21,15 @@ export default function CardIndicador({
   titulo,
   valor,
   icone,
+  href,
   variante = "azul",
   porcentagem = false,
 }: CardIndicadorProps) {
   return (
-    <article className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-md">
+    <Link
+      href={href}
+      className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-md transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+    >
       <div className={`rounded-xl p-3 ${cores[variante]}`}>
         <Image src={icone} alt="" width={28} height={28} className="brightness-0" />
       </div>
@@ -37,6 +43,6 @@ export default function CardIndicador({
           {porcentagem ? `${valor}%` : valor}
         </p>
       </div>
-    </article>
+    </Link>
   );
 }

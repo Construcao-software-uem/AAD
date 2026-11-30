@@ -22,9 +22,11 @@ function formatarInicio(inicio: string) {
 export default function ListaEventos({
   eventos,
   administrador,
+  statusInicial,
 }: {
   eventos: EventoGestao[];
   administrador: boolean;
+  statusInicial: string;
 }) {
   const router = useRouter();
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -32,7 +34,9 @@ export default function ListaEventos({
   const [retorno, setRetorno] = useState<Retorno>();
   const [enviando, setEnviando] = useState(false);
 
-  const [filtros, setFiltros] = useState(FILTROS_EVENTOS_VAZIOS);
+  const [filtros, setFiltros] = useState({ ...FILTROS_EVENTOS_VAZIOS, situacao: statusInicial });
+  const statusDisponiveis = new Set(eventos.map((evento) => evento.status));
+  if (statusInicial) statusDisponiveis.add(statusInicial);
   const periodoInvalido = periodoInvertido(filtros.de, filtros.ate);
   const termos = separarTermosBusca(filtros.busca);
   const eventosFiltrados = eventos.filter((evento) => {
@@ -92,7 +96,7 @@ export default function ListaEventos({
         limpar={() => setFiltros(FILTROS_EVENTOS_VAZIOS)}
         organizadores={administrador ? opcoesDosEventos(eventos.map((evento) => evento.organizador_nome)) : undefined}
         categorias={eventos.map((evento) => evento.categoria)}
-        situacoes={Object.fromEntries([...new Set(eventos.map((evento) => evento.status))]
+        situacoes={Object.fromEntries([...statusDisponiveis]
           .map((status) => [status, ROTULOS_STATUS_EVENTO[status as StatusEvento] ?? status]))}
         rotuloSituacao="Status"
       />

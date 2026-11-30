@@ -11,7 +11,8 @@ export async function GET(request: Request) {
   try {
     const contas = await listarContas(
       parametros.get("ordenacao") ?? "recentes",
-      parametros.get("busca") ?? ""
+      parametros.get("busca") ?? "",
+      parametros.get("filtro") ?? ""
     );
     return Response.json({ contas }, { headers: { "Cache-Control": "no-store" } });
   } catch (erro) {

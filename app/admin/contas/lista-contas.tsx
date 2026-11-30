@@ -19,9 +19,11 @@ const ROTULOS_PERFIL: Record<PerfilUsuario, string> = {
 
 export default function ListaContas({
   ordenacaoInicial,
+  filtro,
   administradorId,
 }: {
   ordenacaoInicial: string;
+  filtro: string;
   administradorId: number;
 }) {
   const [busca, setBusca] = useState("");
@@ -38,6 +40,7 @@ export default function ListaContas({
       setErro("");
       try {
         const parametros = new URLSearchParams({ busca: busca.trim(), ordenacao });
+        if (filtro) parametros.set("filtro", filtro);
         const resposta = await fetch("/api/admin/contas?" + parametros, {
           signal: controller.signal,
           cache: "no-store",
@@ -60,7 +63,7 @@ export default function ListaContas({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [busca, ordenacao, atualizacao]);
+  }, [busca, ordenacao, atualizacao, filtro]);
 
   return (
     <section aria-label="Listagem de contas" className="space-y-6">
