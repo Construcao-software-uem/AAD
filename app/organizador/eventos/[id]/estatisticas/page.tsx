@@ -1,4 +1,4 @@
-import Link from "next/link";
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { exigirPagina } from "@/lib/sessao";
@@ -45,74 +45,72 @@ async function EditarEventoAutenticado({ params }: Props) {
 
   return (
     <div className="flex min-h-screen flex-col">
-    <Header usuario={usuario} />
-    <main className="min-h-screen bg-linear-to-b from-blue-200 to-white px-4 py-8 text-black sm:py-12">
-      <section className="mx-auto max-w-7xl rounded-2xl bg-slate-50 p-4 shadow-md sm:p-6">
-        <Link href="/eventos/gerenciar" className="text-sm font-semibold text-[#05479A] hover:underline">
-          Voltar aos eventos
-        </Link>
-        <h1 className="mt-4 text-2xl font-bold">Estatísticas do evento &quot;{busca.evento.titulo}&quot;</h1> 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Header usuario={usuario} />
+      <main className="flex-1 px-4 py-8 sm:px-6 text-foreground">
+        <section className="mx-auto w-full max-w-7xl">
+          <LinkVoltar href="/eventos/gerenciar" texto="Voltar aos eventos" />
+          <h1 className="mt-2 mb-6 text-3xl font-bold">Estatísticas do evento &quot;{busca.evento.titulo}&quot;</h1>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
-          <CardIndicador
-            titulo="Visualizações"
-            valor={estatisticas.totalVisualizacoes}
-            icone="/icons/eye.svg"
-          />
+            <CardIndicador
+              titulo="Visualizações"
+              valor={estatisticas.totalVisualizacoes}
+              icone="/icons/eye.svg"
+            />
 
-          <CardIndicador
-            titulo="Total de inscrições"
-            valor={estatisticas.totalInscricoes}
-            icone="/icons/calendar.svg"
-          />
+            <CardIndicador
+              titulo="Total de inscrições"
+              valor={estatisticas.totalInscricoes}
+              icone="/icons/calendar.svg"
+            />
 
-          <CardIndicador
-            titulo="Taxa de conversão"
-            valor={taxaConversao}
-            icone="/icons/lock.svg"
-            porcentagem
-          />
+            <CardIndicador
+              titulo="Taxa de conversão"
+              valor={taxaConversao}
+              icone="/icons/lock.svg"
+              porcentagem
+            />
 
-          <CardIndicador
-            titulo="Confirmados"
-            valor={estatisticas.inscricoesConfirmadas}
-            icone="/icons/check.svg"
-            variante="verde"
-          />
+            <CardIndicador
+              titulo="Confirmados"
+              valor={estatisticas.inscricoesConfirmadas}
+              icone="/icons/check.svg"
+              variante="verde"
+            />
 
-          <CardIndicador
-            titulo="Pendentes"
-            valor={estatisticas.listaEspera}
-            icone="/icons/clock.svg"
-            variante="amarelo"
-          />
+            <CardIndicador
+              titulo="Pendentes"
+              valor={estatisticas.listaEspera}
+              icone="/icons/clock.svg"
+              variante="amarelo"
+            />
 
-          <CardIndicador
-            titulo="Inscrições canceladas"
-            valor={estatisticas.inscricoesCanceladas}
-            icone="/icons/x.svg"
-            variante="vermelho"
-          />
+            <CardIndicador
+              titulo="Inscrições canceladas"
+              valor={estatisticas.inscricoesCanceladas}
+              icone="/icons/x.svg"
+              variante="vermelho"
+            />
 
           
-        </div>
-        <div className="mt-6">
-          <OcupacaoEvento
-            inscritos={estatisticas.inscricoesConfirmadas}
-            capacidade={estatisticas.capacidadeMaxima}
-          />
-        </div>
+          </div>
+          <div className="mt-6">
+            <OcupacaoEvento
+              inscritos={estatisticas.inscricoesConfirmadas}
+              capacidade={estatisticas.capacidadeMaxima}
+            />
+          </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <InscricoesRecentes inscricoes={inscricoesRecentes} />
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <InscricoesRecentes inscricoes={inscricoesRecentes} />
 
-          <DistribuicaoCursos
-            cursos={distribuicaoCursos}
-            totalInscritos={estatisticas.inscricoesConfirmadas}
-          />
-        </div>
-      </section>
-    </main>
+            <DistribuicaoCursos
+              cursos={distribuicaoCursos}
+              totalInscritos={estatisticas.inscricoesConfirmadas}
+            />
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

@@ -1,7 +1,8 @@
+import { rotaInicialPorPerfil } from "@/lib/navegacao";
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { Suspense } from "react";
 import Link from "next/link";
 import Carregando from "@/components/Carregando";
-import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { formatarDataHora } from "@/lib/formatacao";
 import { linkDaNotificacao } from "@/lib/links-notificacao";
@@ -26,17 +27,18 @@ async function ConteudoNotificacoes() {
   return (
     <>
       <Header usuario={usuario} />
-      <main className="flex-1 bg-linear-to-b from-blue-100 via-slate-50 to-white px-6 py-10 text-black">
-        <div className="mx-auto w-full max-w-3xl space-y-8">
+      <main className="flex-1 px-4 py-8 sm:px-6 text-black">
+        <div className="mx-auto w-full max-w-4xl space-y-8">
           <header>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Notificações</h1>
-            <p className="mt-2 text-sm text-gray-600">
+            <LinkVoltar href={rotaInicialPorPerfil(usuario.perfil)} texto="Voltar ao início" />
+            <h1 className="mt-2 text-3xl font-bold">Notificações</h1>
+            <p className="mt-2 text-sm text-text-muted">
               Acompanhe os avisos sobre seus eventos, inscrições e sua conta.
             </p>
             {usuario.perfil === "comum" && (
               <Link
                 href="/notificacoes/preferencias"
-                className="mt-3 inline-flex text-sm font-medium text-[#05479A] hover:underline"
+                className="mt-3 inline-flex text-sm font-medium text-primary hover:underline"
               >
                 Preferências de notificação
               </Link>
@@ -56,7 +58,6 @@ async function ConteudoNotificacoes() {
           />
         </div>
       </main>
-      <Footer />
     </>
   );
 }

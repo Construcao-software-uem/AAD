@@ -1,4 +1,5 @@
 "use client";
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -33,7 +34,7 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
         }
     }
     function bordaCampo(campo: string) {
-        return erro.campo === campo ? "border-red-600" : "border-gray-300";
+        return erro.campo === campo ? "border-error" : "border-border-default";
     }
     function escolherPerfil(novoPerfil: string) {
         setPerfil(novoPerfil);
@@ -163,9 +164,9 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
+        <main className="min-h-screen flex items-center justify-center text-black p-6">
             <div className="grid w-full max-w-7xl grid-cols-1 overflow-hidden rounded-2xl lg:grid-cols-[2fr_3fr] shadow-md">
-                <section className="bg-[#05479A] px-10 py-6 text-white flex flex-col">
+                <section className="bg-primary px-10 py-6 text-white flex flex-col">
                     <div className="flex items-center gap-2 mb-4">
                         <Image
                             src="/icons/graduation-cap.svg"
@@ -206,7 +207,7 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                             </span>
                             <h1 className="text-3xl font-bold">Criar uma nova conta</h1>
                         </div>
-                        <p className="mt-2 text-sm text-gray-600">
+                        <p className="mt-2 text-sm text-text-muted">
                             Cadastre-se para descobrir e participar de eventos universitários em Maringá!
                         </p>
                         <form className="mt-8 space-y-4" onSubmit={handleSubmit} noValidate>
@@ -234,8 +235,8 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                                         type="button"
                                         onClick={() => escolherPerfil("participante")}
                                         className={`border rounded-md p-3 cursor-pointer ${perfil === "participante"
-                                            ? "border-[#05479A] bg-blue-100"
-                                            : "border-gray-300 bg-white"
+                                            ? "border-primary bg-blue-100"
+                                            : "border-border-default bg-white"
                                             }`}
                                     >
                                         <div className="flex items-center gap-2">
@@ -246,7 +247,7 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                                                 <p className="text-sm font-semibold">
                                                     Participante/estudante
                                                 </p>
-                                                <p className="text-xs text-gray-600">
+                                                <p className="text-xs text-text-muted">
                                                     Inscreva-se em eventos
                                                 </p>
                                             </div>
@@ -256,8 +257,8 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                                         type="button"
                                         onClick={() => escolherPerfil("organizador")}
                                         className={`border rounded-md p-3 cursor-pointer ${perfil === "organizador"
-                                            ? "border-[#05479A] bg-blue-100"
-                                            : "border-gray-300 bg-white"
+                                            ? "border-primary bg-blue-100"
+                                            : "border-border-default bg-white"
                                             }`}
                                     >
                                         <div className="flex items-center gap-2">
@@ -268,7 +269,7 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                                                 <p className="text-sm font-semibold">
                                                     Organizador de eventos
                                                 </p>
-                                                <p className="text-xs text-gray-600">
+                                                <p className="text-xs text-text-muted">
                                                     Planeje e gerencie eventos
                                                 </p>
                                             </div>
@@ -346,7 +347,7 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                             {interessesDisponiveis.length > 0 && (
                                 <div id="interesses" tabIndex={-1} role="group" aria-labelledby="titulo-interesses">
                                     <p id="titulo-interesses" className="mb-1">Seus interesses (opcional)</p>
-                                    <p className="mb-2 text-sm text-gray-600">Usamos seus interesses para recomendar eventos.</p>
+                                    <p className="mb-2 text-sm text-text-muted">Usamos seus interesses para recomendar eventos.</p>
                                     <div className="flex flex-wrap gap-2">
                                         {interessesDisponiveis.map(({ id, nome }) => (
                                             <ChipSelecionavel
@@ -522,7 +523,7 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                             </div>
                             <button
                                 type="submit"
-                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+                                className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario} w-full shadow-sm`}
                                 disabled={enviando || Boolean(sucesso)}
                             >
                                 <Image
@@ -538,7 +539,7 @@ export default function FormularioCadastro({ interessesDisponiveis }: { interess
                             Já possui uma conta?{" "}
                             <a
                                 href="/login"
-                                className="text-[#05479A] font-semibold hover:underline"
+                                className="text-primary font-semibold hover:underline"
                             >
                                 Entrar
                             </a>

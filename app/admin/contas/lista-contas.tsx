@@ -82,7 +82,7 @@ export default function ListaContas({
             setCarregando(true);
           }}
           placeholder="Digite o nome ou e-mail"
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm transition focus:border-[#05479A] focus:bg-white focus:outline-2 focus:outline-blue-100"
+          className="w-full rounded-lg border border-border-default bg-surface px-4 py-3 text-sm transition focus:border-primary focus:bg-surface focus:outline-2 focus:outline-primary"
         />
         </div>
         <div>
@@ -97,7 +97,7 @@ export default function ListaContas({
               setOrdenacao(event.target.value);
               setCarregando(true);
             }}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm focus:border-[#05479A] focus:outline-2 focus:outline-blue-100 sm:min-w-56"
+            className="w-full rounded-lg border border-border-default bg-surface px-4 py-3 text-sm focus:border-primary focus:outline-2 focus:outline-primary sm:min-w-56"
           >
             <option value="recentes">Mais recentes primeiro</option>
             <option value="antigas">Mais antigas primeiro</option>
@@ -108,18 +108,18 @@ export default function ListaContas({
       </div>
 
       <div className="flex items-center gap-3">
-        <h2 className="text-lg font-semibold text-slate-800">Contas encontradas</h2>
-        <span className="rounded-lg bg-blue-100 px-3 py-1 text-sm font-semibold text-[#05479A]" aria-live="polite">
+        <h2 className="text-2xl font-bold">Contas encontradas</h2>
+        <span className="rounded-lg bg-blue-100 px-3 py-1 text-sm font-semibold text-primary" aria-live="polite">
           {carregando ? "…" : contas.length}
         </span>
       </div>
 
       {carregando ? (
-        <p role="status" className="py-8 text-center text-gray-600">Buscando contas...</p>
+        <p role="status" className="py-8 text-center text-text-muted">Buscando contas...</p>
       ) : erro ? (
         <p role="alert" className="rounded-xl bg-red-100 p-4 text-red-800">{erro}</p>
       ) : contas.length === 0 ? (
-        <p className="rounded-2xl border border-blue-100 bg-white p-10 text-center text-gray-600 shadow-sm">
+        <p className="rounded-2xl border border-blue-100 bg-white p-10 text-center text-text-muted shadow-sm">
           Nenhuma conta encontrada.
         </p>
       ) : (

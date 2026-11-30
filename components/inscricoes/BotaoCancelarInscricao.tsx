@@ -71,7 +71,7 @@ export default function BotaoCancelarInscricao({
           type="button"
           disabled={enviando}
           onClick={() => setAberto(true)}
-          className="cursor-pointer rounded-md border border-red-600 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+          className="cursor-pointer rounded-md border border-error px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
         >
           Cancelar inscrição
         </button>

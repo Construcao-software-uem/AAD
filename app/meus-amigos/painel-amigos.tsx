@@ -59,7 +59,7 @@ export default function PainelAmigos() {
             aria-selected={aba === valor}
             onClick={() => setAba(valor)}
             className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-1 text-sm font-medium transition ${
-              aba === valor ? "bg-[#05479A] text-white" : "bg-white text-gray-700 hover:bg-blue-50"
+              aba === valor ? "bg-primary text-white" : "bg-white text-gray-700 hover:bg-blue-50"
             }`}
           >
             {rotulo}
@@ -101,7 +101,7 @@ export default function PainelAmigos() {
                 const lista = solicitacoes.estado.situacao === "pronto" ? solicitacoes.estado.dados[grupo] : [];
                 return (
                   <div key={grupo}>
-                    <h2 className="text-lg font-bold">{grupo === "recebidas" ? "Recebidas" : "Enviadas"}</h2>
+                    <h2 className="text-lg font-semibold">{grupo === "recebidas" ? "Recebidas" : "Enviadas"}</h2>
                     {lista.length === 0 ? (
                       <EstadoLista
                         tipo="vazio"

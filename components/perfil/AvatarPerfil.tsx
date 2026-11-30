@@ -32,7 +32,7 @@ export default function AvatarPerfil({
   return (
     <div
       aria-label={`Sem foto de perfil: ${nome}`}
-      className={`${classes} flex items-center justify-center bg-[#05479A] font-bold text-white`}
+      className={`${classes} flex items-center justify-center bg-primary font-bold text-white`}
     >
       {nome.trim().charAt(0).toUpperCase()}
     </div>

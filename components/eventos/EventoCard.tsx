@@ -74,19 +74,19 @@ export default function EventoCard({
             </div>
 
             <div className="flex flex-1 flex-col gap-2 p-3">
-                <div className="flex min-h-12 items-start justify-between gap-2">
-                    <h3 className="min-w-0 flex-1 text-base font-semibold wrap-anywhere">
+                <div className="flex items-start justify-between gap-2">
+                    <h3 className="min-w-0 flex-1 text-lg font-semibold wrap-anywhere">
                         {titulo}
                     </h3>
 
-                    <span className="max-w-[45%] rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-[#05479A] wrap-anywhere">
+                    <span className="max-w-[45%] rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-primary wrap-anywhere">
                         {categoria}
                     </span>
                 </div>
 
-                {temaSeguido && <p className="text-sm text-gray-600">Você segue {temaSeguido}</p>}
+                {temaSeguido && <p className="text-sm text-text-muted">Você segue {temaSeguido}</p>}
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="mt-auto grid grid-cols-2 gap-3">
                     <div>
                         <p className="mb-1 text-xs text-gray-500">
                             Período
@@ -122,13 +122,13 @@ export default function EventoCard({
                     </div>
                 </div>
 
-                <div className="mt-auto flex items-end justify-between gap-3">
+                <div className="flex items-end justify-between gap-3">
                     <div className="min-w-0 flex-1">
                         <p className="mb-1 text-xs text-gray-500">
                             Local
                         </p>
 
-                        <p className="flex items-start gap-1 text-sm text-gray-700">
+                        <p className="flex min-h-10 items-start gap-1 text-sm text-gray-700">
                             <Image
                                 src="/icons/map-pin.svg"
                                 alt=""
@@ -145,8 +145,8 @@ export default function EventoCard({
                     <span
                         className={`shrink-0 rounded-md px-4 py-1 text-sm font-semibold ${
                             inscrito && !indisponivel && !somenteVisualizacao
-                                ? "bg-gray-200 text-gray-600"
-                                : "bg-[#05479A] text-white"
+                                ? "bg-gray-200 text-text-muted"
+                                : "bg-primary text-white"
                         }`}
                     >
                         {somenteVisualizacao || indisponivel

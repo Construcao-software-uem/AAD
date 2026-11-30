@@ -17,16 +17,16 @@ export default function CardAtalho({
   return (
     <Link
       href={href}
-      className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-md transition hover:bg-blue-50"
+      className="flex items-center gap-4 rounded-2xl bg-surface px-5 py-3 shadow-md transition hover:bg-blue-50"
     >
       <Image src={icone} alt="" width={28} height={28} />
 
       <div className="flex-1">
-        <h3 className="font-semibold text-[#05479A]">
+        <h3 className="font-semibold text-primary">
           {titulo}
         </h3>
 
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-text-muted">
           {descricao}
         </p>
       </div>

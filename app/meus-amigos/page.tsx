@@ -1,7 +1,6 @@
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { Suspense } from "react";
-import Link from "next/link";
 import Carregando from "@/components/Carregando";
-import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { exigirPagina } from "@/lib/sessao";
 import PainelAmigos from "./painel-amigos";
@@ -21,14 +20,12 @@ async function ConteudoAmigos() {
     <div className="flex min-h-screen flex-col">
       <Header usuario={usuario} />
 
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <section className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+      <main className="flex-1 text-foreground">
+        <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
           <header>
-            <Link href="/inicio" className="text-sm text-[#05479A] hover:underline">
-              ← Voltar ao início
-            </Link>
+            <LinkVoltar href="/inicio" texto="Voltar ao início" />
             <h1 className="mt-2 text-3xl font-bold">Meus amigos</h1>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-sm text-text-muted">
               Encontre colegas, responda solicitações e acompanhe seus amigos.
             </p>
           </header>
@@ -37,7 +34,6 @@ async function ConteudoAmigos() {
         </section>
       </main>
 
-      <Footer />
     </div>
   );
 }

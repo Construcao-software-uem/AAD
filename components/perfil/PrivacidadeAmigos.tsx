@@ -20,8 +20,8 @@ export default function PrivacidadeAmigos() {
 
   return (
     <section className="mt-8 rounded-xl bg-white p-8 shadow">
-      <h2 className="text-xl font-bold">Privacidade com amigos</h2>
-      <p className="mt-1 text-sm text-gray-600">Escolha o que seus amigos podem ver na página dos eventos.</p>
+      <h2 className="text-2xl font-bold">Privacidade com amigos</h2>
+      <p className="mt-1 text-sm text-text-muted">Escolha o que seus amigos podem ver na página dos eventos.</p>
 
       {estado.situacao === "carregando" ? (
         <EstadoLista tipo="carregando" />
@@ -69,7 +69,7 @@ function FormularioPrivacidade({ inicial }: { inicial: PrivacidadeAmizades }) {
             type="checkbox"
             checked={privacidade[campo]}
             onChange={(e) => setPrivacidade((atual) => ({ ...atual, [campo]: e.target.checked }))}
-            className="h-4 w-4 accent-[#05479A]"
+            className="h-4 w-4 accent-primary"
           />
           {rotulo}
         </label>

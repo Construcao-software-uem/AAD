@@ -43,7 +43,7 @@ export default function AtividadeRecente({
                             <div className="min-w-0 flex-1">
                                 <p className="font-semibold">{atividade.titulo}</p>
 
-                                <span className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-semibold ${atividade.classeDescricao ?? "bg-gray-100 text-gray-600"}`}>
+                                <span className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-semibold ${atividade.classeDescricao ?? "bg-gray-100 text-text-muted"}`}>
                                     {atividade.descricao}
                                 </span>
                             </div>

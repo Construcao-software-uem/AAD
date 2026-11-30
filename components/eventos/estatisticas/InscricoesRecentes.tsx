@@ -9,7 +9,7 @@ export default function InscricoesRecentes({
 }: InscricoesRecentesProps) {
     return (
         <article className="rounded-2xl bg-white p-6 shadow-md">
-            <h2 className="text-lg font-bold">
+            <h2 className="text-lg font-semibold">
                 Inscrições recentes
             </h2>
             {inscricoes.length === 0 && (
@@ -25,7 +25,7 @@ export default function InscricoesRecentes({
                             {inscricao.nome}
                         </p>
 
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-text-muted">
                             {inscricao.cursos.length > 0
                                 ? inscricao.cursos.join(", ")
                                 : "Curso não informado"}

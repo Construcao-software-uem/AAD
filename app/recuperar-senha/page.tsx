@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { useState } from "react";
 import Image from "next/image";
 import CartaoRecuperacao from "@/components/cartao-recuperacao";
@@ -50,7 +51,7 @@ export default function RecuperarSenhaPage() {
     >
       <div role="status">
         {solicitacaoEnviada && (
-          <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-[#05479A]">
+          <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-primary">
             Se o e-mail estiver cadastrado, você receberá as instruções para
             redefinir sua senha.
           </p>
@@ -85,7 +86,7 @@ export default function RecuperarSenhaPage() {
                 required
                 maxLength={255}
                 disabled={enviando}
-                className="w-full rounded-md border border-gray-300 bg-white p-3 pl-10 shadow-sm focus:outline-2 focus:outline-[#05479A] disabled:opacity-60"
+                className="w-full rounded-lg border border-border-default bg-surface p-3 pl-10 shadow-sm focus:outline-2 focus:outline-primary disabled:opacity-60"
                 onChange={() => setErro("")}
               />
             </div>
@@ -94,7 +95,7 @@ export default function RecuperarSenhaPage() {
           <button
             type="submit"
             disabled={enviando}
-            className="w-full cursor-pointer rounded-md bg-[#05479A] p-3 font-semibold text-white shadow-sm transition hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario} w-full shadow-sm`}
           >
             {enviando ? "Enviando..." : "Enviar link de recuperação"}
           </button>

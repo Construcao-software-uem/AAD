@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -18,7 +19,7 @@ export default function LoginPage() {
     }
 
     function bordaCampo(campo: string) {
-        return erro.campo === campo ? "border-red-600" : "border-gray-300";
+        return erro.campo === campo ? "border-error" : "border-border-default";
     }
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -86,10 +87,10 @@ export default function LoginPage() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-linear-to-b from-blue-200 to-white text-black p-6">
+        <main className="min-h-screen flex items-center justify-center text-black p-6">
             <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-2xl md:grid-cols-2 shadow-md">
 
-                <section className="bg-[#05479A] px-10 py-6 text-white flex flex-col">
+                <section className="bg-primary px-10 py-6 text-white flex flex-col">
                     <div className="flex items-center gap-2 mb-4">
                         <Image
                             src="/icons/graduation-cap.svg"
@@ -142,7 +143,7 @@ export default function LoginPage() {
                             </h1>
                         </div>
 
-                        <p className="mt-2 text-sm text-gray-600">
+                        <p className="mt-2 text-sm text-text-muted">
                             Descubra e participe de eventos universitários em Maringá!
                         </p>
 
@@ -242,7 +243,7 @@ export default function LoginPage() {
 
                                 <a
                                     href="/recuperar-senha"
-                                    className="text-[#05479A] text-sm hover:underline"
+                                    className="text-primary text-sm hover:underline"
                                 >
                                     Esqueceu a senha?
                                 </a>
@@ -250,7 +251,7 @@ export default function LoginPage() {
 
                             <button
                                 type="submit"
-                                className="bg-[#05479A] text-white w-full rounded-md p-3 cursor-pointer transition hover:brightness-90 shadow-sm flex items-center justify-center gap-2 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+                                className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario} w-full shadow-sm`}
                                 disabled={enviando}
                             >
                                 <Image
@@ -268,7 +269,7 @@ export default function LoginPage() {
                             Ainda não possui uma conta?{" "}
                             <a
                                 href="/cadastro"
-                                className="text-[#05479A] font-semibold hover:underline"
+                                className="text-primary font-semibold hover:underline"
                             >
                                 Cadastre-se
                             </a>

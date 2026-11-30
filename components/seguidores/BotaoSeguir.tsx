@@ -16,12 +16,12 @@ type BotaoSeguirProps = {
  
 const ESTILOS = {
   claro: {
-    seguir: "bg-white text-[#05479A] hover:brightness-90",
+    seguir: "bg-white text-primary hover:brightness-90",
     seguindo: "border border-white bg-transparent text-white hover:bg-white/10",
   },
   escuro: {
-    seguir: "bg-[#05479A] text-white hover:opacity-90",
-    seguindo: "border border-[#05479A] bg-white text-[#05479A] hover:bg-blue-50",
+    seguir: "bg-primary text-white hover:opacity-90",
+    seguindo: "border border-primary bg-white text-primary hover:bg-blue-50",
   },
 };
  

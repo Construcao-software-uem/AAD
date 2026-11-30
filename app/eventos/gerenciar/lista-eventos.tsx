@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -122,10 +123,10 @@ export default function ListaEventos({
                     {ROTULOS_STATUS_EVENTO[status] ?? status}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-text-muted">
                   {formatarInicio(evento.inicio)} · {evento.local} · {evento.categoria}
                 </p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-text-muted">
                   Inscritos: {evento.inscritos} de {evento.capacidade_maxima}
                   {administrador && ` · Organizador: ${evento.organizador_nome}`}
                 </p>
@@ -140,14 +141,14 @@ export default function ListaEventos({
                   {!cancelado && (
                     <Link
                       href={`/organizador/eventos/${evento.id}/editar`}
-                      className="rounded-md border border-[#05479A] px-4 py-2 text-sm font-semibold text-[#05479A] transition hover:bg-blue-50"
+                      className={`${BOTAO_BASE} ${VARIANTES_BOTAO.secundario}`}
                     >
                       Editar
                     </Link>
                   )}
                   <Link
                     href={`/organizador/eventos/${evento.id}/estatisticas`}
-                    className="rounded-md border border-[#05479A] px-4 py-2 text-sm font-semibold text-[#05479A] transition hover:bg-blue-50"
+                    className={`${BOTAO_BASE} ${VARIANTES_BOTAO.secundario}`}
                   >
                     Estatísticas
                   </Link>
@@ -220,7 +221,7 @@ export default function ListaEventos({
             <button
               type="button"
               onClick={() => dialogo.current?.close()}
-              className="mt-5 w-full cursor-pointer rounded-md bg-[#05479A] p-3 font-semibold text-white hover:brightness-90"
+              className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario} mt-5 w-full`}
             >
               Fechar
             </button>

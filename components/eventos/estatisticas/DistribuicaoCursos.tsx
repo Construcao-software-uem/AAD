@@ -11,7 +11,7 @@ export default function DistribuicaoCursos({
 }: DistribuicaoCursosProps) {
     return (
         <article className="rounded-2xl bg-white p-6 shadow-md">
-            <h2 className="text-lg font-bold">
+            <h2 className="text-lg font-semibold">
                 Distribuição por curso
             </h2>
 
@@ -34,7 +34,7 @@ export default function DistribuicaoCursos({
                                     {curso.curso}
                                 </p>
 
-                                <span className="text-sm text-gray-600">
+                                <span className="text-sm text-text-muted">
                                     {porcentagem.toFixed(1)}%
                                 </span>
                             </div>

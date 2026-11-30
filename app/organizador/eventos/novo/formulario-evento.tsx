@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CATEGORIAS_EVENTO } from "@/lib/categorias-evento";
@@ -132,7 +133,7 @@ export default function FormularioEvento({
             defaultValue: campo.nome === "categoria" ? (valorInicial ?? "") : valorInicial,
             "aria-invalid": erro ? true : undefined,
             "aria-describedby": descricoes || undefined,
-            className: `w-full min-w-0 rounded-xl border bg-slate-50/70 px-3.5 py-3 text-sm text-slate-900 transition focus-visible:border-[#05479A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${erro ? "border-red-600" : "border-slate-300"}`,
+            className: `w-full min-w-0 rounded-lg border bg-surface px-3.5 py-3 text-sm text-slate-900 transition focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${erro ? "border-error" : "border-border-default"}`,
           };
 
           return (
@@ -157,7 +158,7 @@ export default function FormularioEvento({
                   max={inicioNoIntervalo ? somarMeses(inicio, MESES_DE_DURACAO) : undefined} />
               ) : campo.nome === "imagemCapa" ? (
                 <input {...controle} {...campo.atributos}
-                  className={`${controle.className} border-dashed file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-100 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#05479A] hover:file:bg-blue-200`} />
+                  className={`${controle.className} border-dashed file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-blue-100 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary hover:file:bg-blue-200`} />
               ) : "atributos" in campo ? (
                 <input {...controle} {...campo.atributos} />
               ) : (
@@ -165,19 +166,19 @@ export default function FormularioEvento({
                   onChange={(e) => setCaracteres(e.currentTarget.value.length)} />
               )}
               {campo.nome === "dataHoraInicio" && (
-                <p id="limite-inicio" className="mt-1 text-xs text-gray-600">De hoje até {MESES_PARA_INICIO} meses à frente.</p>
+                <p id="limite-inicio" className="mt-1 text-xs text-text-muted">De hoje até {MESES_PARA_INICIO} meses à frente.</p>
               )}
               {campo.nome === "dataHoraFim" && (
-                <p id="limite-fim" className="mt-1 text-xs text-gray-600">Após o início e em até {MESES_DE_DURACAO} meses.</p>
+                <p id="limite-fim" className="mt-1 text-xs text-text-muted">Após o início e em até {MESES_DE_DURACAO} meses.</p>
               )}
               {campo.nome === "descricao" && (
-                <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-xs text-gray-600">
+                <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-xs text-text-muted">
                   <p id="limites-descricao">Mínimo de {DESCRICAO_MINIMA} caracteres.</p>
                   <p>{caracteres.toLocaleString("pt-BR")} / {DESCRICAO_MAXIMA.toLocaleString("pt-BR")} caracteres</p>
                 </div>
               )}
               {campo.nome === "imagemCapa" && (
-                <p id="formatos-capa" className="mt-1 text-xs text-gray-600">
+                <p id="formatos-capa" className="mt-1 text-xs text-text-muted">
                   JPEG ou PNG, até 5 MB.{evento && " Deixe vazio para manter a capa atual."}
                 </p>
               )}
@@ -206,7 +207,7 @@ export default function FormularioEvento({
         <button
           type="submit"
           disabled={enviando || retorno?.sucesso}
-          className="w-full cursor-pointer rounded-xl bg-[#05479A] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#073B73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="w-full cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-footer-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {enviando ? "Enviando..." : "Enviar para aprovação"}
         </button>
@@ -237,7 +238,7 @@ export default function FormularioEvento({
         <button
           type="button"
           onClick={() => dialogo.current?.close()}
-          className="mt-5 w-full cursor-pointer rounded-md bg-[#05479A] p-3 font-semibold text-white hover:brightness-90"
+          className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario} mt-5 w-full`}
         >
           {retorno?.sucesso
             ? evento ? "Voltar aos eventos" : "Voltar ao início"
@@ -268,7 +269,7 @@ function TemasEvento({
       className="min-w-0 sm:col-span-2"
     >
       <legend className="mb-2 block text-sm font-semibold">Temas do evento</legend>
-      <p id="dica-interesses" className="mb-3 text-xs text-gray-600">
+      <p id="dica-interesses" className="mb-3 text-xs text-text-muted">
         Selecione de 1 a {MAX_TEMAS} temas. Para trocar um tema, desmarque uma opção.
       </p>
       <div className="flex flex-wrap gap-2">
@@ -285,7 +286,7 @@ function TemasEvento({
                 : selecionados.filter((id) => id !== interesse.id))}
               className="peer sr-only"
             />
-            <span className="inline-block rounded-full border border-gray-300 bg-white px-4 py-1 text-sm text-gray-700 transition hover:bg-blue-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:border-blue-200 peer-checked:bg-blue-200 peer-checked:font-medium peer-checked:text-[#05479A] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600">
+            <span className="inline-block rounded-full border border-border-default bg-white px-4 py-1 text-sm text-gray-700 transition hover:bg-blue-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:border-blue-200 peer-checked:bg-blue-200 peer-checked:font-medium peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600">
               {interesse.nome}
             </span>
           </label>

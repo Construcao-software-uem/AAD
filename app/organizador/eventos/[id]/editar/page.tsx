@@ -1,4 +1,5 @@
-import Link from "next/link";
+import LinkVoltar from "@/components/ui/LinkVoltar";
+import Header from "@/components/Header";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { dataAtualEvento } from "@/lib/limites-evento";
@@ -27,29 +28,36 @@ async function EditarEventoAutenticado({ params }: Props) {
     buscarEventoParaEdicao(id, usuario),
     listarInteresses(),
   ]);
+
   if (busca.tipo === "nao-encontrado") notFound();
   if (busca.tipo === "acesso-negado") redirect("/inicio");
+
   // Evento cancelado não pode mais ser editado.
   if (busca.evento.status === "cancelado") redirect("/eventos/gerenciar");
 
   return (
-    <main className="min-h-screen bg-linear-to-b from-blue-200 to-white px-4 py-8 text-black sm:py-12">
-      <section className="mx-auto max-w-3xl rounded-2xl bg-slate-50 p-6 shadow-md sm:p-8">
-        <Link href="/eventos/gerenciar" className="text-sm font-semibold text-[#05479A] hover:underline">
-          Voltar aos eventos
-        </Link>
-        <h1 className="mt-4 text-2xl font-bold">Editar evento</h1>
-        <p className="mt-1 mb-6 text-sm text-gray-600">
-          {usuario.perfil === "administrador"
-            ? "Alterações feitas pelo administrador não mudam o status do evento."
-            : "Ao salvar, o evento volta para a análise do administrador e só fica público depois de aprovado."}
-        </p>
-        <FormularioEvento
-          hoje={dataAtualEvento()}
-          evento={busca.evento}
-          interessesDisponiveis={interesses}
-        />
-      </section>
-    </main>
+    <div className="flex min-h-screen flex-col">
+      <Header usuario={usuario} />
+
+      <main className="flex-1 px-4 py-8 sm:px-6 text-foreground">
+        <div className="mx-auto max-w-4xl">
+          <header className="mb-6">
+            <LinkVoltar href="/eventos/gerenciar" texto="Voltar aos eventos" />
+
+            <h1 className="mt-2 text-3xl font-bold">Editar evento</h1>
+
+            <p className="mt-2 text-sm text-text-muted">
+              {usuario.perfil === "administrador"
+                ? "Alterações feitas pelo administrador não mudam o status do evento."
+                : "Ao salvar, o evento volta para a análise do administrador e só fica público depois de aprovado."}
+            </p>
+          </header>
+
+          <section aria-label="Dados do evento" className="rounded-2xl border border-border-default bg-surface px-5 py-6 shadow-sm sm:px-9 sm:py-8">
+            <FormularioEvento hoje={dataAtualEvento()} evento={busca.evento} interessesDisponiveis={interesses} />
+          </section>
+        </div>
+      </main>
+    </div>
   );
 }

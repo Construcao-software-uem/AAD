@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import CardIndicador from "@/components/gestao/CardIndicador";
 import CardAtalho from "@/components/gestao/CardAtalho";
 import AtividadeRecente from "@/components/gestao/AtividadeRecente";
@@ -48,10 +47,10 @@ async function ConteudoAdministrador() {
         <div className="flex min-h-screen flex-col">
             <Header usuario={usuario} />
 
-            <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-                <div className="mx-auto max-w-7xl space-y-8 px-6 py-10">
+            <main className="flex-1 text-foreground">
+                <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
                     <section>
-                        <h1 className="text-4xl font-bold">
+                        <h1 className="text-3xl font-bold">
                             Painel do administrador
                         </h1>
 
@@ -67,7 +66,7 @@ async function ConteudoAdministrador() {
                             rolagem
                         />
 
-                        <div className="space-y-6">
+                        <div className="space-y-3">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <CardIndicador
                                     titulo="Eventos pendentes"
@@ -145,7 +144,6 @@ async function ConteudoAdministrador() {
                 </div>
             </main>
 
-            <Footer />
         </div>
     );
 }

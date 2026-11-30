@@ -1,6 +1,6 @@
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { Suspense } from "react";
 import Carregando from "@/components/Carregando";
-import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import FormularioEdicaoPerfil from "@/components/perfil/FormularioEdicaoPerfil";
 import PrivacidadeAmigos from "@/components/perfil/PrivacidadeAmigos";
@@ -28,9 +28,10 @@ async function ConteudoEdicao() {
   return (
     <>
       <Header usuario={usuario} />
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <section className="mx-auto max-w-3xl px-6 py-10">
-          <h1 className="mb-6 text-3xl font-bold">Editar perfil</h1>
+      <main className="flex-1 text-foreground">
+        <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+          <LinkVoltar href="/perfil" texto="Voltar ao perfil" />
+          <h1 className="mb-6 mt-2 text-3xl font-bold">Editar perfil</h1>
           <FormularioEdicaoPerfil
             perfil={perfil}
             interessesDisponiveis={interessesDisponiveis}
@@ -39,7 +40,6 @@ async function ConteudoEdicao() {
           {usuario.perfil === "comum" && <PrivacidadeAmigos />}
         </section>
       </main>
-      <Footer />
     </>
   );
 }

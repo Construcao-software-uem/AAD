@@ -15,7 +15,7 @@ export default function OcupacaoEvento({
 
 return (
   <article className="rounded-2xl bg-white p-6 shadow-md">
-    <h2 className="text-lg font-bold">
+    <h2 className="text-lg font-semibold">
       Ocupação do evento
     </h2>
 
@@ -24,7 +24,7 @@ return (
         {inscritos}/{capacidade} vagas
       </p>
 
-      <span className="text-sm text-gray-600">
+      <span className="text-sm text-text-muted">
         {porcentagem.toFixed(1)}%
       </span>
     </div>
@@ -36,7 +36,7 @@ return (
       />
     </div>
 
-    <p className="mt-3 text-sm text-gray-600">
+    <p className="mt-3 text-sm text-text-muted">
       {vagasDisponiveis} vagas disponíveis
     </p>
   </article>

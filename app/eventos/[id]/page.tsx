@@ -1,3 +1,4 @@
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import {
@@ -12,7 +13,6 @@ import EventoBanner from "@/components/eventos/EventoBanner";
 import EventoInformacoes from "@/components/eventos/EventoInformacoes";
 import EventosRelacionados from "@/components/eventos/EventosRelacionados";
 import AmigosNoEvento from "@/components/amigos/AmigosNoEvento";
-import Link from "next/link";
 import {
   obterDisponibilidadeInscricao,
   listarIdsEventosInscritos,
@@ -37,8 +37,8 @@ export default function DetalhesEventoPage({
 
 function Carregando() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-linear-to-b from-blue-200 to-white">
-      <p className="text-gray-600">Carregando...</p>
+    <main className="flex min-h-screen items-center justify-center">
+      <p className="text-text-muted">Carregando...</p>
     </main>
   );
 }
@@ -103,14 +103,9 @@ async function ConteudoDetalhesEvento({
       <RegistroVisualizacao eventoId={evento.id} />
       <Header usuario={usuario} />
 
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white">
-        <div className="mx-auto max-w-7xl space-y-6 px-6 py-8">
-          <Link
-            href="/inicio"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#05479A] hover:underline"
-          >
-            ← Voltar ao início
-          </Link>
+      <main className="flex-1">
+        <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+          <LinkVoltar href="/inicio" texto="Voltar ao início" />
 
           <EventoBanner
             evento={evento}

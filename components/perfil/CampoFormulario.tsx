@@ -1,4 +1,5 @@
 import MensagemErro from "@/components/perfil/MensagemErro";
+import { CAMPO_ESTRUTURA } from "@/lib/estilos-ui";
 
 type CampoFormularioProps = {
   id: string;
@@ -23,7 +24,7 @@ export default function CampoFormulario({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block">
+      <label htmlFor={id} className="mb-2 block text-sm font-medium">
         {rotulo}
       </label>
       <input
@@ -35,9 +36,7 @@ export default function CampoFormulario({
         aria-invalid={Boolean(erro)}
         aria-describedby={erro ? idErro : undefined}
         onChange={(evento) => onChange(evento.target.value)}
-        className={`w-full rounded-md border bg-white p-3 shadow-sm ${
-          erro ? "border-red-600" : "border-gray-300"
-        }`}
+        className={`${CAMPO_ESTRUTURA} w-full p-3 ${erro ? "border-error" : "border-border-default"}`}
       />
       <MensagemErro id={idErro} texto={erro} />
     </div>

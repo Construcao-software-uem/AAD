@@ -56,7 +56,7 @@ export default function SeletorCursos({
       role="group"
       aria-label="Cursos"
       className={`rounded-md border bg-white p-3 shadow-sm outline-none ${
-        invalido ? "border-red-600" : "border-gray-300"
+        invalido ? "border-error" : "border-border-default"
       }`}
     >
       <div className="flex flex-wrap gap-2">
@@ -79,12 +79,12 @@ export default function SeletorCursos({
           aria-label="Adicionar outro curso"
           onChange={(evento) => setNovoCurso(evento.target.value)}
           onKeyDown={aoPressionarTecla}
-          className="flex-1 rounded-md border border-gray-300 p-2 text-sm placeholder:text-gray-400"
+          className="flex-1 rounded-lg border border-border-default bg-surface p-2 text-sm placeholder:text-gray-400"
         />
         <button
           type="button"
           onClick={adicionarOutro}
-          className="cursor-pointer rounded-md bg-[#05479A] px-4 text-sm text-white hover:brightness-90"
+          className="cursor-pointer rounded-md bg-primary px-4 text-sm text-white hover:brightness-90"
         >
           Adicionar
         </button>

@@ -126,7 +126,7 @@ export default function BotaoInscricao({
                 onClick={aoClicar}
                 className={`w-full rounded-lg px-6 py-3 font-semibold transition ${desabilitado
                     ? "cursor-not-allowed bg-gray-200 text-gray-500"
-                    : "cursor-pointer bg-white text-[#05479A] hover:brightness-90"
+                    : "cursor-pointer bg-white text-primary hover:brightness-90"
                     }`}
             >
                 {textoBotao}

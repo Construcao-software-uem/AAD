@@ -1,3 +1,4 @@
+import { BOTAO_BASE, VARIANTES_BOTAO } from "@/lib/estilos-ui";
 import Link from "next/link";
 import type { EntradaListaEsperaDoUsuario } from "@/types/inscricao";
 import {
@@ -46,7 +47,7 @@ export default function CardListaEspera({ entrada }: CardListaEsperaProps) {
             <div className="flex w-full shrink-0 flex-col gap-2 sm:w-48">
                 <Link
                     href={`/eventos/${entrada.eventoId}`}
-                    className="rounded-md bg-[#05479A] px-4 py-2 text-center font-semibold text-white transition hover:brightness-90"
+                    className={`${BOTAO_BASE} ${VARIANTES_BOTAO.primario}`}
                 >
                     Ver detalhes
                 </Link>

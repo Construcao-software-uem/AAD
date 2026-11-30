@@ -1,5 +1,6 @@
 "use client";
 
+import { classesBotao } from "@/lib/estilos-ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -240,7 +241,7 @@ export default function FormularioEdicaoPerfil({
         <div className="flex flex-wrap items-center gap-6">
           <AvatarPerfil nome={valores.nome} fotoPerfil={previaFoto ?? fotoSalva} />
           <div>
-            <label className="cursor-pointer rounded-full border border-[#05479A] px-4 py-1 text-sm font-medium text-[#05479A] focus-within:ring-2 hover:bg-blue-50">
+            <label className="cursor-pointer rounded-full border border-primary px-4 py-1 text-sm font-medium text-primary focus-within:ring-2 hover:bg-blue-50">
               Escolher foto
               <input
                 id="foto"
@@ -351,11 +352,11 @@ export default function FormularioEdicaoPerfil({
         <button
           type="submit"
           disabled={!alterado || enviando}
-          className="cursor-pointer rounded-full bg-[#05479A] px-6 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className={`${classesBotao("primario")} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           {enviando ? "Salvando..." : "Salvar alterações"}
         </button>
-        <Link href="/perfil" className="text-sm text-[#05479A] hover:underline">
+        <Link href="/perfil" className="text-sm text-primary hover:underline">
           {sucesso ? "Voltar ao perfil" : "Cancelar"}
         </Link>
         {!alterado && !sucesso && (
@@ -378,7 +379,7 @@ function Secao({ titulo, descricao, children }: SecaoProps) {
   return (
     <section>
       <h2 className="text-lg font-semibold">{titulo}</h2>
-      {descricao && <p className="mb-3 text-sm text-gray-600">{descricao}</p>}
+      {descricao && <p className="mb-3 text-sm text-text-muted">{descricao}</p>}
       <div className={descricao ? "" : "mt-3"}>{children}</div>
     </section>
   );

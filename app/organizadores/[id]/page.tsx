@@ -1,5 +1,5 @@
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import Carregando from "@/components/Carregando";
 import Footer from "@/components/Footer";
@@ -65,14 +65,9 @@ async function ConteudoPerfilOrganizador({
     <>
       <Header usuario={usuario} />
 
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
-          <Link
-            href="/inicio"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#05479A] hover:underline"
-          >
-            ← Voltar ao início
-          </Link>
+      <main className="flex-1 text-foreground">
+        <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+          <LinkVoltar href="/inicio" texto="Voltar ao início" />
 
           <section className="rounded-xl bg-white p-8 shadow">
             <div className="flex flex-wrap items-center justify-between gap-6">
@@ -84,7 +79,7 @@ async function ConteudoPerfilOrganizador({
 
                 <div>
                   <h1 className="text-2xl font-semibold">{organizador.nome}</h1>
-                  <p className="text-gray-600">
+                  <p className="text-text-muted">
                     {rotuloTipoOrganizador(organizador.tipoOrganizador)}
                   </p>
                   <p className="mt-1 text-sm text-gray-500">

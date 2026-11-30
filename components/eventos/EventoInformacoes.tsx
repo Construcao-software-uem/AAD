@@ -4,7 +4,7 @@ export default function EventoInformacoes({ evento }: { evento: EventoPublico })
   return (
     <section className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <div className="rounded-2xl bg-white p-6 shadow-md">
-        <h2 className="mb-3 text-2xl font-bold text-[#05479A]">
+        <h2 className="mb-3 text-2xl font-bold">
           Sobre o evento
         </h2>
 
@@ -14,7 +14,7 @@ export default function EventoInformacoes({ evento }: { evento: EventoPublico })
       </div>
 
       <div className="rounded-2xl bg-white p-6 shadow-md">
-        <h2 className="mb-3 text-2xl font-bold text-[#05479A]">
+        <h2 className="mb-3 text-2xl font-bold">
           Organização
         </h2>
 

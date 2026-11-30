@@ -36,7 +36,7 @@ export default function AmigosNoEvento({ eventoId }: { eventoId: number }) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold text-[#05479A]">Amigos neste evento</h2>
+        <h2 className="text-2xl font-bold">Amigos neste evento</h2>
         <button type="button" onClick={() => setCompartilhando(true)} className={BOTAO_SECUNDARIO}>
           Compartilhar com amigos
         </button>

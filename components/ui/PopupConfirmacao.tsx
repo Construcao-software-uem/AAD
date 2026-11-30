@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Botao from "@/components/ui/Botao";
 
 type PopupConfirmacaoProps = {
   aberto: boolean;
@@ -23,17 +24,17 @@ export default function PopupConfirmacao({
 }: PopupConfirmacaoProps) {
   const popup = useRef<HTMLDialogElement>(null);
 
- useEffect(() => {
+  useEffect(() => {
     const dialog = popup.current;
 
     if (!dialog) return;
 
     if (aberto && !dialog.open) {
-        dialog.showModal();
+      dialog.showModal();
     } else if (!aberto && dialog.open) {
-        dialog.close();
+      dialog.close();
     }
-}, [aberto]);
+  }, [aberto]);
 
   return (
     <dialog
@@ -43,32 +44,22 @@ export default function PopupConfirmacao({
         else onCancelar();
       }}
       aria-label={titulo}
-      className="m-auto w-[90vw] max-w-sm rounded-2xl bg-white p-6 text-black shadow-xl backdrop:bg-black/50"
+      className="m-auto w-[90vw] max-w-sm rounded-2xl bg-surface p-6 text-foreground shadow-lg backdrop:bg-black/50"
     >
       <h2 className="text-xl font-bold">{titulo}</h2>
 
-      <p className="mt-3 text-sm text-gray-600">
+      <p className="mt-3 text-sm text-text-muted">
         {mensagem}
       </p>
 
       <div className="mt-6 flex justify-end gap-3">
-        <button
-          type="button"
-          onClick={onCancelar}
-          disabled={processando}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-100"
-        >
+        <Botao variante="neutro" onClick={onCancelar} disabled={processando}>
           Cancelar
-        </button>
+        </Botao>
 
-        <button
-          type="button"
-          onClick={onConfirmar}
-          disabled={processando}
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-        >
+        <Botao variante="perigo" onClick={onConfirmar} disabled={processando}>
           {textoConfirmar}
-        </button>
+        </Botao>
       </div>
     </dialog>
   );

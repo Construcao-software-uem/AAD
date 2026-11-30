@@ -1,7 +1,7 @@
+import LinkVoltar from "@/components/ui/LinkVoltar";
 import { Suspense } from "react";
 import Link from "next/link";
 import Carregando from "@/components/Carregando";
-import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import GradeEventos from "@/components/eventos/GradeEventos";
 import BotaoSeguir from "@/components/seguidores/BotaoSeguir";
@@ -40,16 +40,17 @@ async function ConteudoSeguindo() {
     <>
       <Header usuario={usuario} />
 
-      <main className="flex-1 bg-linear-to-b from-blue-200 to-white text-black">
-        <div className="mx-auto max-w-7xl space-y-10 px-6 py-10">
+      <main className="flex-1 text-foreground">
+        <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6">
           <section>
-            <h1 className="mb-6 text-3xl font-bold">Seguindo</h1>
+            <LinkVoltar href="/inicio" texto="Voltar ao início" />
+            <h1 className="mb-6 mt-2 text-3xl font-bold">Seguindo</h1>
 
             {organizadores.length === 0 ? (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-text-muted">
                 Você ainda não segue nenhum organizador ou professor. Abra um
                 evento em{" "}
-                <Link href="/inicio" className="font-semibold text-[#05479A] hover:underline">
+                <Link href="/inicio" className="font-semibold text-primary hover:underline">
                   Eventos
                 </Link>{" "}
                 e clique em &quot;Seguir&quot; para acompanhar quem publica.
@@ -67,7 +68,7 @@ async function ConteudoSeguindo() {
                     >
                       <span
                         aria-hidden="true"
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-[#05479A]"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-primary"
                       >
                         {organizador.nome.charAt(0).toUpperCase()}
                       </span>
@@ -115,7 +116,6 @@ async function ConteudoSeguindo() {
         </div>
       </main>
 
-      <Footer />
     </>
   );
 }
