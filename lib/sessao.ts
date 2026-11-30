@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -5,13 +6,20 @@ import { getIronSession, type SessionOptions } from "iron-session";
 import { consultar } from "@/lib/db";
 import type { PerfilUsuario, Usuario } from "@/types/usuario";
 
-// O cookie guarda só o id do usuário (criptografado). Perfil e status são
-// lidos do banco a cada verificação, então mudanças valem imediatamente.
 interface DadosSessao {
   usuarioId?: number;
+  chave?: string;
+  manterConectado?: boolean;
+  expiraEm?: number;
+}
+
+interface DadosAtividade {
+  chave?: string;
+  expiraEm?: number;
 }
 
 const TRINTA_DIAS = 60 * 60 * 24 * 30;
+const INATIVIDADE = 2 * 60 * 60 * 1000;
 
 function opcoesSessao(manterConectado: boolean): SessionOptions {
   const senha = process.env.SESSION_SECRET;
@@ -40,21 +48,43 @@ async function abrirSessao(manterConectado = true) {
   return getIronSession<DadosSessao>(await cookies(), opcoesSessao(manterConectado));
 }
 
+async function abrirAtividade(manterConectado = true) {
+  // renovar a atividade em outro cookie evita recriar a sessao apos o logout
+  return getIronSession<DadosAtividade>(await cookies(), {
+    ...opcoesSessao(manterConectado),
+    cookieName: "aad_atividade",
+  });
+}
+
 export async function iniciarSessao(usuarioId: number, manterConectado: boolean) {
   const sessao = await abrirSessao(manterConectado);
+  const atividade = await abrirAtividade(manterConectado);
+  const agora = Date.now();
   sessao.usuarioId = usuarioId;
+  sessao.chave = randomUUID();
+  sessao.manterConectado = manterConectado;
+  sessao.expiraEm = agora + TRINTA_DIAS * 1000;
+  atividade.chave = sessao.chave;
+  atividade.expiraEm = agora + INATIVIDADE;
+  await atividade.save();
   await sessao.save();
 }
 
 export async function encerrarSessao() {
   const sessao = await abrirSessao();
   sessao.destroy();
+  const atividade = await abrirAtividade();
+  atividade.destroy();
 }
 
-// Retorna o usuário logado (dados atuais do banco) ou null.
-export async function obterUsuarioLogado(): Promise<Usuario | null> {
+export async function consultarSessao(renovar = false) {
   const sessao = await abrirSessao();
-  if (!sessao.usuarioId) return null;
+  if (!sessao.usuarioId || !sessao.chave || !sessao.expiraEm) return null;
+
+  const atividade = await abrirAtividade(sessao.manterConectado);
+  if (atividade.chave !== sessao.chave || !atividade.expiraEm) return null;
+  const expiraEm = Math.min(sessao.expiraEm, atividade.expiraEm);
+  if (expiraEm <= Date.now()) return null;
 
   const { rows } = await consultar<Usuario & { status: string }>(
     "SELECT id, nome, email, perfil, status FROM usuario WHERE id = $1",
@@ -62,14 +92,25 @@ export async function obterUsuarioLogado(): Promise<Usuario | null> {
   );
 
   const registro = rows[0];
-  if (!registro || registro.status !== "ativo") return null;
+  const agora = Date.now();
+  if (!registro || registro.status !== "ativo" || expiraEm <= agora) return null;
 
-  return {
+  const usuario: Usuario = {
     id: registro.id,
     nome: registro.nome,
     email: registro.email,
     perfil: registro.perfil,
   };
+  if (renovar) {
+    atividade.expiraEm = Math.min(sessao.expiraEm, agora + INATIVIDADE);
+    await atividade.save();
+    return { usuario, expiraEm: atividade.expiraEm };
+  }
+  return { usuario, expiraEm };
+}
+
+export async function obterUsuarioLogado(): Promise<Usuario | null> {
+  return (await consultarSessao())?.usuario ?? null;
 }
 
 type ResultadoAcesso =
