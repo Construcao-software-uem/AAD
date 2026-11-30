@@ -182,7 +182,7 @@ export default function FormularioEvento({
                 </p>
               )}
               {campo.nome === "imagemCapa" && evento && (
-                
+
                 <img
                   src={evento.imagem_capa}
                   alt="Capa atual do evento"

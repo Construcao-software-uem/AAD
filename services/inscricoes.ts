@@ -599,3 +599,18 @@ async function promoverProximosDaFila(
 
   return contemplados;
 }
+
+export async function listarInscritos(
+    cliente: PoolClient,
+    eventoId: number
+): Promise<number[]> {
+    const { rows } = await cliente.query<{ usuario_id: number }>(
+        `SELECT usuario_id
+         FROM inscricao
+         WHERE evento_id = $1
+         AND status = 'confirmada'`,
+        [eventoId]
+    );
+
+    return rows.map((registro) => registro.usuario_id);
+}

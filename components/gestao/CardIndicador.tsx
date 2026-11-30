@@ -5,6 +5,7 @@ type CardIndicadorProps = {
   valor: number;
   icone: string;
   variante?: "azul" | "verde" | "amarelo" | "vermelho";
+  porcentagem?: boolean;
 };
 
 const cores = {
@@ -19,6 +20,7 @@ export default function CardIndicador({
   valor,
   icone,
   variante = "azul",
+  porcentagem = false,
 }: CardIndicadorProps) {
   return (
     <article className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-md">
@@ -32,7 +34,7 @@ export default function CardIndicador({
         </p>
 
         <p className="text-3xl font-bold text-[#000000]">
-          {valor}
+          {porcentagem ? `${valor}%` : valor}
         </p>
       </div>
     </article>
