@@ -50,7 +50,7 @@ async function EditarEventoAutenticado({ params }: Props) {
 
   cliente.release();
 
-  const taxaConversao = (total - pendentes) / total * 100;
+  const taxaConversao = total === 0 ? 100 : (total - pendentes) / total * 100;
 
   return (
     <main className="min-h-screen bg-linear-to-b from-blue-200 to-white px-4 py-8 text-black sm:py-12">
